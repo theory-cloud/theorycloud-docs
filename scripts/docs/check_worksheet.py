@@ -24,6 +24,10 @@ What is checked:
     the literal `withheld`;
   * the result paragraph for a case carries the `data-winner` the rule gives — the cheaper run,
     `tie`, or `withheld` when any run in the case has no price to compare;
+  * the arithmetic written out in the check-the-calculation panel agrees with the tables it is
+    written from: the same cases, the same runs in each, the same spend and divisor, and the
+    same result — a change to one without the other fails, because a reader who follows the
+    written-out division must arrive at the number the table prints;
   * the page offers nothing to save and nothing to send: no form, no script, no storage call
     and no external address.
 
@@ -79,6 +83,17 @@ CASE_ATTR = re.compile(r'data-case\s*=\s*"([^"]+)"')
 HEAD = re.compile(r"<th\b[^>]*>(.*?)</th>", re.S)
 CELL = re.compile(r"<td\b[^>]*>(.*?)</td>", re.S)
 RESULT = re.compile(r'data-winner\s*=\s*"([^"]+)"')
+CAPTION = re.compile(r"<caption\b[^>]*>(.*?)</caption>", re.S)
+CASE_LETTER = re.compile(r"\bCase\s+([A-Z])\b")
+PANEL = re.compile(r"<pre\b[^>]*>(.*?)</pre>", re.S)
+PANEL_CASE = re.compile(r"^\s*Case\s+(?P<letter>[A-Z])\b", re.M)
+PANEL_LINE = re.compile(r"^\s*(?P<run>[A-Za-z0-9]+):\s*(?P<body>\S.*?)\s*$", re.M)
+DIVISION = re.compile(
+    r"^\$(?P<spend>\d+) / (?P<divisor>\d+) usable clips\s*=\s*(?P<result>.+)$"
+)
+UNSCORED = re.compile(
+    r"^(?P<unscored>\d+) of (?P<produced>\d+) clips carry no score\s*=\s*(?P<result>.+)$"
+)
 
 
 def text_of(fragment: str) -> str:
@@ -110,6 +125,15 @@ def winner_for(rows: list[dict]) -> str:
     if ordered[0][1] == ordered[1][1]:
         return "tie"
     return ordered[0][0]
+
+
+def caption_letter(body: str) -> str:
+    """The case letter a table's caption names, or an empty string."""
+    caption = CAPTION.search(body)
+    if not caption:
+        return ""
+    found = CASE_LETTER.search(text_of(caption.group(1)))
+    return found.group(1) if found else ""
 
 
 def parse_case(name: str, body: str, problems: list[str]) -> list[dict]:
@@ -162,6 +186,124 @@ def parse_case(name: str, body: str, problems: list[str]) -> list[dict]:
     return rows
 
 
+def stated_result(fragment: str) -> str:
+    """The result a written-out line states: a price, no usable clips, or withheld."""
+    money = re.search(r"\$\d+\.\d\d", fragment)
+    if money:
+        return money.group(0)
+    if NO_USABLE_CLIPS in fragment:
+        return NO_USABLE_CLIPS
+    if "no price" in fragment or WITHHELD in fragment:
+        return WITHHELD
+    return fragment.strip()
+
+
+def panel_sections(panel: str) -> dict[str, list[str]]:
+    """The check-the-calculation panel as case letter -> its run lines."""
+    sections: dict[str, list[str]] = {}
+    letter = ""
+    for line in panel.splitlines():
+        heading = PANEL_CASE.match(line)
+        if heading:
+            letter = heading.group("letter")
+            sections.setdefault(letter, [])
+            continue
+        if letter and PANEL_LINE.match(line):
+            sections[letter].append(line)
+    return sections
+
+
+def check_panel(text: str, cases: dict[str, list[dict]], problems: list[str]) -> None:
+    """The arithmetic written out in the panel against the tables it is written from.
+
+    One page, one set of numbers, written twice: in the tables and in the panel a reader can
+    check with a pocket calculator. A change to one without the other is a page that tells two
+    readers two different things, so it fails here.
+    """
+    panels = PANEL.findall(text)
+    if not panels:
+        problems.append("the page has no written-out arithmetic panel")
+        return
+    sections = panel_sections(panels[0])
+    if not sections:
+        problems.append("the written-out arithmetic panel names no case")
+        return
+
+    for letter, rows in sorted(cases.items()):
+        if not letter:
+            problems.append(
+                "a case table names no letter in its caption; the panel cannot be matched to it"
+            )
+            continue
+        if letter not in sections:
+            problems.append(
+                f"the written-out arithmetic panel has no section for case {letter}"
+            )
+            continue
+        by_run = {row["run"]: row for row in rows}
+        written: set[str] = set()
+        for line in sections[letter]:
+            match = PANEL_LINE.match(line)
+            assert match is not None
+            run = match.group("run")
+            body = match.group("body")
+            row = by_run.get(run)
+            if row is None:
+                problems.append(
+                    f"case {letter}: the panel writes out run {run!r} and the table has no such run"
+                )
+                continue
+            written.add(run)
+            expected = cost_per_usable(row["spend"], row["scored"], row["unscored"])
+            division = DIVISION.match(body)
+            unscored = UNSCORED.match(body)
+            if division:
+                if int(division.group("spend")) != row["spend"]:
+                    problems.append(
+                        f"case {letter} run {run}: the panel divides ${division.group('spend')} "
+                        f"and the table says {row['spend']}"
+                    )
+                if int(division.group("divisor")) != row["scored"]:
+                    problems.append(
+                        f"case {letter} run {run}: the panel divides by "
+                        f"{division.group('divisor')} clips and the table says {row['scored']} "
+                        "scored"
+                    )
+            elif unscored:
+                if int(unscored.group("unscored")) != row["unscored"]:
+                    problems.append(
+                        f"case {letter} run {run}: the panel writes "
+                        f"{unscored.group('unscored')} unscored and the table says "
+                        f"{row['unscored']}"
+                    )
+                if int(unscored.group("produced")) != row["produced"]:
+                    problems.append(
+                        f"case {letter} run {run}: the panel writes "
+                        f"{unscored.group('produced')} produced and the table says "
+                        f"{row['produced']}"
+                    )
+            else:
+                problems.append(
+                    f"case {letter} run {run}: the panel line {body!r} is neither a division nor "
+                    "an unscored-count line"
+                )
+                continue
+            stated = stated_result(division.group("result") if division else unscored.group("result"))
+            if stated != expected:
+                problems.append(
+                    f"case {letter} run {run}: the panel states {stated!r} and the rule gives "
+                    f"{expected!r} for {row['spend']} over {row['scored']} qualifying "
+                    f"({row['unscored']} unscored)"
+                )
+        for run in sorted(set(by_run) - written):
+            problems.append(
+                f"case {letter}: the table has run {run!r} and the panel does not write it out"
+            )
+
+    for letter in sorted(set(sections) - set(cases)):
+        problems.append(f"the panel writes out case {letter} and no table carries it")
+
+
 def check(page: Path) -> list[str]:
     problems: list[str] = []
     text = page.read_text(encoding="utf-8")
@@ -180,6 +322,7 @@ def check(page: Path) -> list[str]:
         )
 
     cases = 0
+    case_rows: dict[str, list[dict]] = {}
     for match in TABLE.finditer(text):
         attrs, body = match.group("attrs"), match.group("body")
         case_match = CASE_ATTR.search(attrs)
@@ -191,6 +334,7 @@ def check(page: Path) -> list[str]:
         if len(rows) < 2:
             problems.append(f"case {name}: a comparison needs two runs, found {len(rows)}")
             continue
+        case_rows[caption_letter(body)] = rows
 
         stated_winner = None
         # the result paragraph for a case is the one that carries data-winner, after the table
@@ -227,6 +371,8 @@ def check(page: Path) -> list[str]:
             f"{page.name}: found {cases} case(s); the worksheet states the sample, the "
             "zero-qualifying-clips case and the missing-score case"
         )
+    else:
+        check_panel(text, case_rows, problems)
     return problems
 
 
@@ -248,8 +394,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         "worksheet: PASS (every case re-computed from the page's own figures: cost per usable "
-        "clip, no usable clips at zero qualifying, ranking withheld on a missing score; no form, "
-        "no script, no storage and no external address)"
+        "clip, no usable clips at zero qualifying, ranking withheld on a missing score; the "
+        "written-out arithmetic panel agrees with the tables it is written from; no form, no "
+        "script, no storage and no external address)"
     )
     return 0
 

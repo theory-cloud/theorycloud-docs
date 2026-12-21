@@ -155,5 +155,85 @@ class TestTheWorkspaceAccessReference(unittest.TestCase):
         self.assertIn(f'id="{anchor}"', built.read_text(encoding="utf-8"))
 
 
+class TestTheWrittenOutArithmetic(unittest.TestCase):
+    """The check-the-calculation panel and the tables are one set of numbers, written twice.
+
+    A reader who follows the written-out division must arrive at the number the table prints.
+    Each control changes one side and leaves the other alone: the panel alone, the table alone.
+    """
+
+    def broken(self, old: str, new: str) -> list[str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "worksheet.md"
+            shutil.copyfile(PAGE, copy)
+            text = copy.read_text(encoding="utf-8")
+            self.assertIn(old, text)
+            copy.write_text(text.replace(old, new, 1), encoding="utf-8")
+            return worksheet.check(copy)
+
+    def test_the_panel_and_the_tables_agree_on_the_page(self) -> None:
+        self.assertEqual([], worksheet.check(PAGE))
+
+    def test_negative_a_panel_result_changed_alone_fails(self) -> None:
+        problems = self.broken(
+            "A: $120 / 90 usable clips = $1.33", "A: $120 / 90 usable clips = $1.30"
+        )
+        self.assertTrue(
+            any("the panel states '$1.30'" in problem for problem in problems), problems
+        )
+
+    def test_negative_a_panel_divisor_changed_alone_fails(self) -> None:
+        problems = self.broken(
+            "A: $120 / 90 usable clips = $1.33", "A: $120 / 95 usable clips = $1.33"
+        )
+        self.assertTrue(
+            any(
+                "the panel divides by 95 clips and the table says 90 scored" in problem
+                for problem in problems
+            ),
+            problems,
+        )
+
+    def test_negative_a_table_figure_changed_alone_fails_in_the_panel_too(self) -> None:
+        problems = self.broken("<td>120</td>", "<td>100</td>")
+        self.assertTrue(
+            any(
+                "the panel divides $120 and the table says 100" in problem for problem in problems
+            ),
+            problems,
+        )
+
+    def test_negative_a_run_the_panel_does_not_write_out_fails(self) -> None:
+        problems = self.broken("  B: $120 / 75 usable clips = $1.60\n", "")
+        self.assertTrue(
+            any(
+                "case A: the table has run 'B' and the panel does not write it out" in problem
+                for problem in problems
+            ),
+            problems,
+        )
+
+    def test_negative_a_panel_case_with_no_table_fails(self) -> None:
+        problems = self.broken(
+            "Case C · rule: score 4 or 5 or better",
+            "Case D · rule: score 4 or 5 or better\n  A: $120 / 90 usable clips = $1.33\n\n"
+            "Case C · rule: score 4 or 5 or better",
+        )
+        self.assertTrue(
+            any("the panel writes out case D and no table carries it" in problem
+                for problem in problems),
+            problems,
+        )
+
+    def test_negative_a_panel_line_that_is_not_arithmetic_fails(self) -> None:
+        problems = self.broken(
+            "A: $120 / 90 usable clips = $1.33", "A: run A is the better run"
+        )
+        self.assertTrue(
+            any("neither a division nor an unscored-count line" in problem for problem in problems),
+            problems,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

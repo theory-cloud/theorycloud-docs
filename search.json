@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "documents": [
     {
-      "digest": "sha256:18b809b508e13ed38d1de965c1456bda8e9fe8c40345398e181ebaf6f0605f73",
+      "digest": "sha256:3b520578b6c70827450016eedb032622428a60f633377efcd834413b70c18be2",
       "headings": [
         "What is in the repository",
         "Posture",
@@ -20,10 +20,11 @@
       "title": "developers.md"
     },
     {
-      "digest": "sha256:924d567ab212d6120c8be0d36dbf476b2379bf94779712c1efa74e0951df3358",
+      "digest": "sha256:7075ea60d3d28bed85dd2e5709ae88498264f0b5a67f0187829797952d8341e2",
       "headings": [
         "The scope contract",
         "The guide and the task-page contract",
+        "Claims and their labels",
         "The generated outputs",
         "What is public",
         "The freshness manifests",
@@ -107,7 +108,7 @@
       "title": "**The Aspiring Ethos**"
     },
     {
-      "digest": "sha256:ffff426da6fb457985ad26b9bdc997678b31c505a10b56876636a9630c6c9d59",
+      "digest": "sha256:3765ada976c45812acc4bfa2a039d2ce81ac62825cc43a823517c578d581bb3b",
       "headings": [],
       "path": "index.md",
       "summary": "--- layout: default title: \"Build more than software\" description: \"What Theory Cloud offers today, a worked example you can check yourself, the direct route for an existing application, and what is still unknown.\" ---",

@@ -169,4 +169,24 @@ own tool. There is no form before either one.</p>
     <li>Where the operator's dated claim inventory is silent, this site says so and routes the
     question to the operator rather than answering it.</li>
   </ul>
+
+  <h3 id="label-vocabulary">What the labels mean</h3>
+
+  <dl class="muted">
+    <dt>Live self-service</dt>
+    <dd>A customer can do it today, with no one on our side involved.</dd>
+    <dt>Assisted</dt>
+    <dd>It exists, and someone on our side has to act for it to happen.</dd>
+    <dt>Limited</dt>
+    <dd>It works, inside a limit the label's page states.</dd>
+    <dt>Lab only</dt>
+    <dd>It exists, and only inside our own environment — a preview build like this one, or a lab
+    run. No customer can reach it.</dd>
+    <dt>Unavailable</dt>
+    <dd>It does not exist yet. The page says so, and names the owner of the next step.</dd>
+  </dl>
+
+  <p class="muted">A restricted statement — who supports a host, what anything costs, whether it
+  can be obtained, how a customer reaches help — carries <strong>unavailable</strong> until the
+  operator's dated claim inventory is accepted, and the build fails on any stronger label.</p>
 </section>

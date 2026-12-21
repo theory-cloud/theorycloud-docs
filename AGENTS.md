@@ -101,6 +101,7 @@ comes before the link check.
 | `python3 scripts/docs/check_workflow_posture.py` | what the reader judges: the only Pages deploy job is guarded to main; no workflow names the page-enabling action in its literal spelling without `enablement: false`, sets `enablement: true`, references the alternate Pages branch or creates a Pages site through the API; no live publish path in P1 |
 | `python3 scripts/docs/check_links.py _site` | internal links and root paths resolve |
 | `python3 scripts/docs/lint_task_pages.py .` | guide pages meet the task-page contract |
+| `python3 scripts/docs/lint_claims.py` | every capability statement a reader can find sits in a labelled claim region, dated and evidenced, recorded in `docs/claims.yaml`, and no statement outside one |
 | `python3 scripts/docs/check_worksheet.py` | the worksheet's arithmetic is re-computed from the page's own figures: cost per usable clip, no usable clips at zero qualifying, ranking withheld on a missing score, and no form, script, storage or external address |
 | `python3 scripts/docs/check_diagnostic.py` | the developer diagnostic's two rankings are re-computed from the fixture printed on the page, which must equal the committed fixture; no form, script, storage or external address |
 | `python3 scripts/docs/check_ethos_fidelity.py` | the Ethos page and its built page carry the vendored copy of the operator-authored text byte for byte |

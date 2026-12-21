@@ -1,0 +1,153 @@
+# The claim inventory for the entrance pages.
+#
+# Every capability statement a reader can find on a page of this site is written here with the
+# maturity label it carries, the evidence class behind it and the date that label was last
+# true. `scripts/docs/lint_claims.py` fails the build when a page carries a claim that is not
+# in this file, when the label on the page differs from the one recorded here, or when a
+# capability statement appears on a page outside a labelled claim region.
+#
+# The operator's dated claim inventory (D3) has not been accepted yet. Until it is, the
+# restricted shapes below may carry one label only — `unavailable` — and a page may state them
+# as a statement of intent, with the owner of the next step named, and nothing more.
+schema: theorycloud_docs_claims.v1
+steward: theorycloud-docs
+inventory_date: "2026-12-21"
+operator_claim_inventory_accepted: false
+
+# The vocabulary. The lint holds the same closed sets in code and refuses a file that widens
+# them, so a label cannot be invented by editing this document alone.
+labels:
+  - live-self-service
+  - assisted
+  - limited
+  - lab-only
+  - unavailable
+evidence_classes:
+  - discovery
+  - local
+  - lab
+  - live
+# Shapes that stay `unavailable` while the operator's claim inventory is not accepted: who
+# supports a host, what anything costs, whether it can be obtained, and how a customer reaches
+# help.
+restricted_shapes:
+  - host-support
+  - cost
+  - availability
+  - support-path
+
+# id          the claim region's data-claim attribute, unique across the site
+# page        the tracked page the region lives on
+# label       the maturity label the badge carries
+# evidence    the evidence class the badge carries
+# dated       the date the label was last true; the badge prints it
+# shapes      any restricted shape the statement touches, or [] for none
+claims:
+  - id: home-offer
+    page: index.md
+    label: unavailable
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: home-assistant-intent
+    page: index.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-21"
+    shapes: [host-support]
+  - id: home-worked-example
+    page: index.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: home-cost-availability
+    page: index.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-21"
+    shapes: [cost, availability]
+  - id: home-learning-path
+    page: index.md
+    label: unavailable
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: home-account-path
+    page: index.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-21"
+    shapes: [availability]
+  - id: home-ethos
+    page: index.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: home-trust-limits
+    page: index.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: worksheet-boundary
+    page: worksheet.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: worksheet-sample-result
+    page: worksheet.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: worksheet-zero-result
+    page: worksheet.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: worksheet-missing-result
+    page: worksheet.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: developers-boundary
+    page: developers.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: developers-per-generated
+    page: developers.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: developers-per-accepted
+    page: developers.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: developers-workspace-access
+    page: developers.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-21"
+    shapes: [support-path]
+  - id: developers-does-not-prove
+    page: developers.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []
+  - id: ethos-verbatim
+    page: ethos.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-21"
+    shapes: []

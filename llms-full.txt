@@ -24,6 +24,7 @@ evidence class. The guide's task pages land in a later stage.
 | `index.md`, `worksheet.md`, `developers.md`, `ethos.md` | Reader-facing pages: the homepage, the Framecheck worksheet, the developer diagnostic and the Ethos. |
 | `docs/ethos/` | The vendored copy of the operator-authored Ethos, its fidelity check and the local sync command. |
 | `docs/old-links/` | The old theorycloud.ai deep links, read once from public DNS and HTTP, and where each one goes. |
+| `docs/claims.yaml` | Every capability statement the pages make, with its maturity label, its evidence class and its date. |
 | `_layouts/`, `assets/` | The page shell, the stylesheet and the mark — site scaffolding, never a page of their own. |
 | `docs/_contract.yaml` | The scope contract: what is ingestible, what is contract only, what is out of scope. |
 | `docs/task-page-contract.md` | The fields a guide page must carry, and what each one is for. |
@@ -254,6 +255,29 @@ Reader-facing tasks live under `guide/`, one page per task. Each page carries th
 that `docs/task-page-contract.md` states, and `scripts/docs/lint_task_pages.py` checks it. A
 page that cannot state its evidence class, its observable result or what it does not prove does
 not ship.
+
+## Claims and their labels
+
+A capability statement a reader can find on a page sits inside a claim region and carries a
+maturity label with its date and an evidence class:
+
+```html
+<p class="claim" data-claim="home-cost-availability">
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+  <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+  Cost: unknown. …
+</p>
+```
+
+The five labels are `live-self-service`, `assisted`, `limited`, `lab-only` and `unavailable`;
+the four evidence classes are the same as everywhere else in this repository. `docs/claims.yaml`
+records every claim with the label, the class and the date it carries, and
+`scripts/docs/lint_claims.py` fails the build when a page carries a claim the file does not
+record, when the page's label, class or date differs from the recorded one, when a capability
+statement appears outside a labelled region, or — while the operator's dated claim inventory is
+not accepted — when a statement about host support, cost, availability or a support path carries
+any label other than `unavailable`. Text inside a `<pre>` block is quoted material and is not
+scanned.
 
 ## The generated outputs
 
@@ -955,6 +979,26 @@ own tool. There is no form before either one.</p>
     <li>Where the operator's dated claim inventory is silent, this site says so and routes the
     question to the operator rather than answering it.</li>
   </ul>
+
+  <h3 id="label-vocabulary">What the labels mean</h3>
+
+  <dl class="muted">
+    <dt>Live self-service</dt>
+    <dd>A customer can do it today, with no one on our side involved.</dd>
+    <dt>Assisted</dt>
+    <dd>It exists, and someone on our side has to act for it to happen.</dd>
+    <dt>Limited</dt>
+    <dd>It works, inside a limit the label's page states.</dd>
+    <dt>Lab only</dt>
+    <dd>It exists, and only inside our own environment — a preview build like this one, or a lab
+    run. No customer can reach it.</dd>
+    <dt>Unavailable</dt>
+    <dd>It does not exist yet. The page says so, and names the owner of the next step.</dd>
+  </dl>
+
+  <p class="muted">A restricted statement — who supports a host, what anything costs, whether it
+  can be obtained, how a customer reaches help — carries <strong>unavailable</strong> until the
+  operator's dated claim inventory is accepted, and the build fails on any stronger label.</p>
 </section>
 
 ## worksheet.md

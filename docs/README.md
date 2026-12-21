@@ -34,6 +34,29 @@ that `docs/task-page-contract.md` states, and `scripts/docs/lint_task_pages.py` 
 page that cannot state its evidence class, its observable result or what it does not prove does
 not ship.
 
+## Claims and their labels
+
+A capability statement a reader can find on a page sits inside a claim region and carries a
+maturity label with its date and an evidence class:
+
+```html
+<p class="claim" data-claim="home-cost-availability">
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+  <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+  Cost: unknown. …
+</p>
+```
+
+The five labels are `live-self-service`, `assisted`, `limited`, `lab-only` and `unavailable`;
+the four evidence classes are the same as everywhere else in this repository. `docs/claims.yaml`
+records every claim with the label, the class and the date it carries, and
+`scripts/docs/lint_claims.py` fails the build when a page carries a claim the file does not
+record, when the page's label, class or date differs from the recorded one, when a capability
+statement appears outside a labelled region, or — while the operator's dated claim inventory is
+not accepted — when a statement about host support, cost, availability or a support path carries
+any label other than `unavailable`. Text inside a `<pre>` block is quoted material and is not
+scanned.
+
 ## The generated outputs
 
 `llms.txt`, `llms-full.txt`, `search.json` and `faq.json` are written by

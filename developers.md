@@ -14,10 +14,10 @@ description: "Reproduce both cost rankings from a synthetic CSV fixture in your 
   <p class="claim" data-claim="developers-boundary">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>
-    This page asks for nothing: no intake form, no account, no upload and no connection to your
-    repository. Everything it needs is a CSV of two rows you can type or paste, and a tool you
-    already have. The fixture is synthetic and the arithmetic is re-computed by a control in this
-    repository.
+    This page asks for nothing: no intake form, no account to create in this preview, no upload
+    and no connection to your repository. Everything it needs is a CSV of two rows you can type
+    or paste, and a tool you already have. The fixture is synthetic, and the numbers below are
+    re-computed from this page's own figures by a check that runs before the page ships.
   </p>
 </section>
 
@@ -28,14 +28,14 @@ description: "Reproduce both cost rankings from a synthetic CSV fixture in your 
   <p>Copy the fixture into your own tool — a spreadsheet, a notebook or a script. Both runs spent
   the same money; one produced more clips and fewer that were accepted.</p>
 
-  <p><label for="fixture-csv">Synthetic CSV fixture — select it and copy it</label></p>
+  <p><label for="fixture-csv">Synthetic CSV fixture — ready to copy</label></p>
   <textarea id="fixture-csv" rows="4" readonly>run,usd,generated,accepted
 A,120,100,90
 B,120,150,75</textarea>
 
-  <p class="hint">Read-only text on a static page: copying it sends nothing anywhere. Compare the
-  cost column in your report with the expected amounts below. No real usage records are
-  needed.</p>
+  <p class="hint">Read-only text on a static page: select it, then press ⌘C or Ctrl+C, or use
+  Copy on your device. The page sends nothing anywhere. Compare the cost column in your report
+  with the expected amounts below. No real usage records are needed.</p>
 </section>
 
 <section class="panel" id="expected" aria-labelledby="expected-heading">
@@ -129,8 +129,8 @@ B,120,150,75</textarea>
   <ol>
     <li>Read the metric's own definition in your report: is the denominator every clip produced,
     or only the clips that were accepted?</li>
-    <li>Reproduce both numbers above in your tool. If you get $0.80 and $1.33 from the fixture,
-    your arithmetic matches this page and the difference is the metric.</li>
+    <li>Reproduce both numbers above in your tool. If the amounts match, check the report's
+    metric definition before changing code.</li>
     <li>Check what happens in your report when a clip has no score, or none are accepted. A
     different ranking may reflect a different metric, not a defect.</li>
   </ol>
@@ -148,10 +148,10 @@ B,120,150,75</textarea>
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
     <span class="badge" data-evidence="discovery">Evidence: discovery</span>
     The next step after this diagnostic would be an optional workspace connection, so that a
-    specialist could look at your workflow with you. It is <strong>not offered here</strong>: it
-    needs a signed-in account and a workspace, and neither exists to be claimed today. There is
-    no link, no form and no address for it on this page, and no support path is published.
-    Owner of that step: the operator.
+    specialist could look at your workflow with you. <strong>Workspace connection is not offered
+    in this preview.</strong> Signing in is not offered in this preview either, so this page
+    carries no link, no form and no address for it, and no support path is published. Owner of
+    that step: the operator.
   </p>
 
   <p class="claim" data-claim="developers-does-not-prove">

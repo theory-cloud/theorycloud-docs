@@ -15,9 +15,11 @@ passes: the surface did not move.
 Usage:
     python3 scripts/docs/compare_freshness.py --base DIR --candidate DIR [--coverage FILE]
     python3 scripts/docs/compare_freshness.py --fixtures tests/freshness/fixtures
+    python3 scripts/docs/compare_freshness.py --fixtures tests/freshness/fixtures --expect-change
 Exit codes:
     0  no surface changed, or every changed surface is covered by a recorded decision
-    1  a surface changed and no documented task covers it
+    1  a surface changed and no documented task covers it (or, under --expect-change, no
+       surface change was caught at all)
 """
 
 from __future__ import annotations
@@ -79,6 +81,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--candidate")
     parser.add_argument("--fixtures", help="a directory holding base/ and candidate/ manifests")
     parser.add_argument("--coverage", default="docs/freshness/coverage.json")
+    parser.add_argument(
+        "--expect-change",
+        action="store_true",
+        help="run as a control: pass when a real surface change is caught, fail when none is",
+    )
     args = parser.parse_args(argv)
 
     if args.fixtures:
@@ -94,6 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     coverage = load_coverage(Path(args.coverage))
 
     changes = compare(base, candidate)
+    caught = [c for c in changes if c["added"] or c["removed"]]
     uncovered: list[dict] = []
     for change in changes:
         added, removed = change["added"], change["removed"]
@@ -117,6 +125,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {entry}")
         if not covering:
             uncovered.append(change)
+
+    if args.expect_change:
+        if caught:
+            print(
+                f"compare-freshness: PASS ({len(caught)} surface change(s) caught: "
+                + ", ".join(change["surface"] for change in caught)
+                + ")"
+            )
+            return 0
+        print("compare-freshness: FAIL (this control expects a real surface change and none was caught)")
+        return 1
 
     if uncovered:
         print(

@@ -1,0 +1,153 @@
+"""The remaining pipeline checks, each with a negative case.
+
+Contract scope: an unclassified path and an overlap both fail.
+Link and root path: a broken reference, a directory without an index page and a reference that
+climbs out of the site root all fail.
+Install markers: a tracked materialized surface and a marker that disagrees with the profile
+both fail.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from tests.support import REPO_ROOT, load_module
+
+scope = load_module("scripts/docs/check_contract_scope.py")
+links = load_module("scripts/docs/check_links.py")
+markers = load_module("scripts/docs/check_install_markers.py")
+
+CONTRACT = """\
+schema: theorycloud_docs_contract.v1
+contract_version: 1
+fixed_ingestible:
+  - "README.md"
+fixed_contract_only:
+  - "AGENTS.md"
+sanctioned_optional_ingestible:
+  - "guide/**"
+generated_outputs: []
+out_of_scope:
+  - "AGENTS.md"
+  - "scripts"
+"""
+
+
+def git(root: Path, *arguments: str) -> None:
+    subprocess.run(["git", *arguments], cwd=str(root), check=True, capture_output=True)
+
+
+def init_repo(root: Path, files: dict[str, str]) -> None:
+    git(root, "init", "-q")
+    for relative, content in files.items():
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    git(root, "add", "-A")
+
+
+class TestContractScope(unittest.TestCase):
+    def test_repository_is_classified(self) -> None:
+        problems, _ = scope.check(REPO_ROOT)
+        self.assertEqual([], problems)
+
+    def test_negative_an_unclassified_path_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(
+                root,
+                {
+                    "docs/_contract.yaml": CONTRACT,
+                    "README.md": "# Readme\n",
+                    "AGENTS.md": "# Agents\n",
+                    "notes.md": "a note nobody classified\n",
+                },
+            )
+            problems, _ = scope.check(root)
+            self.assertTrue(any("no class" in problem for problem in problems), problems)
+
+    def test_negative_an_entry_named_and_absent_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root, {"docs/_contract.yaml": CONTRACT, "README.md": "# Readme\n"})
+            problems, _ = scope.check(root)
+            self.assertTrue(any("AGENTS.md" in problem for problem in problems), problems)
+
+
+class TestLinks(unittest.TestCase):
+    def run_check(self, files: dict[str, str]) -> int:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for relative, content in files.items():
+                path = root / "_site" / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+            return links.main(["_site", "--root", str(root)])
+
+    def test_a_resolving_site_passes(self) -> None:
+        code = self.run_check(
+            {
+                "index.html": '<a href="/docs/">docs</a> <a href="https://example.test/x">out</a>',
+                "docs/index.html": '<a href="../index.html">home</a> <a href="#top">top</a>',
+            }
+        )
+        self.assertEqual(0, code)
+
+    def test_negative_a_broken_reference_fails(self) -> None:
+        self.assertEqual(1, self.run_check({"index.html": '<a href="/guide/missing">x</a>'}))
+
+    def test_negative_a_directory_without_an_index_fails(self) -> None:
+        self.assertEqual(
+            1, self.run_check({"index.html": '<a href="/empty/">x</a>', "empty/other.txt": "x"})
+        )
+
+    def test_negative_a_reference_that_climbs_out_fails(self) -> None:
+        self.assertEqual(1, self.run_check({"index.html": '<a href="../../etc/passwd">x</a>'}))
+
+    def test_negative_a_missing_site_is_an_error_not_a_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(2, links.main(["_site", "--root", tmp]))
+
+
+class TestInstallMarkers(unittest.TestCase):
+    def test_repository_install_markers_agree(self) -> None:
+        problems, _ = markers.check(REPO_ROOT)
+        self.assertEqual([], problems)
+
+    def test_negative_a_tracked_materialized_surface_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root, {".vibe/instructions.md": "materialized\n"})
+            problems, _ = markers.check(root)
+            self.assertTrue(any("must not be tracked" in problem for problem in problems), problems)
+
+    def test_negative_a_marker_with_another_profile_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".gitignore").write_text(".vibe/\n", encoding="utf-8")
+            marker = root / ".vibe" / "theorymcp" / "theorycloud-docs" / "install-marker.json"
+            marker.parent.mkdir(parents=True)
+            marker.write_text(
+                json.dumps(
+                    {
+                        "agent_id": "theorycloud-docs",
+                        "client_namespace": "theorycloud",
+                        "client_profile": "vibe",
+                        "layout_profile_version": "some_other_profile",
+                        "published_content_checksum": "sha256:abc",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            problems, _ = markers.check(root)
+            self.assertTrue(
+                any("layout_profile_version" in problem for problem in problems), problems
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

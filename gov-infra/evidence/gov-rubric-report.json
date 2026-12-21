@@ -1,0 +1,205 @@
+{
+  "controls": [
+    {
+      "command": "bundle exec jekyll build",
+      "durationSeconds": null,
+      "exitCode": null,
+      "id": "BLD-01",
+      "logDigest": null,
+      "logRef": null,
+      "needs": "ruby",
+      "note": "ruby 4.0.9 on PATH is not the pinned 3.3.12: select the pinned Ruby in the toolchain, or build in continuous integration",
+      "status": "blocked",
+      "title": "The site builds with the pinned Jekyll"
+    },
+    {
+      "command": "python3 scripts/docs/check_links.py _site",
+      "durationSeconds": null,
+      "exitCode": null,
+      "id": "LNK-01",
+      "logDigest": null,
+      "logRef": null,
+      "needs": "built",
+      "note": "the built site _site is absent: run bundle exec jekyll build first (in continuous integration the build job does)",
+      "status": "blocked",
+      "title": "Every internal link and root path in the built site resolves"
+    },
+    {
+      "command": "python3 scripts/docs/check_contract_scope.py",
+      "durationSeconds": 0.147,
+      "exitCode": 0,
+      "id": "CON-01",
+      "logDigest": "sha256:009d7c5863b66c71f74b5d94b17337d4ab4f19b69d993ccb89bbcb6ba967c08f",
+      "logRef": "gov-infra/evidence/record/local/rubric-CON-01-20261221T042132Z-3734.log",
+      "needs": "python",
+      "note": null,
+      "status": "observed",
+      "title": "Every tracked path has exactly one class in the scope contract"
+    },
+    {
+      "command": "python3 scripts/docs/sync_exclusions.py --check",
+      "durationSeconds": 0.12,
+      "exitCode": 0,
+      "id": "CON-02",
+      "logDigest": "sha256:c74ce29bf83fba7871dbc19c0ffe16f8969c18eaf4482852d446b080b790cc10",
+      "logRef": "gov-infra/evidence/record/local/rubric-CON-02-20261221T042132Z-3734.log",
+      "needs": "python",
+      "note": null,
+      "status": "observed",
+      "title": "The three exclusion lists carry the same entries"
+    },
+    {
+      "command": "python3 scripts/docs/check_workflow_posture.py",
+      "durationSeconds": 0.117,
+      "exitCode": 0,
+      "id": "CON-03",
+      "logDigest": "sha256:869ea7a8295a4c5fba6ce27b9dfd2cc65c36380676d7e65b84034af81bdce7f7",
+      "logRef": "gov-infra/evidence/record/local/rubric-CON-03-20261221T042132Z-3734.log",
+      "needs": "python",
+      "note": null,
+      "status": "observed",
+      "title": "No Pages deploy path outside main, and no live publish path in P1"
+    },
+    {
+      "command": "python3 scripts/docs/scan_forbidden.py --tree --corpus",
+      "durationSeconds": 0.177,
+      "exitCode": 0,
+      "id": "SEC-01",
+      "logDigest": "sha256:09b03b2179c819d74abfbef162967586b3b247b38fed137ac845a6ffbd2ccc25",
+      "logRef": "gov-infra/evidence/record/local/rubric-SEC-01-20261221T042132Z-3734.log",
+      "needs": "python",
+      "note": null,
+      "status": "observed",
+      "title": "No deny class in the public tree or the ingestible corpus"
+    },
+    {
+      "command": "python3 scripts/docs/scan_forbidden.py --built",
+      "durationSeconds": null,
+      "exitCode": null,
+      "id": "SEC-02",
+      "logDigest": null,
+      "logRef": null,
+      "needs": "built",
+      "note": "the built site _site is absent: run bundle exec jekyll build first (in continuous integration the build job does)",
+      "status": "blocked",
+      "title": "No deny class in the built site"
+    },
+    {
+      "command": "python3 scripts/docs/generate.py --check",
+      "durationSeconds": 0.121,
+      "exitCode": 0,
+      "id": "GEN-01",
+      "logDigest": "sha256:3b03a108b4921db9330fc4a3701c61168779bc916f94fe056e54aeaf63d555eb",
+      "logRef": "gov-infra/evidence/record/local/rubric-GEN-01-20261221T042132Z-3734.log",
+      "needs": "python",
+      "note": null,
+      "status": "observed",
+      "title": "The committed machine-readable outputs match their sources"
+    },
+    {
+      "command": "python3 scripts/docs/verify_manifests.py",
+      "durationSeconds": 0.12,
+      "exitCode": 0,
+      "id": "FRS-01",
+      "logDigest": "sha256:89fc6f537bd6090b5b48a56bcbc9d1d3ac3ca18d49996a1e3b34c48434b5d107",
+      "logRef": "gov-infra/evidence/record/local/rubric-FRS-01-20261221T042132Z-3734.log",
+      "needs": "python",
+      "note": null,
+      "status": "observed",
+      "title": "The freshness manifests match their recorded sources and digests"
+    },
+    {
+      "command": "python3 scripts/docs/compare_freshness.py --fixtures tests/freshness/fixtures --expect-change",
+      "durationSeconds": 0.13,
+      "exitCode": 0,
+      "id": "FRS-02",
+      "logDigest": "sha256:9f077be4f0eb80ed95ebc3c2ab6f78401581daf07f8bc6f62c1071305197c2fd",
+      "logRef": "gov-infra/evidence/record/local/rubric-FRS-02-20261221T042132Z-3734.log",
+      "needs": "python",
+      "note": null,
+      "status": "observed",
+      "title": "The release-time comparison catches a real two-head surface change"
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -t .",
+      "durationSeconds": 1.244,
+      "exitCode": 0,
+      "id": "QUA-01",
+      "logDigest": "sha256:96d43e5a54dfa2914696efa9f541560a0058ca4a67f968c38164b6b14c8d3044",
+      "logRef": "gov-infra/evidence/record/local/rubric-QUA-01-20261221T042132Z-3734.log",
+      "needs": "python",
+      "note": null,
+      "status": "observed",
+      "title": "Every control holds, including its negative cases"
+    },
+    {
+      "command": "python3 scripts/docs/lint_task_pages.py .",
+      "durationSeconds": 0.065,
+      "exitCode": 0,
+      "id": "QUA-02",
+      "logDigest": "sha256:42e806e888bde6cad0a66af6b48e7321b7a310c506070bc5654956974a87ed74",
+      "logRef": "gov-infra/evidence/record/local/rubric-QUA-02-20261221T042132Z-3734.log",
+      "needs": "python",
+      "note": null,
+      "status": "observed",
+      "title": "Every guide page meets the task-page contract"
+    },
+    {
+      "command": "python3 scripts/docs/check_install_markers.py",
+      "durationSeconds": 0.201,
+      "exitCode": 0,
+      "id": "GOV-01",
+      "logDigest": "sha256:e8a0987dacc8c9e5ca3ba813d1b42491443139e3bab70068f94d9ec04bfda5be",
+      "logRef": "gov-infra/evidence/record/local/rubric-GOV-01-20261221T042132Z-3734.log",
+      "needs": "python",
+      "note": null,
+      "status": "observed",
+      "title": "The materialized steward agrees with its install markers and git ignores it"
+    }
+  ],
+  "gate": "rubric",
+  "generatedAt": "2026-12-21T04:21:36Z",
+  "generatedBy": "gov-infra/verifiers/gov-verify-rubric.sh",
+  "head": {
+    "branch": "theorycloud-docs/p1-1-pipeline",
+    "dirty": true,
+    "dirtyPaths": [
+      ".github/workflows/docs-checks.yml",
+      ".github/workflows/governance.yml",
+      "AGENTS.md",
+      "gov-infra/AGENTS.md",
+      "gov-infra/README.md",
+      "gov-infra/pack.json",
+      "gov-infra/planning/controls-matrix.md",
+      "gov-infra/planning/evidence-plan.md",
+      "gov-infra/planning/gov-rubric.md",
+      "gov-infra/planning/threat-model.md"
+    ],
+    "sha": "5e7054192d8b6c0da91bc390dab610ce40a4d5f9"
+  },
+  "host": {
+    "arch": "arm64",
+    "os": "darwin",
+    "python": "3.14.7",
+    "ruby": "ruby 4.0.9 (2026-10-23 revision 3e93b23afc) +PRISM [arm64-darwin27]"
+  },
+  "nonClaims": [
+    "This report evidences the repository process on this host at the recorded tree. It is not a lab, deployment or live claim, and it says nothing about a customer workload.",
+    "A partial report is not a pass: a control blocked on a missing toolchain selector is recorded as blocked, with the probe that failed.",
+    "The scan is the floor under the publication boundary, not the ceiling: it reads text, and it does not judge whether a sentence that names no restricted thing is still an operational procedure a customer should not be handed."
+  ],
+  "overallStatus": "partial",
+  "profile": "default",
+  "repository": "theory-cloud/theorycloud-docs",
+  "rubricId": "theorycloud-docs-gov-rubric",
+  "rubricVersion": "1",
+  "runId": "20261221T042132Z-3734",
+  "schema": "gov_rubric_report.v1",
+  "summary": {
+    "blocked": 3,
+    "controls": 13,
+    "failed": 0,
+    "observed": 10,
+    "unknown": 0
+  }
+}

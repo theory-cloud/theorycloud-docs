@@ -73,6 +73,7 @@ live in the scanner rather than in prose.
 | --- | --- |
 | `python3 scripts/docs/check_contract_scope.py` | every tracked path has exactly one contract class |
 | `python3 scripts/docs/sync_exclusions.py --check` | the exclusion lists are mechanically in sync |
+| `python3 scripts/docs/check_workflow_posture.py` | no Pages deploy path outside main, and no live publish path in P1 |
 | `python3 scripts/docs/scan_forbidden.py --all` | no deny class reaches the built site, the corpus or the tree |
 | `python3 scripts/docs/generate.py --check` | the committed machine-readable outputs match their sources |
 | `python3 scripts/docs/verify_manifests.py` | the freshness manifests match their recorded sources |
@@ -82,5 +83,7 @@ live in the scanner rather than in prose.
 | `python3 scripts/docs/check_links.py _site` | internal links and root paths resolve |
 | `python3 -m unittest discover -s tests -t .` | the controls hold, including their negative cases |
 | `bash gov-infra/verifiers/gov-verify-rubric.sh` | the repository rubric, with its report |
+| `python3 scripts/evidence/evidence_record.py collect --gate rubric --profile default` | re-collects the evidence record after a change to the tree |
+| `python3 scripts/evidence/evidence_record.py verify --gate rubric --profile default` | the committed evidence record still binds this tree |
 
 The rubric, its control matrix and its evidence model live in `gov-infra/`.

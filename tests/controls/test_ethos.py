@@ -7,6 +7,7 @@ region, a missing built page and a missing vendored copy must all fail.
 
 from __future__ import annotations
 
+import re
 import shutil
 import tempfile
 import unittest
@@ -104,6 +105,102 @@ class TestFidelity(unittest.TestCase):
             )
             self.assertTrue(any("vendored copy is not there" in problem for problem in problems),
                             problems)
+
+
+
+class TestTheRenderedArticle(unittest.TestCase):
+    """E1 — the reader gets a document, and the source stays byte-identical.
+
+    The page writes a Liquid tag and the build renders the article from the vendored copy, so
+    the words on the page and the copy the fidelity check compares cannot drift apart. These
+    controls hold the two halves Product asked for: reader navigation is the document's own,
+    and the canonical source is still the operator's bytes.
+    """
+
+    BUILT = REPO_ROOT / "_site" / "ethos" / "index.html"
+    SERVED = REPO_ROOT / "_site" / "ethos" / "THE_ASPIRING_ETHOS.md"
+    HEADING = re.compile(r"<h([1-6])[^>]*>(.*?)</h\1>", re.S)
+
+    def text(self) -> str:
+        self.assertTrue(self.BUILT.is_file(), f"{self.BUILT} is not built; build the site first")
+        return self.BUILT.read_text(encoding="utf-8")
+
+    def plain(self, fragment: str) -> str:
+        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", fragment)).strip()
+
+    def test_the_article_is_rendered_from_the_vendored_copy_at_build_time(self) -> None:
+        page = PAGE.read_text(encoding="utf-8")
+        self.assertIn("{% ethos_article %}", page)
+        outside = re.sub(
+            r'<pre id="ethos-canonical".*?</pre>', "", page, flags=re.S
+        )
+        self.assertEqual(
+            2,
+            outside.count("<h2"),
+            "the page source carries only its own two h2 headings; the article's headings are "
+            "generated at build time, not hand-kept here",
+        )
+        plugin = (REPO_ROOT / "_plugins" / "ethos_article.rb").read_text(encoding="utf-8")
+        self.assertIn('"docs/ethos"', plugin)
+        self.assertIn("THE_ASPIRING_ETHOS.md", plugin)
+        self.assertNotIn("Agency is the purpose", plugin, "the renderer holds no text of its own")
+
+    def test_the_heading_outline_is_the_documents_own(self) -> None:
+        headings = [
+            (int(level), self.plain(body)) for level, body in self.HEADING.findall(self.text())
+        ]
+        self.assertEqual(1, len([level for level, _ in headings if level == 1]))
+        vendor = VENDOR.read_text(encoding="utf-8")
+        sections = [
+            line[2:].replace("**", "").strip()
+            for line in vendor.splitlines()
+            if line.startswith("# ")
+        ]
+        rendered = [label for level, label in headings if level == 2]
+        for section in sections:
+            self.assertIn(section, rendered)
+        self.assertEqual(sections, [label for label in rendered if label in sections])
+        self.assertEqual(
+            ["The original file", "Where this text comes from"],
+            rendered[-2:],
+        )
+        subsections = [
+            line[3:].replace("**", "").replace("*", "").strip()
+            for line in vendor.splitlines()
+            if line.startswith("## ")
+        ]
+        rendered_h3 = [label for level, label in headings if level == 3]
+        self.assertEqual(subsections, rendered_h3)
+
+    def test_the_reading_flow_is_a_document_and_not_markdown_source(self) -> None:
+        built = self.text()
+        article = built[built.index('<div class="ethos-article"') : built.index('id="canonical"')]
+        self.assertIn("<strong>", article)
+        self.assertIn("<em>", article)
+        self.assertIn("<p>", article)
+        self.assertNotIn("**", article, "an asterisk emphasis in the article is unrendered Markdown")
+        self.assertNotIn("<h1", article, "the article carries no heading above the page's own")
+        self.assertIn('alt="Theory Cloud brand icon"', article)
+        self.assertIn('src="data:image/png;base64,', article)
+
+    def test_the_original_file_is_offered_separately_and_unchanged(self) -> None:
+        page = PAGE.read_text(encoding="utf-8")
+        self.assertIn('href="/ethos/THE_ASPIRING_ETHOS.md"', page)
+        self.assertTrue(self.SERVED.is_file(), f"{self.SERVED} is not built; build the site first")
+        self.assertEqual(
+            VENDOR.read_text(encoding="utf-8"),
+            self.SERVED.read_text(encoding="utf-8"),
+            "the served original must be the vendored copy, byte for byte",
+        )
+
+    def test_the_canonical_source_still_abides_on_the_page_for_the_fidelity_check(self) -> None:
+        page = PAGE.read_text(encoding="utf-8")
+        self.assertIn('<pre id="ethos-canonical" markdown="0" data-quoted="operator-authored">', page)
+        self.assertIn("<details>", page)
+        self.assertLess(
+            page.index("{% ethos_article %}"), page.index('id="ethos-canonical"'),
+            "the reader meets the article before the authored source block",
+        )
 
 
 class TestTheSyncCommand(unittest.TestCase):

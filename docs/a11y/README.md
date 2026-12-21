@@ -49,6 +49,9 @@ a stricter rule is a simpler one to keep.
 - It reads markup and colour. It does not render the page, so it cannot see an overlap, a
   clipped line, or a focus ring lost behind a panel. That is what the journeys are for.
 - It does not run a screen reader, so it cannot tell you whether the reading order makes sense.
+- It does not read the Ethos as a reader does. The fidelity check on `/ethos/` proves the
+  operator's text is the same bytes as the vendored copy; that is a source claim, not
+  screen-reader evidence, and it says nothing about how the article is announced.
 - It says nothing about whether the wording is understandable, which for a public page is the
   part that matters most.
 - It applies to the pages this build serves. A page that is not built is not checked.

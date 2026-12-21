@@ -19,7 +19,7 @@ evidence class. The guide's task pages land in a later stage.
 | `docs/old-links/` | The old theorycloud.ai deep links, read once from public DNS and HTTP, and where each one goes. |
 | `docs/claims.yaml` | Every capability statement the pages make, with its maturity label, its evidence class and its date. |
 | `docs/a11y/` | What the presentation check proves about the built pages and the stylesheet, and the scripted assistive-technology journeys a person runs. |
-| `_layouts/`, `assets/` | The page shell, the stylesheet and the mark — site scaffolding, never a page of their own. |
+| `_layouts/`, `_plugins/`, `assets/` | The page shell, the one build-time renderer (the Ethos article, from the vendored copy), the stylesheet and the mark — site scaffolding, never a page of their own. |
 | `docs/_contract.yaml` | The scope contract: what is ingestible, what is contract only, what is out of scope. |
 | `docs/task-page-contract.md` | The fields a guide page must carry, and what each one is for. |
 | `docs/forbidden-content-policy.md` | The classes of material that must never reach a public artifact. |

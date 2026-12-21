@@ -42,11 +42,13 @@ fixed_ingestible:
   - "ethos.md"
 
 # What the build reads and serves but never renders as a page of its own: `_layouts` is the
-# page shell, and `assets` is the stylesheet, the mark and any client script. A directory entry
-# covers everything under it. None of these is in out_of_scope, because a file the build needs
-# cannot also be a file the build excludes.
+# page shell, `_plugins` is the one build-time renderer this site needs (the Ethos article,
+# rendered from the vendored operator-authored copy), and `assets` is the stylesheet, the mark
+# and any client script. A directory entry covers everything under it. None of these is in
+# out_of_scope, because a file the build needs cannot also be a file the build excludes.
 site_scaffolding:
   - "_layouts"
+  - "_plugins"
   - "assets"
 
 fixed_contract_only:

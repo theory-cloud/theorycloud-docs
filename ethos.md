@@ -1,31 +1,42 @@
 ---
 layout: default
 title: "The Aspiring Ethos"
-description: "Theory Cloud's foundational text, hosted verbatim: the canonical Aspiring Ethos, with a mechanical fidelity check against the vendored copy."
+description: "Theory Cloud's foundational text in the operator's own words: the canonical Aspiring Ethos, rendered as a document, with the original file and a mechanical fidelity check."
 ---
 
 <section class="prose" aria-labelledby="ethos-heading">
   <p class="eyebrow">Foundational principles / the agentic layer</p>
   <h1 id="ethos-heading">The Aspiring Ethos</h1>
 
-  <p class="lede">Theory Cloud's foundational text, hosted verbatim at this address.</p>
+  <p class="lede">Theory Cloud's foundational text, in the operator's own words, presented
+  here as a document you can read.</p>
 
   <p class="claim" data-claim="ethos-verbatim">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>
-    The text below is operator-authored and is reproduced exactly as authored: not edited, not
-    paraphrased and not reordered. A committed control in this repository compares the bytes below
-    with the vendored copy of the text and fails the build on a one-byte difference.
+    The article below is operator-authored and is reproduced exactly as authored: not edited,
+    not paraphrased and not reordered. A committed control in this repository compares the
+    canonical source printed on this page with the vendored copy of the written text, and
+    fails the build on a one-byte difference.
   </p>
 
-  <p class="muted">The text is shown as authored, including the document's own markup and its
-  embedded brand icon reference. It is presented in a text region that reflows at narrow widths
-  rather than truncating.</p>
+  <p class="muted">The section headings are the document's own. The original file is offered
+  as authored, separately, at the end of the page.</p>
 </section>
 
+{% ethos_article %}
+
 <section class="panel" id="canonical" aria-labelledby="canonical-heading">
-  <h2 id="canonical-heading">The canonical text</h2>
-  <pre id="ethos-canonical" markdown="0" data-quoted="operator-authored">
+  <h2 id="canonical-heading">The original file</h2>
+
+  <p>The document is served twice on purpose, and neither copy is edited: as the article
+  above, and as the file it was authored in.</p>
+
+  <p><a class="action-tertiary" href="/ethos/THE_ASPIRING_ETHOS.md">Download the original file</a></p>
+
+  <details>
+    <summary>The original file as authored, with the document's own markup</summary>
+<pre id="ethos-canonical" markdown="0" data-quoted="operator-authored">
 **![Theory Cloud brand icon][image1]  THEORY CLOUD**
 
 **FOUNDATIONAL PRINCIPLES / THE AGENTIC LAYER**
@@ -253,19 +264,22 @@ We will build agents that help people take the next responsible step. We will ma
 **We succeed when people gain the understanding, confidence, and practical power to shape their own lives.**
 
 [image1]: &lt;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAhCAYAAABX5MJvAAACWklEQVR4Xu3V+VITQRDHcZ7IExWRQwUPPMD7QBISAgGSEG4CEbxRVLzvGxX0NXwLH+fn9Hb3ZthQWFb18odF/5mkMp/ame9sTc3mxDw7vwG7l4C6T0D0u1hny09g+zIQAL4wYN/7DULQ4lt/MKD2KwP2fmRA05uYEbS4AnZ8Z8CezwxoeMeAAy9jRChg2woDdi0xoP4DA5pfM6D1WUyItQB1EcBBARx5EgPCB9ABDAB0AB2g8a0AXgCHCPAYOLZojPAPYLSAJgfY/0oAT4GjBHgInLxvjAgLEEBYgABanlcDOu4aIlYVIICwAAEcJsAj4DgBFoBTDnDmthGiqgABNEuCrQRwB7CNAA+AdgLMA2cd4PwNI8S6CSpgMQK4xYBL14wQWgAB/AI0QQKccPvffg84LYALBJgDrlw1QPgFEMAvQBMkQAcB7gDnCHAduEyAMpCcNkBEAS2RBAMAHUAC3AQuEmAW6BJAetIAoS8hTVALCBJcEAAdQAK4/e8UQHeJAb1jBgh9CQUAr4AgwfkKgA5gp9v/xAwDeiYY0D9sgNgcnTBBugP+kmBmHOgbAQaKQC4PDA0Cw/0G2/EvCWYFkFdAFhjrNUBoggoIEvQAKS/BwSEBDAAjAphMGyBoqAC9AzTBpCSY8RLM54CiAMYzDCgljRD+HaAJpiXBrJdg0e3/aB8DplLAtAOUu4wQNCFgavUdQFugv1kLYIqgSRGAChhlQK4AFHKVRSZ6GDCTqADKCfz2/8NkCBAkWKhOsNQdAVg/BX80QS1AP/cXjxXgjwP88hPc0MX/y/kDvVHGQAX7HcoAAAAASUVORK5CYII=&gt;</pre>
+  </details>
 </section>
 
 <section class="prose" id="provenance" aria-labelledby="provenance-heading">
   <h2 id="provenance-heading">Where this text comes from</h2>
 
-  <p>A vendored copy of the authoring source is committed in this repository, and this page is
-  compared against it on every build. The comparison is mechanical: the bytes below the heading
-  above are compared with that copy, and a difference of a single byte fails the build.</p>
+  <p>A vendored copy of the authoring source is committed in this repository, and the
+  canonical source printed on this page is compared against it on every build. The comparison
+  is mechanical: the bytes of that block are compared with the copy in the repository, and a
+  difference of a single byte fails the build. The article above is rendered from that same
+  copy, so it cannot drift from it.</p>
 
-  <p class="muted">The authoring source lives outside this repository and is not reachable from a
-  build. Keeping the vendored copy and the page in step with it is a local step on the host that
-  holds the source, documented in the repository's own instructions; the command reports any
-  drift it finds and never rewrites the source.</p>
+  <p class="muted">The authoring source lives outside this repository and is not reachable
+  from a build. Keeping the vendored copy and the page in step with it is a local step on the
+  host that holds the source, documented in the repository's own instructions; the command
+  reports any drift it finds and never rewrites the source.</p>
 
   <p class="muted">Back to the <a href="/">homepage</a>.</p>
 </section>

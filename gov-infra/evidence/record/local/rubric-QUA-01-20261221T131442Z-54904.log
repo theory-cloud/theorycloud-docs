@@ -5,7 +5,7 @@
 .........................................................scan-forbidden: ERROR — the built site _site is not there; build the site before scanning it
 ...
 ----------------------------------------------------------------------
-Ran 188 tests in 3.021s
+Ran 188 tests in 2.439s
 
 OK
 sync-ethos: DRIFT
@@ -17,20 +17,20 @@ sync-ethos: PASS (the vendored copy and the authoring source are identical: 2336
 sync-ethos: wrote docs/ethos/THE_ASPIRING_ETHOS.md (14 bytes, sha256:67157e1df525db0c3c6b38c19db75943585714ee1a9a9ce73ccc699228afa953); the page must then be rebuilt and the fidelity check re-run
 sha256:786e184927ec9ddac3079c24999ac461b7cb89888f69efc053848f2d6dee7dd6
 sha256:83795b062d3211001065223b4455b45a019b6545d3bc15ca55bd09d0609417a5
-evidence-record: PASS (tree sha256:494adbe8670e, 1 files, 0 control log(s) verified, collection base 4e678aad1980 with 0 differing path(s))
-evidence-record: PASS (tree sha256:32b98764c6db, 1 files, 0 control log(s) verified, collection base 4e678aad1980 with 1 differing path(s))
+evidence-record: PASS (tree sha256:494adbe8670e, 1 files, 0 control log(s) verified, collection base 860a3c5a7479 with 0 differing path(s))
+evidence-record: PASS (tree sha256:32b98764c6db, 1 files, 0 control log(s) verified, collection base 860a3c5a7479 with 1 differing path(s))
 evidence-record: FAIL
   - the recorded collection base 0000000000000000000000000000000000000000 is not a commit in this repository
   run: python3 scripts/evidence/evidence_record.py collect --gate rubric --profile default
 evidence-record: FAIL
-  - the recorded tree does not stand on its collection base ebdd3dc80366: the record names 0 differing path(s) [], git reports 1 ['page.md']
+  - the recorded tree does not stand on its collection base 860a3c5a7479: the record names 0 differing path(s) [], git reports 1 ['page.md']
   run: python3 scripts/evidence/evidence_record.py collect --gate rubric --profile default
 evidence-record: FAIL
   - the record carries no collectionBase (sha and dirtyPaths): it does not say which commit its tree digest was computed against, so that relation cannot be checked
   run: python3 scripts/evidence/evidence_record.py collect --gate rubric --profile default
 evidence-record: FAIL
   - the tree has changed since the record: recorded sha256:494adbe8670e, now sha256:32b98764c6db (1 files)
-  - the recorded tree does not stand on its collection base ebdd3dc80366: the record names 0 differing path(s) [], git reports 1 ['page.md']
+  - the recorded tree does not stand on its collection base 860a3c5a7479: the record names 0 differing path(s) [], git reports 1 ['page.md']
   run: python3 scripts/evidence/evidence_record.py collect --gate rubric --profile default
 check-links: PASS (2 page(s), 2 internal reference(s) resolved, 0 external reference(s) listed and not fetched)
 check-links: FAIL

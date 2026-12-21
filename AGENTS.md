@@ -67,6 +67,13 @@ forbidden-content scan reads the built site, the ingestible corpus and the whole
 its deny classes are described in `docs/forbidden-content-policy.md`, and the exact patterns
 live in the scanner rather than in prose.
 
+The tree scope reads every tracked text file, and it says so exactly: a file whose first 4096
+bytes carry a NUL byte is judged binary and skipped rather than read as text, and the run
+prints how many files it skipped. Skipping is acceptable here because this is a text
+repository — sources, Markdown, YAML, JSON — so a binary file in the tracked tree is a review
+question, not a scan target, and compiled bytecode is ignored rather than tracked
+(`.gitignore`). The control suite fails if a tracked file is neither read nor counted.
+
 ## Validation commands
 
 | Command | What it proves |

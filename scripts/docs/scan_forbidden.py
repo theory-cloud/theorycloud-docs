@@ -7,6 +7,14 @@ Three scopes, one rule set:
     --corpus   the contract's ingestible set: what a machine reader is fed
     --built    the built site: what a reader is served
 
+How a file is judged: a file whose first 4096 bytes carry a NUL byte is binary, and a binary
+file is skipped rather than read as text. `--tree` therefore reads every tracked *text* file,
+and the run says how many files it skipped, so a skipped file is a number in the result rather
+than a silence. Skipping is acceptable here because this is a text repository — sources,
+Markdown, YAML, JSON — so a binary file in the tracked tree is itself a review question, not a
+scan target; compiled bytecode is ignored rather than tracked (`.gitignore`), and the deny
+classes below all describe text a reader or a machine reader would receive.
+
 The scan honours no exclusion list. The lists in docs/_contract.yaml, _config.yml and
 scripts/docs/corpus.json decide what becomes the corpus and the site; they never decide what
 counts as public. A forbidden item hidden behind an exclusion is exactly the failure this scan
@@ -120,7 +128,13 @@ def is_materialized(relative: str) -> bool:
 
 
 def looks_binary(data: bytes) -> bool:
+    """A NUL byte in the first 4096 bytes: the only binary judgement this scan makes."""
     return b"\x00" in data[:4096]
+
+
+def _skip(stats: dict[str, int], scope: str) -> None:
+    """Count a file the scan did not read, so the skip appears in the result."""
+    stats[scope] = stats.get(scope, 0) + 1
 
 
 def scan_text(label: str, text: str, findings: list[dict]) -> None:
@@ -139,7 +153,8 @@ def tracked_files(root: Path) -> list[str]:
     return sorted(item for item in completed.stdout.decode("utf-8").split("\0") if item)
 
 
-def scan_tree(root: Path, findings: list[dict]) -> int:
+def scan_tree(root: Path, findings: list[dict], stats: dict[str, int] | None = None) -> int:
+    skipped = stats if stats is not None else {}
     scanned = 0
     for relative in tracked_files(root):
         if is_materialized(relative):
@@ -157,6 +172,7 @@ def scan_tree(root: Path, findings: list[dict]) -> int:
             continue
         data = path.read_bytes()
         if looks_binary(data):
+            _skip(skipped, "tree")
             continue
         scanned += 1
         scan_text(relative, data.decode("utf-8", errors="replace"), findings)
@@ -190,13 +206,15 @@ def scan_corpus(root: Path, findings: list[dict]) -> int:
     return scanned
 
 
-def scan_built(built: Path, findings: list[dict]) -> int:
+def scan_built(built: Path, findings: list[dict], stats: dict[str, int] | None = None) -> int:
+    skipped = stats if stats is not None else {}
     scanned = 0
     for path in sorted(built.rglob("*")):
         if not path.is_file():
             continue
         data = path.read_bytes()
         if looks_binary(data):
+            _skip(skipped, "built")
             continue
         scanned += 1
         scan_text("_site/" + str(path.relative_to(built)), data.decode("utf-8", errors="replace"), findings)
@@ -226,9 +244,10 @@ def main(argv: list[str] | None = None) -> int:
 
     findings: list[dict] = []
     counts: dict[str, int] = {}
+    skipped: dict[str, int] = {}
 
     if "tree" in scopes:
-        counts["tree"] = scan_tree(root, findings)
+        counts["tree"] = scan_tree(root, findings, skipped)
     if "corpus" in scopes:
         counts["corpus"] = scan_corpus(root, findings)
     if "built" in scopes:
@@ -240,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 2
-        counts["built"] = scan_built(built, findings)
+        counts["built"] = scan_built(built, findings, skipped)
 
     if findings:
         print("scan-forbidden: FAIL")
@@ -250,7 +269,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {len(findings)} finding(s)")
         return 1
     summary = ", ".join(f"{name} {count}" for name, count in sorted(counts.items()))
-    print(f"scan-forbidden: PASS ({len(RULES)} deny classes, files scanned: {summary})")
+    binary = sum(skipped.values())
+    binary_detail = ", ".join(f"{name} {count}" for name, count in sorted(skipped.items()))
+    print(
+        f"scan-forbidden: PASS ({len(RULES)} deny classes, files scanned: {summary}; "
+        f"binary files skipped: {binary}{f' ({binary_detail})' if binary_detail else ''})"
+    )
     return 0
 
 

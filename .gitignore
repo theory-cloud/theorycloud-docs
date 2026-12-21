@@ -24,3 +24,9 @@ GEMINI.md
 _site/
 .jekyll-cache/
 .sass-cache/
+
+# Compiled Python bytecode. Running the gates with the pinned interpreter writes
+# __pycache__/*.pyc; a bytecode file is a build product of the interpreter that ran them, never
+# a repository file, and a host carrying another interpreter tag would dirty this checkout.
+__pycache__/
+*.pyc

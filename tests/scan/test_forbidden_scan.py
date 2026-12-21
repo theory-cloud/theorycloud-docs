@@ -159,6 +159,56 @@ class TestForbiddenScan(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(2, scan.main(["--built", "--root", tmp]))
 
+    # --- binary files: what the tree scope reads, and what it says it skipped ---------------
+
+    def test_tree_scope_reads_every_tracked_file_or_counts_it_as_skipped(self) -> None:
+        """No tracked file is silently absent: each one is read, or it is counted as skipped."""
+        stats: dict[str, int] = {}
+        findings: list[dict] = []
+        scanned = scan.scan_tree(REPO_ROOT, findings, stats)
+        tracked = scan.tracked_files(REPO_ROOT)
+        files = [relative for relative in tracked if (REPO_ROOT / relative).is_file()]
+        self.assertEqual(
+            len(files),
+            scanned + stats.get("tree", 0),
+            "every tracked file is either read as text or counted as binary and skipped",
+        )
+        self.assertEqual(
+            {},
+            stats,
+            "a text repository tracks no binary file; a binary in the tree is a review question",
+        )
+
+    def test_a_binary_file_is_skipped_and_counted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            git(root, "init", "-q")
+            binary = root / "asset.bin"
+            binary.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+            git(root, "add", "asset.bin")
+
+            stats: dict[str, int] = {}
+            findings: list[dict] = []
+            scanned = scan.scan_tree(root, findings, stats)
+            self.assertEqual(0, scanned)
+            self.assertEqual(1, stats.get("tree"), "the skipped file must be counted, not hidden")
+            self.assertEqual([], findings)
+
+    def test_a_deny_class_inside_a_binary_file_is_not_found(self) -> None:
+        """The recorded limitation, asserted: the scan reads text and counts what it skipped."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            git(root, "init", "-q")
+            binary = root / "asset.bin"
+            binary.write_bytes(b"\x00\x01" + FIXTURES["aws-account-id"].encode("utf-8"))
+            git(root, "add", "asset.bin")
+
+            stats: dict[str, int] = {}
+            findings: list[dict] = []
+            scan.scan_tree(root, findings, stats)
+            self.assertEqual([], findings)
+            self.assertEqual(1, stats.get("tree"))
+
 
 def findings_for(argv: list[str]) -> list[dict]:
     """Run the scanner over the repository and return its findings, asserting a clean run."""

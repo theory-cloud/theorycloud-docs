@@ -41,18 +41,27 @@ subject of the sentence reads the denial in front of the verb: "Theory Cloud doe
 per month" and "We do not charge for this" are denials and are not assertions, and so is "The
 pages here carry no price", while "Theory Cloud costs $5 per month" has nothing denying it
 and is. The window is the text between the operative phrase and the previous sentence,
-clause or block break (``.``, ``;``, ``:``, ``!``, ``?``, and a rendered line break), so a
-denial has to sit with the phrase it denies: "Theory Cloud is not cheap: it costs $5 a month"
-still matches the price, and "It costs $5 per month, not $10" is refused because the negation
-trails the price it does not deny.
+clause or block break — ``.``, ``;``, ``:``, ``!``, ``?``, a comma, a dash between words (a
+hyphen, an en dash or an em dash), a contrast conjunction (``but``, ``yet``, ``though``,
+``although``) and a rendered line break — so a denial has to sit with the phrase it denies:
+"Theory Cloud is not cheap: it costs $5 a month" still matches the price, "It costs $5 per
+month, not $10" is refused because the negation trails the price it does not deny, and so are
+"There is no free tier, it costs $5 per month", "There is no free tier - it costs $5 per
+month", "Theory Cloud does not charge for the beta — the price is $5" and "This costs
+nothing, but that costs $5": a cue in an earlier clause joined on by a comma, a dash or a
+contrast conjunction denies only that clause.
 
-What a reader sees as separate statements are read as separate statements. A block element —
-a paragraph, a list item, a table cell, a heading — ends the clause, and so does a line break
-inside a ``<pre>`` block, because the page renders both as a line break: "No free tier" and
-"It costs $5 per month" as two list items are two claims, and the denial in the first does
-not govern the second. The author's own line wrapping inside a paragraph is *not* a break:
-Markdown wraps a sentence wherever the line ends, and the rendered page joins it back into
-one line.
+What a reader sees as separate statements are read as separate statements, whoever authored
+them. A block element — a paragraph, a list item, a table cell, a heading — ends the clause,
+and so does a line break inside a ``<pre>`` block, because the page renders both as a line
+break: "No free tier" and "It costs $5 per month" as two list items are two claims, and the
+denial in the first does not govern the second. The same holds for a block written in
+Markdown rather than HTML, because the site builds with kramdown/GFM: a list-item line
+(``- ``, ``* ``, ``+ ``, ``N. ``), an ATX heading, a blockquote line, a pipe-table row, a
+thematic break, every line of a fenced block and a blank line (a paragraph break) each render
+as a block of their own, so each is a block boundary the denial window stops at. The author's
+own line wrapping inside a paragraph is *not* a break: Markdown wraps a sentence wherever the
+line ends, and the rendered page joins it back into one line.
 
 The reach of each pattern set is stated with the set, because a pattern catches what it is
 written to catch and nothing else. Where a shape cannot be caught by pattern without failing
@@ -156,12 +165,24 @@ BLOCK_TAG = re.compile(
 )
 # Stands for a rendered line break until the author's line wrapping has been joined back up.
 LINE_BREAK = "\u2029"
+
+# A Markdown-authored line the builder renders as a block of its own: the site builds with
+# kramdown/GFM, so a list item, an ordered list item, an ATX heading, a blockquote line, a
+# pipe-table row or a thematic break becomes an <li>, an <h2>, a <blockquote>, a <tr> or an
+# <hr> on the page. A fenced block renders as one <pre>, so every line inside it is rendered
+# as its own line break, as a line inside an HTML <pre> is.
+MD_FENCE = re.compile(r"^[ \t]*(?:```|~~~)")
+MD_BLOCK = re.compile(
+    r"^[ \t]*(?:[-*+][ \t]|\d{1,9}[.)][ \t]|#{1,6}[ \t]|>|\||(?:-{3,}|\*{3,}|_{3,})[ \t]*$)"
+)
 ISO_DATE = re.compile(r"\A\d{4}-\d{2}-\d{2}\Z")
 
 # A match is an assertion unless the clause carrying it denies it. The window stops at a
-# sentence or clause break, so a cue has to sit with the phrase it denies. A denial that
-# follows the phrase counts only when the phrase is its subject ("which hosts are supported is
-# unknown"), not when a negation merely trails it ("costs $5 a month, not $10").
+# sentence or clause break, at a comma, at a dash between words and at a contrast
+# conjunction, so a cue has to sit with the phrase it denies: a denial in an earlier clause
+# joined on by a comma, a dash or "but" denies only that clause. A denial that follows the
+# phrase counts only when the phrase is its subject ("which hosts are supported is unknown"),
+# not when a negation merely trails it ("costs $5 a month, not $10").
 DENIAL = re.compile(
     r"n't\b|\b(?:not|no|never|none|neither|nothing|without|cannot|nor|unknown)\b", re.IGNORECASE
 )
@@ -170,7 +191,9 @@ POST_DENIAL = re.compile(
     r"|unnamed|not|never|none|unavailable)\b",
     re.IGNORECASE,
 )
-CLAUSE_BREAK = re.compile(r"[.;:!?]|\n")
+CLAUSE_BREAK = re.compile(
+    r"[.;:!?,]|\u2014|\u2013|[ \t]-[ \t]|\n|\b(?:but|yet|though|although)\b", re.IGNORECASE
+)
 DENIAL_WINDOW = 90
 
 # Shapes a capability statement takes on a public page. Each is a phrase a page would only
@@ -468,17 +491,43 @@ def regions(text: str) -> list[dict]:
     return out
 
 
+def markdown_blocks(text: str) -> str:
+    """Put a rendered break in front of every Markdown line that renders as its own block.
+
+    The site builds with kramdown/GFM, so a list-item line, an ordered list-item line, an ATX
+    heading, a blockquote line, a pipe-table row and a thematic break each become a block of
+    their own on the page, and a fenced block becomes one ``<pre>`` whose lines are rendered
+    line breaks. Each is a statement of its own here for the same reason an ``<li>`` or an
+    ``<h2>`` is: what a reader sees apart is read apart.
+    """
+    out: list[str] = []
+    fenced = False
+    for line in text.split("\n"):
+        if MD_FENCE.match(line):
+            fenced = not fenced
+            out.append(LINE_BREAK + line)
+            continue
+        if fenced or MD_BLOCK.match(line):
+            out.append(LINE_BREAK + line)
+            continue
+        out.append(line)
+    return "\n".join(out)
+
+
 def flatten(fragment: str) -> str:
     """One fragment as a reader reads it, with the breaks a rendered page has.
 
     A block element ends a statement: a paragraph, a list item, a table cell, a heading — the
     text on either side of one is not the same sentence, so its boundary is a clause break.
-    A line break inside a ``<pre>`` block is rendered, so it is one too. The author's own line
-    wrapping inside a paragraph is not a break: Markdown wraps a sentence wherever the line
-    ends and the rendered page joins it back into one line.
+    A line break inside a ``<pre>`` block is rendered, so it is one too, and so is the boundary
+    of a block written in Markdown rather than HTML: kramdown renders a list-item line, a
+    heading, a blockquote line, a pipe-table row and a fence as blocks, so each ends a
+    statement here. The author's own line wrapping inside a paragraph is not a break: Markdown
+    wraps a sentence wherever the line ends and the rendered page joins it back into one line.
     """
     text = PRE_BLOCK.sub(lambda match: match.group(0).replace("\n", LINE_BREAK), fragment)
     text = BLOCK_TAG.sub(LINE_BREAK, text)
+    text = markdown_blocks(text)
     text = TAG.sub(" ", text)
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"[ \t]*\n[ \t]*(?:\n[ \t]*)+", LINE_BREAK, text)

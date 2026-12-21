@@ -841,3 +841,154 @@ class TestThePreBlocks(Harness, unittest.TestCase):
         self.assertTrue(
             lint_claims.asserted_hits("support-path", lint_claims.visible(quoted.group(0)))
         )
+
+class TestTheMarkdownSourceSeam(Harness, unittest.TestCase):
+    """ADV-TD13-R2-F1 = SAN-TD13-R2-F2 — a Markdown-authored block ends the clause too.
+
+    The site builds with kramdown/GFM, so a list item, a heading, a blockquote line, a
+    pipe-table row and a fenced block render as separate blocks (<li>, <h2> + <p>,
+    <blockquote>, <tr>, <pre>). The round-1 reproduction pair — "No free tier" then "It costs
+    $5 per month" — written in Markdown rather than HTML passed the lint, every reader-facing
+    gate and all 235 controls, and reached llms-full.txt through the corpus. Each is refused
+    by name here, in both positions: inside a claim region with shapes: [] and in the page's
+    own prose.
+    """
+
+    MARKDOWN_BLOCKS = {
+        "a bulleted list": "- No free tier\n- It costs $5 per month.",
+        "an ordered list": "1. No free tier\n2. It costs $5 per month.",
+        "a heading and a paragraph": "## No free tier\n\nIt costs $5 per month.",
+        "a blockquote": "> No free tier\n> It costs $5 per month.",
+        "a pipe table": (
+            "| Tier | Note |\n| --- | --- |\n| No free tier | sample |\n"
+            "| It costs $5 per month | sample |"
+        ),
+        "a fenced block": "```\nNo free tier\nIt costs $5 per month.\n```",
+    }
+
+    def test_negative_each_markdown_block_is_refused_in_a_region(self) -> None:
+        for label, markdown in self.MARKDOWN_BLOCKS.items():
+            with self.subTest(block=label):
+                problems = self.claim_with_text("home-markdown", markdown)
+                self.assertTrue(
+                    any(
+                        "home-markdown" in problem and "the restricted shape cost" in problem
+                        for problem in problems
+                    ),
+                    (label, problems),
+                )
+
+    def test_negative_each_markdown_block_is_refused_in_the_prose_path(self) -> None:
+        for label, markdown in self.MARKDOWN_BLOCKS.items():
+            with self.subTest(block=label):
+                problems = self.in_prose("developers.md", markdown)
+                self.assertTrue(
+                    any("the restricted shape cost" in problem for problem in problems),
+                    (label, problems),
+                )
+
+    def test_negative_the_pipe_table_row_ends_the_clause(self) -> None:
+        """The GFM pipe-table variant: two rows are two statements, not one clause."""
+        problems = self.in_prose(
+            "developers.md",
+            "| No free tier | sample |\n| It costs $5 per month | sample |",
+        )
+        self.assertTrue(
+            any(
+                "the restricted shape cost" in problem
+                and "a bare cost figure with a pronoun" in problem
+                for problem in problems
+            ),
+            problems,
+        )
+
+    def test_negative_the_heading_ends_the_clause(self) -> None:
+        problems = self.in_prose(
+            "developers.md", "## There is no host support\n\nIt will cost $5 per month."
+        )
+        self.assertTrue(
+            any("the restricted shape cost" in problem for problem in problems), problems
+        )
+
+    def test_the_markdown_break_does_not_cost_a_denial_its_own_statement(self) -> None:
+        """A denial inside one Markdown block still protects that block."""
+        for markdown in (
+            "- No launch date is announced.\n- No support path is published.",
+            "## No host is named\n\nNo support path is published here.",
+            "| No price | No launch date |\n| --- | --- |",
+        ):
+            with self.subTest(block=markdown):
+                self.assertEqual([], lint_claims.unlabelled_hits(lint_claims.visible(markdown)))
+
+    def test_the_docstring_promise_holds_for_markdown_blocks(self) -> None:
+        """The docstring says a Markdown-authored block ends the clause; this is that promise."""
+        self.assertTrue(lint_claims.MD_BLOCK.match("- No free tier"))
+        self.assertTrue(lint_claims.MD_BLOCK.match("2. No free tier"))
+        self.assertTrue(lint_claims.MD_BLOCK.match("## No free tier"))
+        self.assertTrue(lint_claims.MD_BLOCK.match("> No free tier"))
+        self.assertTrue(lint_claims.MD_BLOCK.match("| No free tier | sample |"))
+        self.assertTrue(lint_claims.MD_FENCE.match("```"))
+        split = [
+            line.strip().lstrip("- ") 
+            for line in lint_claims.visible("- No free tier\n- It costs $5 per month.").splitlines()
+            if line.strip()
+        ]
+        self.assertEqual(["No free tier", "It costs $5 per month."], split)
+
+class TestAJoinedDenialShieldsNothing(Harness, unittest.TestCase):
+    """SAN-TD13-R2-F1 — a denial's protection ends at a comma, a dash, a semicolon or "but".
+
+    The reviewer's four reproductions put the denial in one clause and the assertion in the
+    next, joined on by a comma, a hyphen, an em dash or a contrast conjunction. The denial
+    governs its own clause and nothing after it.
+    """
+
+    JOINED = (
+        "There is no free tier, it costs $5 per month.",
+        "There is no free tier - it costs $5 per month.",
+        "Theory Cloud does not charge for the beta — the price is $5.",
+        "This costs nothing, but that costs $5.",
+    )
+
+    def test_negative_each_joined_denial_is_refused_at_lint_level(self) -> None:
+        for phrase in self.JOINED:
+            with self.subTest(phrase=phrase):
+                self.assertTrue(lint_claims.unlabelled_hits(phrase), phrase)
+
+    def test_negative_each_joined_denial_is_refused_inside_a_region(self) -> None:
+        for phrase in self.JOINED:
+            with self.subTest(phrase=phrase):
+                problems = self.claim_with_text("home-joined-denial", phrase)
+                self.assertTrue(
+                    any(
+                        "home-joined-denial" in problem and "the restricted shape cost" in problem
+                        for problem in problems
+                    ),
+                    (phrase, problems),
+                )
+
+    def test_negative_each_joined_denial_is_refused_outside_every_region(self) -> None:
+        for phrase in self.JOINED:
+            with self.subTest(phrase=phrase):
+                problems = self.in_prose("developers.md", f"<p>{phrase}</p>")
+                self.assertTrue(
+                    any("an unlabelled capability claim" in problem for problem in problems),
+                    (phrase, problems),
+                )
+
+    def test_the_two_honest_denials_are_still_admitted(self) -> None:
+        """Tightening the window must not cost a page the denials it legitimately writes."""
+        for phrase in (
+            "Theory Cloud does not cost $5 per month.",
+            "We do not charge for this.",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertEqual([], lint_claims.unlabelled_hits(phrase), phrase)
+
+    def test_negative_a_contrast_conjunction_ends_the_denial_window(self) -> None:
+        for phrase in (
+            "The price is unknown, yet it costs $5 per month.",
+            "There is no free tier though it costs $5 per month.",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertTrue(lint_claims.unlabelled_hits(phrase), phrase)

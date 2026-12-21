@@ -8,7 +8,8 @@ check with a pocket calculator:
   2. a run with zero qualifying clips has **no usable clips** and no unit price — never $0.00,
      which would read as free when it means nothing qualified;
   3. a run with a missing score has no unit price of its own, and the case's ranking is
-     withheld, because the count it would be computed from is not known.
+     withheld, because the count it would be computed from is not known — and the page prints
+     the range the price lies between, which is what tells a reader why the ranking waits.
 
 So the arithmetic is not asserted in prose and it is not computed by a service: it is computed
 here, from the numbers printed on the page, and compared with the numbers printed on the page.
@@ -28,8 +29,12 @@ What is checked:
     written from: the same cases, the same runs in each, the same spend and divisor, and the
     same result — a change to one without the other fails, because a reader who follows the
     written-out division must arrive at the number the table prints;
-  * no two case tables carry the same caption letter: the panel is matched to a table by its
-    letter, so a repeated letter would leave the earlier table unchecked;
+  * where a run has clips nobody scored, the range the panel prints is the range the rule gives
+    — the price if every unscored clip qualifies to the price if none of them do — and a
+    claim that the range falls on both sides of the other run's price is checked against the
+    other run's price, because that is the reason the page gives for withholding the ranking;
+  * no two case tables carry the same case name in their caption: the panel is matched to a
+    table by that name, so a repeated name would leave the earlier table unchecked;
   * the page offers nothing to save and nothing to send: no form, no script, no storage call
     and no external address.
 
@@ -86,15 +91,25 @@ HEAD = re.compile(r"<th\b[^>]*>(.*?)</th>", re.S)
 CELL = re.compile(r"<td\b[^>]*>(.*?)</td>", re.S)
 RESULT = re.compile(r'data-winner\s*=\s*"([^"]+)"')
 CAPTION = re.compile(r"<caption\b[^>]*>(.*?)</caption>", re.S)
-CASE_LETTER = re.compile(r"\bCase\s+([A-Z])\b")
+# The three cases are named by what they show rather than by a letter: "Case A" beside "Run A"
+# is two different A's on one page. The names are the page's own, and the panel is matched to a
+# table by the name its caption carries.
+CASE_NAMES = ("All scored", "None qualify", "Some scores missing")
+CASE_NAME = re.compile(r"\b(" + "|".join(CASE_NAMES) + r")\b")
 PANEL = re.compile(r"<pre\b[^>]*>(.*?)</pre>", re.S)
-PANEL_CASE = re.compile(r"^\s*Case\s+(?P<letter>[A-Z])\b", re.M)
+PANEL_CASE = re.compile(
+    r"^\s*(?P<name>" + "|".join(CASE_NAMES) + r")\b", re.M
+)
 PANEL_LINE = re.compile(r"^\s*(?P<run>[A-Za-z0-9]+):\s*(?P<body>\S.*?)\s*$", re.M)
 DIVISION = re.compile(
     r"^\$(?P<spend>\d+) / (?P<divisor>\d+) usable clips\s*=\s*(?P<result>.+)$"
 )
 UNSCORED = re.compile(
     r"^(?P<unscored>\d+) of (?P<produced>\d+) clips carry no score\s*=\s*(?P<result>.+)$"
+)
+RANGE = re.compile(r"\blies between \$(?P<high>\d+\.\d\d) and \$(?P<low>\d+\.\d\d)")
+STRADDLE = re.compile(
+    r"\bon both sides of (?P<run>[A-Za-z0-9]+)'s \$(?P<price>\d+\.\d\d)"
 )
 
 
@@ -118,6 +133,21 @@ def cost_per_usable(spend: int, qualifying: int, unscored: int) -> str:
     return f"${value}"
 
 
+def price_range(spend: int, qualifying: int, unscored: int) -> tuple[str, str] | None:
+    """The prices a run with `unscored` clips lies between, as (high, low) strings.
+
+    The highest price is if none of the unscored clips qualify; the lowest is if every one of
+    them does. No range when every clip carries a score, or when none qualifies at all.
+    """
+    if not unscored or qualifying == 0:
+        return None
+    high = (Decimal(spend) / Decimal(qualifying)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    low = (Decimal(spend) / Decimal(qualifying + unscored)).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    return f"${high}", f"${low}"
+
+
 def winner_for(rows: list[dict]) -> str:
     """The run with the lower cost per usable clip, or WITHHELD when the rule withholds it."""
     costs = {row["run"]: row["cost"] for row in rows}
@@ -129,12 +159,12 @@ def winner_for(rows: list[dict]) -> str:
     return ordered[0][0]
 
 
-def caption_letter(body: str) -> str:
-    """The case letter a table's caption names, or an empty string."""
+def caption_case(body: str) -> str:
+    """The case name a table's caption carries, or an empty string."""
     caption = CAPTION.search(body)
     if not caption:
         return ""
-    found = CASE_LETTER.search(text_of(caption.group(1)))
+    found = CASE_NAME.search(text_of(caption.group(1)))
     return found.group(1) if found else ""
 
 
@@ -201,17 +231,17 @@ def stated_result(fragment: str) -> str:
 
 
 def panel_sections(panel: str) -> dict[str, list[str]]:
-    """The check-the-calculation panel as case letter -> its run lines."""
+    """The check-the-calculation panel as case name -> its run lines."""
     sections: dict[str, list[str]] = {}
-    letter = ""
+    name = ""
     for line in panel.splitlines():
         heading = PANEL_CASE.match(line)
         if heading:
-            letter = heading.group("letter")
-            sections.setdefault(letter, [])
+            name = heading.group("name")
+            sections.setdefault(name, [])
             continue
-        if letter and PANEL_LINE.match(line):
-            sections[letter].append(line)
+        if name and PANEL_LINE.match(line):
+            sections[name].append(line)
     return sections
 
 
@@ -231,20 +261,20 @@ def check_panel(text: str, cases: dict[str, list[dict]], problems: list[str]) ->
         problems.append("the written-out arithmetic panel names no case")
         return
 
-    for letter, rows in sorted(cases.items()):
-        if not letter:
+    for name, rows in sorted(cases.items()):
+        if not name:
             problems.append(
-                "a case table names no letter in its caption; the panel cannot be matched to it"
+                "a case table names no case in its caption; the panel cannot be matched to it"
             )
             continue
-        if letter not in sections:
+        if name not in sections:
             problems.append(
-                f"the written-out arithmetic panel has no section for case {letter}"
+                f"the written-out arithmetic panel has no section for the case {name!r}"
             )
             continue
         by_run = {row["run"]: row for row in rows}
         written: set[str] = set()
-        for line in sections[letter]:
+        for line in sections[name]:
             match = PANEL_LINE.match(line)
             assert match is not None
             run = match.group("run")
@@ -252,7 +282,7 @@ def check_panel(text: str, cases: dict[str, list[dict]], problems: list[str]) ->
             row = by_run.get(run)
             if row is None:
                 problems.append(
-                    f"case {letter}: the panel writes out run {run!r} and the table has no such run"
+                    f"case {name}: the panel writes out run {run!r} and the table has no such run"
                 )
                 continue
             written.add(run)
@@ -262,48 +292,107 @@ def check_panel(text: str, cases: dict[str, list[dict]], problems: list[str]) ->
             if division:
                 if int(division.group("spend")) != row["spend"]:
                     problems.append(
-                        f"case {letter} run {run}: the panel divides ${division.group('spend')} "
+                        f"case {name} run {run}: the panel divides ${division.group('spend')} "
                         f"and the table says {row['spend']}"
                     )
                 if int(division.group("divisor")) != row["scored"]:
                     problems.append(
-                        f"case {letter} run {run}: the panel divides by "
+                        f"case {name} run {run}: the panel divides by "
                         f"{division.group('divisor')} clips and the table says {row['scored']} "
                         "scored"
                     )
             elif unscored:
                 if int(unscored.group("unscored")) != row["unscored"]:
                     problems.append(
-                        f"case {letter} run {run}: the panel writes "
+                        f"case {name} run {run}: the panel writes "
                         f"{unscored.group('unscored')} unscored and the table says "
                         f"{row['unscored']}"
                     )
                 if int(unscored.group("produced")) != row["produced"]:
                     problems.append(
-                        f"case {letter} run {run}: the panel writes "
+                        f"case {name} run {run}: the panel writes "
                         f"{unscored.group('produced')} produced and the table says "
                         f"{row['produced']}"
                     )
             else:
                 problems.append(
-                    f"case {letter} run {run}: the panel line {body!r} is neither a division nor "
+                    f"case {name} run {run}: the panel line {body!r} is neither a division nor "
                     "an unscored-count line"
                 )
                 continue
-            stated = stated_result(division.group("result") if division else unscored.group("result"))
+            result = division.group("result") if division else unscored.group("result")
+            span = RANGE.search(result)
+            if span:
+                # Where a score is missing the page prints the range the price lies between, so
+                # a reader can see why the ranking waits instead of taking that on trust.
+                bounds = price_range(row["spend"], row["scored"], row["unscored"])
+                stated_bounds = (f"${span.group('high')}", f"${span.group('low')}")
+                if bounds is None:
+                    problems.append(
+                        f"case {name} run {run}: the panel states a price range and the run has "
+                        f"{row['unscored']} unscored clip(s), so the rule gives "
+                        f"{expected!r} with no range"
+                    )
+                elif stated_bounds != bounds:
+                    problems.append(
+                        f"case {name} run {run}: the panel states the range {stated_bounds[0]} to "
+                        f"{stated_bounds[1]} and the rule gives {bounds[0]} to {bounds[1]} for "
+                        f"{row['spend']} over {row['scored']} qualifying with "
+                        f"{row['unscored']} unscored"
+                    )
+                if expected != WITHHELD:
+                    problems.append(
+                        f"case {name} run {run}: the panel states a price range and the rule "
+                        f"gives the price {expected!r}"
+                    )
+                if WITHHELD not in result and "no price" not in result:
+                    problems.append(
+                        f"case {name} run {run}: the panel states a price range and does not say "
+                        "that the ranking is withheld"
+                    )
+                stated = WITHHELD
+                straddle = STRADDLE.search(result)
+                if straddle:
+                    # The page's one sentence of reason: the range falls on both sides of the
+                    # other run's price. That is checkable, so it is checked.
+                    other = next(
+                        (item for item in rows if item["run"] == straddle.group("run")), None
+                    )
+                    price = Decimal(straddle.group("price"))
+                    other_cost = other.get("cost", other["stated"]) if other else ""
+                    if other is None:
+                        problems.append(
+                            f"case {name} run {run}: the panel compares the range with run "
+                            f"{straddle.group('run')!r} and the table has no such run"
+                        )
+                    elif other_cost != f"${price}":
+                        problems.append(
+                            f"case {name} run {run}: the panel places the range on both sides of "
+                            f"run {straddle.group('run')}'s ${price} and the table says "
+                            f"{other_cost!r}"
+                        )
+                    elif bounds and not (Decimal(bounds[1].lstrip("$")) < price
+                                         < Decimal(bounds[0].lstrip("$"))):
+                        problems.append(
+                            f"case {name} run {run}: the panel says the range "
+                            f"{bounds[0]} to {bounds[1]} falls on both sides of "
+                            f"${price} and it does not"
+                        )
+            else:
+                stated = stated_result(result)
             if stated != expected:
                 problems.append(
-                    f"case {letter} run {run}: the panel states {stated!r} and the rule gives "
+                    f"case {name} run {run}: the panel states {stated!r} and the rule gives "
                     f"{expected!r} for {row['spend']} over {row['scored']} qualifying "
                     f"({row['unscored']} unscored)"
                 )
         for run in sorted(set(by_run) - written):
             problems.append(
-                f"case {letter}: the table has run {run!r} and the panel does not write it out"
+                f"case {name}: the table has run {run!r} and the panel does not write it out"
             )
 
-    for letter in sorted(set(sections) - set(cases)):
-        problems.append(f"the panel writes out case {letter} and no table carries it")
+    for name in sorted(set(sections) - set(cases)):
+        problems.append(f"the panel writes out the case {name!r} and no table carries it")
 
 
 def check(page: Path) -> list[str]:
@@ -336,15 +425,15 @@ def check(page: Path) -> list[str]:
         if len(rows) < 2:
             problems.append(f"case {name}: a comparison needs two runs, found {len(rows)}")
             continue
-        letter = caption_letter(body)
-        if letter and letter in case_rows:
+        caption = caption_case(body)
+        if caption and caption in case_rows:
             problems.append(
-                f"case {name}: the caption already names case {letter} on an earlier table of "
-                "this page; the written-out arithmetic panel is matched to a table by its "
-                "caption letter, so a repeated letter leaves one of the two tables unchecked"
+                f"case {name}: the caption already names {caption!r} on an earlier table of "
+                "this page; the written-out arithmetic panel is matched to a table by the case "
+                "name in its caption, so a repeated name leaves one of the two tables unchecked"
             )
         else:
-            case_rows[letter] = rows
+            case_rows[caption] = rows
 
         stated_winner = None
         # the result paragraph for a case is the one that carries data-winner, after the table
@@ -381,6 +470,12 @@ def check(page: Path) -> list[str]:
             f"{page.name}: found {cases} case(s); the worksheet states the sample, the "
             "zero-qualifying-clips case and the missing-score case"
         )
+    for empty in [name for name in case_rows if not name]:
+        problems.append(
+            f"{page.name}: a case table names no case in its caption; the panel cannot be "
+            "matched to it (the page names its cases " + ", ".join(CASE_NAMES) + ")"
+        )
+        case_rows.pop(empty)
     else:
         check_panel(text, case_rows, problems)
     return problems
@@ -404,9 +499,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         "worksheet: PASS (every case re-computed from the page's own figures: cost per usable "
-        "clip, no usable clips at zero qualifying, ranking withheld on a missing score; the "
-        "written-out arithmetic panel agrees with the tables it is written from; no form, no "
-        "script, no storage and no external address)"
+        "clip, no usable clips at zero qualifying, ranking withheld on a missing score and the "
+        "range the price lies between printed and checked; the written-out arithmetic panel "
+        "agrees with the tables it is written from; no form, no script, no storage and no "
+        "external address)"
     )
     return 0
 

@@ -721,7 +721,7 @@ class TestThePreBlocks(Harness, unittest.TestCase):
     numbers. It is not a quotation, and a claim put there is a claim.
     """
 
-    PANEL = "  <pre>Case A · rule: score 4 or 5 or better"
+    PANEL = "  <pre>All scored · rule: at least 4 out of 5"
 
     def test_negative_a_restricted_claim_in_the_worksheet_panel_fails(self) -> None:
         def mutate(root: Path) -> None:
@@ -729,7 +729,7 @@ class TestThePreBlocks(Harness, unittest.TestCase):
                 root,
                 "worksheet.md",
                 self.PANEL,
-                "  <pre>" + REVIEWER_SENTENCE + "\nCase A · rule: score 4 or 5 or better",
+                "  <pre>" + REVIEWER_SENTENCE + "\nAll scored · rule: at least 4 out of 5",
             )
 
         problems = self.broken(mutate)
@@ -773,7 +773,7 @@ class TestThePreBlocks(Harness, unittest.TestCase):
                 "worksheet.md",
                 self.PANEL,
                 '  <pre data-quoted="my-text">' + REVIEWER_SENTENCE
-                + "\nCase A · rule: score 4 or 5 or better",
+                + "\nAll scored · rule: at least 4 out of 5",
             )
 
         problems = self.broken(mutate)
@@ -817,7 +817,7 @@ class TestThePreBlocks(Harness, unittest.TestCase):
                 "worksheet.md",
                 self.PANEL,
                 '  <pre id="ethos-canonical" data-quoted="operator-authored">'
-                + REVIEWER_SENTENCE + "\nCase A · rule: score 4 or 5 or better",
+                + REVIEWER_SENTENCE + "\nAll scored · rule: at least 4 out of 5",
             )
 
         problems = self.broken(mutate)

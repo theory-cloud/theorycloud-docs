@@ -50,7 +50,14 @@ class TestTheRule(unittest.TestCase):
         self.assertNotIn("$", worksheet.cost_per_usable(120, 0, 0))
 
     def test_a_missing_score_withholds_that_run(self) -> None:
+        self.assertEqual("withheld", worksheet.cost_per_usable(120, 70, 10))
         self.assertEqual("withheld", worksheet.cost_per_usable(120, 90, 10))
+
+    def test_the_range_a_missing_score_leaves_open(self) -> None:
+        """The two prices a run lies between: every unscored clip qualifies, or none does."""
+        self.assertEqual(("$1.71", "$1.50"), worksheet.price_range(120, 70, 10))
+        self.assertIsNone(worksheet.price_range(120, 75, 0), "a complete score has no range")
+        self.assertIsNone(worksheet.price_range(120, 0, 10), "no qualifying clip has no price")
 
     def test_the_winner_is_withheld_when_the_rule_withholds(self) -> None:
         rows = [{"run": "A", "cost": "withheld"}, {"run": "B", "cost": "$1.60"}]
@@ -106,8 +113,8 @@ class TestThePage(unittest.TestCase):
 
     def test_negative_the_word_saved_fails(self) -> None:
         problems = self.broken(
-            "nothing is sent anywhere, stored or remembered",
-            "your comparison is saved here",
+            "The page sends nothing anywhere.",
+            "your comparison is saved here.",
         )
         self.assertTrue(any("nothing here saves anything" in problem for problem in problems), problems)
 
@@ -121,7 +128,8 @@ class TestThePage(unittest.TestCase):
 
     def test_negative_an_external_address_fails(self) -> None:
         problems = self.broken(
-            "nothing is sent anywhere", 'nothing is sent to <a href="https://example.test/">x</a>'
+            "The page sends nothing anywhere.",
+            'The page sends nothing to <a href="https://example.test/">x</a>.',
         )
         self.assertTrue(any("external address" in problem for problem in problems), problems)
 
@@ -207,7 +215,8 @@ class TestTheWrittenOutArithmetic(unittest.TestCase):
         problems = self.broken("  B: $120 / 75 usable clips = $1.60\n", "")
         self.assertTrue(
             any(
-                "case A: the table has run 'B' and the panel does not write it out" in problem
+                "case All scored: the table has run 'B' and the panel does not write it out"
+                in problem
                 for problem in problems
             ),
             problems,
@@ -215,24 +224,65 @@ class TestTheWrittenOutArithmetic(unittest.TestCase):
 
     def test_negative_a_panel_case_with_no_table_fails(self) -> None:
         problems = self.broken(
-            "Case C · rule: score 4 or 5 or better",
-            "Case D · rule: score 4 or 5 or better\n  A: $120 / 90 usable clips = $1.33\n\n"
-            "Case C · rule: score 4 or 5 or better",
+            "<caption>None qualify · one run has no clip scoring 4 or 5</caption>",
+            "<caption>a second run summary</caption>",
         )
         self.assertTrue(
-            any("the panel writes out case D and no table carries it" in problem
-                for problem in problems),
+            any("names no case in its caption" in problem for problem in problems), problems
+        )
+        self.assertTrue(
+            any(
+                "the panel writes out the case 'None qualify' and no table carries it" in problem
+                for problem in problems
+            ),
             problems,
         )
 
-    def test_negative_a_duplicate_caption_letter_fails(self) -> None:
-        """ADV-TD13-R1-F5 — two tables under one caption letter shadow the earlier one."""
+    def test_negative_a_duplicate_caption_name_fails(self) -> None:
+        """ADV-TD13-R1-F5 — two tables under one case name shadow the earlier one."""
         problems = self.broken(
-            "<caption>Case B · one run has no clip scoring 4 or 5</caption>",
-            "<caption>Case A · one run has no clip scoring 4 or 5</caption>",
+            "<caption>None qualify · one run has no clip scoring 4 or 5</caption>",
+            "<caption>All scored · one run has no clip scoring 4 or 5</caption>",
         )
         self.assertTrue(
-            any("already names case A" in problem for problem in problems), problems
+            any("already names 'All scored'" in problem for problem in problems), problems
+        )
+
+    def test_negative_the_range_changed_alone_fails(self) -> None:
+        problems = self.broken(
+            "lies between $1.71 and $1.50, on both sides", "lies between $1.71 and $1.40, on both sides"
+        )
+        self.assertTrue(
+            any("states the range $1.71 to $1.40" in problem for problem in problems), problems
+        )
+
+    def test_negative_a_straddle_claim_that_does_not_hold_fails(self) -> None:
+        """The reason the page gives for withholding is itself arithmetic, so it is checked."""
+        problems = self.broken("on both sides of B's $1.60", "on both sides of B's $1.50")
+        self.assertTrue(
+            any(
+                "places the range on both sides of run B's $1.50 and the table says '$1.60'"
+                in problem
+                for problem in problems
+            ),
+            problems,
+        )
+
+    def test_negative_the_figures_that_straddled_nothing_fail(self) -> None:
+        """The round-3 figures: at 90 qualifying clips the range is wholly below B's $1.60, so
+        the withheld ranking taught a reader nothing about why it was withheld."""
+        problems = self.broken("<td>70</td>", "<td>90</td>")
+        self.assertTrue(
+            any(
+                "the panel states the range $1.71 to $1.50 and the rule gives $1.33 to $1.20"
+                in problem
+                for problem in problems
+            ),
+            problems,
+        )
+        self.assertTrue(
+            any("falls on both sides of $1.60 and it does not" in problem for problem in problems),
+            problems,
         )
 
     def test_negative_a_panel_line_that_is_not_arithmetic_fails(self) -> None:

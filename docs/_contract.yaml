@@ -1,0 +1,81 @@
+# The scope contract for theorycloud-docs.
+#
+# This file is the boundary. It says which paths are part of the public documentation set,
+# which are contract only, and which are out of scope — and the last list is copied
+# mechanically into every other exclusion list by scripts/docs/sync_exclusions.py, so an entry
+# in one is an entry in all. `scripts/docs/check_contract_scope.py` fails the build when a
+# tracked path has no class, when a class overlaps another, or when an entry named here is not
+# there.
+#
+# A page is not in scope because somebody intended to write it. It is in scope when it is
+# named here and the check passes.
+schema: theorycloud_docs_contract.v1
+contract_version: 1
+updated: "2026-12-21"
+steward: theorycloud-docs
+stage: P1
+deploy_posture: non-deploying-until-P6
+
+# The classes, in one place so the contract and the check cannot drift apart.
+#
+#   fixed_ingestible             present, rendered as a site page, ingested into the corpus
+#   fixed_contract_only          present, never rendered, never ingested (also in out_of_scope)
+#   sanctioned_optional_ingestible   glob patterns; a matching file is rendered and ingested
+#   generated_outputs            written by scripts/docs/generate.py; served, never ingested
+#   out_of_scope                 excluded from the built site and from the corpus
+#
+# In the current stage the guide has no pages yet: `guide/**` is sanctioned and empty, and the
+# ingestible set is the repository's own public documentation. Reader-facing pages arrive in
+# later assignments and extend these lists in the commit that adds them.
+fixed_ingestible:
+  - "README.md"
+  - "docs/README.md"
+  - "docs/task-page-contract.md"
+
+fixed_contract_only:
+  - "AGENTS.md"
+  - "docs/_concepts.yaml"
+  - "docs/_contract.yaml"
+  - "docs/_decisions.yaml"
+  - "docs/_patterns.yaml"
+
+sanctioned_optional_ingestible:
+  - "guide/**"
+
+generated_outputs:
+  - "faq.json"
+  - "llms-full.txt"
+  - "llms.txt"
+  - "search.json"
+
+# The evidence classes a claim may carry. They stay distinct: discovery is what we read, local
+# is what we built and checked here, lab is what ran in the lab environment, live is what a
+# customer can reach today.
+evidence_classes:
+  - discovery
+  - local
+  - lab
+  - live
+
+# The task-page contract. The document states the fields and what each is for; the linter
+# enforces them on every page under the root.
+task_page_root: "guide"
+task_page_contract: "docs/task-page-contract.md"
+
+# --- exclusion list: copied to _config.yml exclude and to scripts/docs/corpus.json ---
+out_of_scope:
+  - ".github"
+  - ".gitignore"
+  - "AGENTS.md"
+  - "Gemfile"
+  - "Gemfile.lock"
+  - "LICENSE"
+  - "_config.yml"
+  - "docs/_concepts.yaml"
+  - "docs/_contract.yaml"
+  - "docs/_decisions.yaml"
+  - "docs/_patterns.yaml"
+  - "gov-infra"
+  - "scripts"
+  - "tests"
+# --- end exclusion list ---

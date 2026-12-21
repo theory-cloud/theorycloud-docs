@@ -1,0 +1,14 @@
+# Patterns: the recurring shapes the guide teaches, with the page that shows each one.
+#
+# Scaffolding for the stage: the shape is fixed and the entries are empty. This file is
+# contract only — never rendered, never ingested.
+#
+# One entry, when it exists:
+#   pattern: the shape in a phrase
+#   when: the reader's situation that calls for it
+#   task_ids: the guide pages that demonstrate it
+#   cost: what it costs, with the evidence class of that statement
+schema: theorycloud_docs_patterns.v1
+contract_version: 1
+updated: "2026-12-21"
+patterns: []

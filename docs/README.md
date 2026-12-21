@@ -1,0 +1,53 @@
+# How this documentation set is organised
+
+The public documentation of Theory Cloud is built from this repository by a pipeline, and the
+pipeline's rules are written down here rather than remembered.
+
+## The scope contract
+
+`docs/_contract.yaml` is the boundary. Every tracked path has exactly one class:
+
+| Class | Present? | Rendered as a page? | Ingested into the corpus? |
+| --- | --- | --- | --- |
+| `fixed_ingestible` | must exist | yes | yes |
+| `sanctioned_optional_ingestible` | when a file matches the pattern | yes | yes |
+| `generated_outputs` | written by the generator | served as a static file | no — it is derived from the corpus |
+| `fixed_contract_only` | must exist | no | no |
+| `out_of_scope` | may exist | no | no |
+
+`out_of_scope` is the only exclusion list anybody edits. `scripts/docs/sync_exclusions.py
+--write` copies it into `_config.yml` (`exclude`) and into `scripts/docs/corpus.json`
+(`excluded`), and `--check` fails when the three lists differ by even one entry. That is what
+"an entry in one is an entry in all" means mechanically.
+
+## The guide and the task-page contract
+
+Reader-facing tasks live under `guide/`, one page per task. Each page carries the front matter
+that `docs/task-page-contract.md` states, and `scripts/docs/lint_task_pages.py` checks it. A
+page that cannot state its evidence class, its observable result or what it does not prove does
+not ship.
+
+## The generated outputs
+
+`llms.txt`, `llms-full.txt`, `search.json` and `faq.json` are written by
+`scripts/docs/generate.py` from the contract's ingestible set. They are committed, so a reader
+can fetch them, and the build fails when the committed bytes do not match what the generator
+produces from the current sources. Nobody edits them by hand.
+
+## What is public
+
+Everything in this repository is public and permanent. `docs/forbidden-content-policy.md`
+describes what must never reach an artifact, and `scripts/docs/scan_forbidden.py` reads the
+built site, the ingestible corpus and the whole tracked tree for it.
+
+## The freshness manifests
+
+`docs/freshness/` holds the docs-side manifests of the application surfaces this
+documentation describes, derived from named pinned heads by a documented command. What they
+are, how they are extracted and how they are compared at release time is in
+`docs/freshness/README.md`.
+
+## The governance pack
+
+`gov-infra/` holds the repository rubric, the control matrix and the evidence the checks
+produce. Its own README states what it proves and what it does not.

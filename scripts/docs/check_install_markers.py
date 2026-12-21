@@ -48,6 +48,7 @@ IGNORED_PATHS = (
     ".agents/",
     ".claude/",
     ".codex/",
+    ".kimi-code/",
     ".theorymcp/",
     ".vibe/",
     ".mcp.json",

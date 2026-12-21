@@ -129,6 +129,35 @@ class TestInstallMarkers(unittest.TestCase):
             problems, _ = markers.check(root)
             self.assertTrue(any("must not be tracked" in problem for problem in problems), problems)
 
+    def test_negative_a_tracked_kimi_code_surface_fails(self) -> None:
+        """.kimi-code is one of the materialized layouts, so tracking it is the same failure."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root, {".kimi-code/agents/design.md": "materialized\n"})
+            problems, _ = markers.check(root)
+            self.assertTrue(any("must not be tracked" in problem for problem in problems), problems)
+
+    def test_negative_a_present_kimi_code_surface_that_git_does_not_ignore_fails(self) -> None:
+        """On disk and unignored: the materialized layout would reach the public repository."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root, {"README.md": "# Readme\n"})
+            (root / ".gitignore").write_text(".vibe/\n", encoding="utf-8")
+            surface = root / ".kimi-code" / "agents" / "design.md"
+            surface.parent.mkdir(parents=True)
+            surface.write_text("materialized\n", encoding="utf-8")
+            problems, _ = markers.check(root)
+            self.assertTrue(
+                any(".kimi-code/" in problem and "not ignored" in problem for problem in problems),
+                problems,
+            )
+
+    def test_the_repository_ignores_every_materialized_layout(self) -> None:
+        """The repository's own .gitignore covers each layout the marker check walks."""
+        ignored = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+        for entry in markers.IGNORED_PATHS:
+            self.assertIn(entry, [line.strip() for line in ignored], entry)
+
     def test_negative_a_marker_with_another_profile_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

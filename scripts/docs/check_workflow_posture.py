@@ -7,10 +7,20 @@ files, so both are checked as claims about files:
   1. No GitHub Pages deploy path exists for any ref other than ``main``, and no workflow
      enables GitHub Pages. Pages stays disabled on this repository until the operator enables
      it at P6. ``actions/configure-pages`` enables Pages unless it is told not to, because its
-     ``enablement`` input defaults to true, so every step that calls that action must carry an
+     ``enablement`` input defaults to true, so every step that names that action must carry an
      explicit ``enablement: false``; a missing value fails this check exactly as a true one
      does. The property rests on the workflow text, never on the permissions a job token
      happens to carry.
+
+     What the reader judges, exactly: the action reference is matched as the literal text
+     ``actions/configure-pages`` in that spelling, case-sensitively, against the step's own
+     lines; so are the page-deploy and artifact action names the deploy-job count reads. A
+     workflow that spelled the same action in another case would not be seen by this reader,
+     and this check does not claim to see it: what it claims is that no step in these files
+     names the action in this spelling without ``enablement: false``, that no workflow carries
+     ``enablement: true``, that no workflow references the alternate Pages branch, and that no
+     workflow creates or updates a Pages site through the API. The claim is about the files as
+     read, not about every spelling a workflow could use.
   2. No live publication path exists in P1. The knowledge-service publisher runs from
      ``premain`` only and asks for the ``lab`` stage only; the live role and the main-branch
      publish wiring are a later item, not a comment somebody forgot to write.
@@ -54,8 +64,10 @@ PAGES_API_CREATE = (
 )
 
 # `actions/configure-pages` enables GitHub Pages unless it is told not to: the action's
-# `enablement` input defaults to true. The step that calls it must therefore carry the
-# explicit `enablement: false`, and a step that says nothing fails exactly as a true one does.
+# `enablement` input defaults to true. A step whose text names that action in this literal
+# spelling must therefore carry the explicit `enablement: false`, and a step that says nothing
+# fails exactly as a true one does. The literal is matched case-sensitively, and the reader
+# claims nothing about a spelling it does not name.
 ENABLEMENT_FALSE = re.compile(r"^\s*enablement:\s*false\s*$", re.M)
 STEP_ITEM = re.compile(r"^(?P<indent>[ ]*)-\s+\S")
 
@@ -234,9 +246,10 @@ def step_blocks(text: str) -> list[str]:
 
 
 def enablement_violations(name: str, text: str) -> list[str]:
-    """Every step that calls ``actions/configure-pages`` without an explicit ``enablement: false``.
+    """Every step whose text names ``configure-pages`` without an explicit ``enablement: false``.
 
-    A missing value fails: the action's own default is to enable Pages.
+    A missing value fails: the action's own default is to enable Pages. The action reference is
+    the literal ``configure-pages``, matched case-sensitively against the step's own lines.
     """
     found: list[str] = []
     for step in step_blocks(text):
@@ -341,8 +354,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     count = len(workflow_files(Path(args.root).resolve()))
     print(
-        f"workflow-posture: PASS ({count} workflow files, Pages main-only and never enabled by a "
-        "workflow, P1 lab-only)"
+        f"workflow-posture: PASS ({count} workflow files: the only Pages deploy job is guarded to "
+        "main; no workflow names the page-enabling action without an explicit enablement: false, "
+        "sets enablement: true, references the alternate Pages branch, or creates a Pages site "
+        "through the API; P1 lab-only)"
     )
     return 0
 

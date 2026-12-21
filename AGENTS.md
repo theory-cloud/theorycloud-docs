@@ -25,8 +25,13 @@ with its evidence attached.
 - Merge is proposed, never performed: the steward opens the pull request, reports its
   evidence, and does not merge, promote, delete a branch or force-push.
 - Conventional Commits, one concern per commit. `chore:` is not used in this repository.
-- Every gate runs through the Factory toolchain wrapper, never a bare local tool:
-  `scripts/tc-toolchain exec theorycloud-docs -- <command>`.
+- Every gate runs through the Factory toolchain wrapper, never a bare local tool. The wrapper
+  is not in this repository: it is `scripts/tc-toolchain` in the Factory workspace root — the
+  directory that holds `toolchains/`, `scripts/` and `products/` — and its `exec` subcommand
+  does not change directory, so the command runs from this checkout as
+  `<factory-root>/scripts/tc-toolchain exec theorycloud-docs -- <command>`. The workspace
+  root's path is not written here: a path into the workspace is one of this repository's own
+  forbidden-content classes, and a public repository does not carry it.
 - Exact-head green CI, then the paired review. Rework lands on the same branch.
 - Commit signing stays on. A signing failure stops the work and is reported; it is never a
   reason to sign differently.
@@ -67,19 +72,23 @@ forbidden-content scan reads the built site, the ingestible corpus and the whole
 its deny classes are described in `docs/forbidden-content-policy.md`, and the exact patterns
 live in the scanner rather than in prose.
 
-The tree scope reads every tracked text file, and it says so exactly: a file whose first 4096
-bytes carry a NUL byte is judged binary and skipped rather than read as text, and the run
-prints how many files it skipped. Skipping is acceptable here because this is a text
-repository — sources, Markdown, YAML, JSON — so a binary file in the tracked tree is a review
-question, not a scan target, and compiled bytecode is ignored rather than tracked
-(`.gitignore`). The control suite fails if a tracked file is neither read nor counted.
+The tree scope reads every tracked text file that is present on the working tree, and it says
+so exactly: a file whose first 4096 bytes carry a NUL byte is judged binary and skipped rather
+than read as text, and the run prints how many files it skipped. A tracked path that is absent
+from disk — a sparse checkout, a skip-worktree entry — is neither read nor counted as skipped,
+because there are no bytes to read; on a full checkout of this repository the control suite
+fails if a tracked file is neither read nor counted. Skipping is acceptable here because this
+is a text repository — sources, Markdown, YAML, JSON — so a binary file in the tracked tree is
+a review question, not a scan target, and compiled bytecode is ignored rather than tracked
+(`.gitignore`).
 
 ## Validation commands
 
 Each command below is written exactly as the workflow that runs it runs it, in the order that
 workflow runs it, so a steward who copies a row gets the same exit code CI gets. Run them from
 the repository root through the toolchain wrapper:
-`scripts/tc-toolchain exec theorycloud-docs -- <command>`. `bundle install --quiet` precedes
+`<factory-root>/scripts/tc-toolchain exec theorycloud-docs -- <command>`. `bundle install
+--quiet` precedes
 the build in every job that builds the site, and `check_links.py` reads `_site`, so the build
 comes before the link check.
 
@@ -89,7 +98,7 @@ comes before the link check.
 | `bundle exec jekyll build --trace` | the site builds |
 | `python3 scripts/docs/check_contract_scope.py` | every tracked path has exactly one contract class |
 | `python3 scripts/docs/sync_exclusions.py --check` | the exclusion lists are mechanically in sync |
-| `python3 scripts/docs/check_workflow_posture.py` | no Pages deploy path outside main, no workflow enables Pages, and no live publish path in P1 |
+| `python3 scripts/docs/check_workflow_posture.py` | what the reader judges: the only Pages deploy job is guarded to main; no workflow names the page-enabling action in its literal spelling without `enablement: false`, sets `enablement: true`, references the alternate Pages branch or creates a Pages site through the API; no live publish path in P1 |
 | `python3 scripts/docs/check_links.py _site` | internal links and root paths resolve |
 | `python3 scripts/docs/lint_task_pages.py .` | guide pages meet the task-page contract |
 | `python3 scripts/docs/scan_forbidden.py --all` | no deny class reaches the built site, the corpus or the tree, and the skipped-file count is reported |

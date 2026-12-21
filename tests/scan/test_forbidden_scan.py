@@ -179,6 +179,28 @@ class TestForbiddenScan(unittest.TestCase):
             "a text repository tracks no binary file; a binary in the tree is a review question",
         )
 
+    def test_a_tracked_path_absent_from_disk_is_neither_read_nor_counted(self) -> None:
+        """The recorded limit of the tree scope: it reads what is on disk.
+
+        `git ls-files` names a tracked path whose bytes are not in the working tree — a sparse
+        checkout, a skip-worktree entry. There is nothing to read, so the path is not read and
+        not counted as a skipped binary either; the claim is about the files on disk.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            git(root, "init", "-q")
+            (root / "present.md").write_text("# Present\n", encoding="utf-8")
+            (root / "absent.md").write_text("# Absent\n", encoding="utf-8")
+            git(root, "add", "-A")
+            (root / "absent.md").unlink()
+
+            stats: dict[str, int] = {}
+            findings: list[dict] = []
+            scanned = scan.scan_tree(root, findings, stats)
+            self.assertEqual(1, scanned)
+            self.assertEqual({}, stats, "an absent tracked path is not a skipped binary file")
+            self.assertEqual([], findings)
+
     def test_a_binary_file_is_skipped_and_counted(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

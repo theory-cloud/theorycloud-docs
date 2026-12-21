@@ -14,6 +14,7 @@
 .codex/
 .claude/
 .agents/
+.kimi-code/
 .vibe/
 .theorymcp/
 .mcp.json

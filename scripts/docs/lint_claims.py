@@ -72,25 +72,33 @@ it does not have:
 * ``cost`` — a price with a billing cadence (``$5 per month``, ``$5/month``, ``$5 monthly``,
   ``$5 one-time``, ``$5 flat``); a price or charge attributed to Theory Cloud or to the
   offering (``Theory Cloud charges…``, ``the plan costs…``); a bare cost figure whose subject
-  is a pronoun (``it costs $5``, ``this costs $5``); a price noun with a currency amount
-  (``the price is $5``, ``Price: $5``, ``pricing starts at $5``); and pricing vocabulary
-  (``free trial``, ``free tier``, ``pricing``, ``priced``, ``per seat``, ``per user``,
-  ``per month``, ``starts at``, ``sign-up fee``, ``billed``, ``subscription``, ``subscribe``,
-  ``checkout``, ``discount``, ``coupon``, ``order now``, ``buy it``, ``purchase it``). Not
-  caught, by choice: a figure of a named run in a worked example, with no billing cadence and
-  no price noun — ``run A costs $1.33 per usable clip`` is arithmetic on sample data in a
-  lab-only region that says the data is invented, and failing it would be a false positive
-  this site cannot fix. Out of reach, and resting on declaration consistency plus review: a
-  price written only in words ("five dollars a month"), and a cost figure whose subject is
-  neither a pronoun nor the offering ("the workspace costs $5").
+  is a pronoun, with or without a modal between the two (``it costs $5``, ``this costs $5``,
+  ``it will cost $5``, ``it would cost $5``) — the span between that verb and the amount is
+  24 characters, so ``It costs somewhere in the neighborhood of $5`` passes and is a named
+  residual rather than a silent gap; a billing verb with a currency amount (``it bills $5``,
+  ``billing $5``); a price noun, singular or plural, with a currency amount (``the price is
+  $5``, ``Prices start at $5``, ``Prices are $5``, ``Price: $5``, ``pricing starts at $5``);
+  and pricing vocabulary (``free trial``, ``free tier``, ``pricing``, ``priced``, ``per
+  seat``, ``per user``, ``per month``, ``starts at``, ``sign-up fee``, ``billed``,
+  ``subscription``, ``subscribe``, ``checkout``, ``discount``, ``coupon``, ``order now``,
+  ``buy it``, ``purchase it``). Not caught, by choice: a figure of a named run in a worked
+  example, with no billing cadence and no price noun — ``run A costs $1.33 per usable clip``
+  is arithmetic on sample data in a lab-only region that says the data is invented, and
+  failing it would be a false positive this site cannot fix. Out of reach, and resting on
+  declaration consistency plus review: a price written only in words ("five dollars a month"),
+  a cost figure whose subject is neither a pronoun nor the offering ("the workspace costs
+  $5"), and a bare "free" ("It is free.") — that word is outside this vocabulary, and adding
+  it would refuse the worksheet's own honest sentence about a zero price reading as "free".
 * ``availability`` — ``is``/``are``/``will be available``, ``now available``,
   ``available now|today|to everyone|to the public``, ``generally available``, ``coming soon``,
   ``goes live``, ``launch date``, a launch announced for a date, ``waitlist``, ``early
   access``, ``pre-order``, ``open to the public``, an invitation to sign up, buy, purchase,
-  order, subscribe, register or open an account (``you can buy``, ``sign up today``), and the
-  bare imperative that opens a clause or follows ``please``/``and``/``or``/``then`` (``Buy
-  now.``, ``Register.``, ``Order today.``) — the same word inside a phrase that is not an
-  invitation ("bring order to intelligence", "in order to") is not one. Not caught, and
+  order, subscribe, register or open an account, with or without a modal between the person
+  and the verb (``you can buy``, ``you should buy``, ``sign up today``), and the bare
+  imperative that opens a clause or follows ``please``/``and``/``or``/``then``/a comma or a
+  dash (``Buy now.``, ``Register.``, ``Order today.``, ``Try it free — buy now.``) — the same
+  word inside a phrase that is not an invitation ("bring order to intelligence", "in order
+  to") is not one. Not caught, and
   resting on declaration consistency plus review: a date given in words with none of those
   words ("the doors open in March"), and an invitation written as a noun phrase ("Sign-ups
   open in April.").
@@ -249,7 +257,7 @@ SHAPE_PATTERNS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
         (
             "a price named with a currency amount",
             re.compile(
-                r"\bpric(?:e|ing)\b\s*(?:[:=—–-]\s*)?"
+                r"\bpric(?:e|es|ing)\b\s*(?:[:=—–-]\s*)?"
                 r"(?:(?:is|are|was|will be|of|starts? at|from|at)\b\s*)?"
                 r"[$\u00a3\u20ac]\s?\d[\d.,]*",
                 re.IGNORECASE,
@@ -258,8 +266,16 @@ SHAPE_PATTERNS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
         (
             "a bare cost figure with a pronoun for a subject",
             re.compile(
-                r"\b(?:it|this|that|these|those|they)\b(?P<op>\s+costs?\b)"
+                r"\b(?:it|this|that|these|those|they)\b"
+                r"(?P<op>\s+(?:(?:will|would|can|could|may|might|must|should|shall)\s+)?costs?\b)"
                 r"[^.;\n]{0,24}?[$\u00a3\u20ac]\s?\d[\d.,]*",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "a billing verb with a currency amount",
+            re.compile(
+                r"\b(?:bills?|billing)\b[^.;\n]{0,24}?[$\u00a3\u20ac]\s?\d[\d.,]*",
                 re.IGNORECASE,
             ),
         ),
@@ -296,7 +312,8 @@ SHAPE_PATTERNS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
         (
             "an invitation to sign up or buy",
             re.compile(
-                r"\byou can (?:now\s+)?(?:sign up|sign in|log in|register|buy|subscribe|purchase"
+                r"\byou\s+(?:can|may|should|could|will|would|must|might)\s+(?:now\s+)?"
+                r"(?:sign up|sign in|log in|register|buy|subscribe|purchase"
                 r"|order|create an account|open an account|get started)\b"
                 r"|\bsign ?up (?:today|now|here)\b|\bcreate an account\b|\bopen an account\b",
                 re.IGNORECASE,
@@ -305,7 +322,7 @@ SHAPE_PATTERNS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
         (
             "an imperative invitation to buy, order, register or subscribe",
             re.compile(
-                r"(?:\A|[.!?;:]\s+|\n\s*|\b(?:please|and|or|then)\s+)"
+                r"(?:\A|[.!?;:]\s+|[\u2014\u2013,]\s*|\n\s*|\b(?:please|and|or|then)\s+)"
                 r"(?P<op>buy|purchase|order|register|subscribe)\b",
                 re.IGNORECASE,
             ),

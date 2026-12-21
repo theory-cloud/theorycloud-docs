@@ -992,3 +992,58 @@ class TestAJoinedDenialShieldsNothing(Harness, unittest.TestCase):
         ):
             with self.subTest(phrase=phrase):
                 self.assertTrue(lint_claims.unlabelled_hits(phrase), phrase)
+
+class TestTheReachAtTheEdges(Harness, unittest.TestCase):
+    """ADV-TD13-R2-F2, SAN-TD13-R2-F3 and SAN-TD13-R2-F4 — the edges the reach statement names.
+
+    Each of these passed the whole gate and rendered. The sets now catch them, or the reach
+    statement names them; the two residuals are asserted as residuals so the docstring cannot
+    quietly claim more than the lint does.
+    """
+
+    REFUSED = (
+        ("cost", "Prices start at $5."),
+        ("cost", "Prices are $5."),
+        ("cost", "It bills $5."),
+        ("cost", "It will cost $5."),
+        ("cost", "It would cost $5."),
+        ("availability", "You should buy our plan."),
+        ("availability", "Try it free — buy now."),
+    )
+
+    RESIDUAL = (
+        "It costs somewhere in the neighborhood of $5.",
+        "It is free.",
+    )
+
+    def test_negative_each_edge_phrase_is_refused_by_its_shape(self) -> None:
+        for shape, phrase in self.REFUSED:
+            with self.subTest(phrase=phrase):
+                self.assertTrue(lint_claims.asserted_hits(shape, phrase), (shape, phrase))
+                self.assertTrue(lint_claims.unlabelled_hits(phrase), phrase)
+
+    def test_negative_each_edge_phrase_is_refused_inside_a_region(self) -> None:
+        for shape, phrase in self.REFUSED:
+            with self.subTest(phrase=phrase):
+                problems = self.claim_with_text("home-edge", phrase)
+                self.assertTrue(
+                    any(f"the restricted shape {shape}" in problem for problem in problems),
+                    (phrase, problems),
+                )
+
+    def test_the_two_named_residuals_are_residuals_and_the_docstring_says_so(self) -> None:
+        """SAN-TD13-R2-F4 and SAN-TD13-R2-F5, kept as recorded gaps rather than claimed."""
+        for phrase in self.RESIDUAL:
+            with self.subTest(phrase=phrase):
+                self.assertEqual([], lint_claims.unlabelled_hits(phrase), phrase)
+        docstring = " ".join(lint_claims.__doc__.split())
+        self.assertIn("the span between that verb and the amount is 24 characters", docstring)
+        self.assertIn("somewhere in the neighborhood of $5", docstring)
+        self.assertIn('a bare "free" ("It is free.")', docstring)
+        self.assertIn("would refuse the worksheet's own honest sentence", docstring)
+
+    def test_the_modal_between_the_pronoun_and_the_verb_keeps_the_denial(self) -> None:
+        """The modal is inside the match, so a denial in front of it still governs it."""
+        for phrase in ("It will not cost $5 per month.", "It would not cost $5."):
+            with self.subTest(phrase=phrase):
+                self.assertEqual([], lint_claims.unlabelled_hits(phrase), phrase)

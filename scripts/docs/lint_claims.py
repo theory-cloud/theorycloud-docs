@@ -47,21 +47,31 @@ sentences that are not claims, the enforcement is declaration consistency plus r
 this docstring says which phrases are out of the pattern's reach instead of implying a reach
 it does not have:
 
-* ``cost`` — a price with a billing cadence (``$5 per month``, ``$5/month``, ``$5 monthly``),
-  a price or charge attributed to Theory Cloud or to the offering, and pricing vocabulary
-  (``free trial``, ``free tier``, ``pricing``, ``price``, ``per seat``, ``starts at``,
-  ``billed``, ``subscription``, ``subscribe``, ``checkout``, ``discount``, ``coupon``). Not
-  caught, by choice: an invented figure in a worked example with no billing cadence —
-  ``run A costs $1.33 per usable clip`` is arithmetic on sample data in a lab-only region that
-  says the data is invented, and failing it would be a false positive this site cannot fix.
-  A price written only in words ("five dollars a month") is out of reach and rests on
-  declaration consistency plus review.
+* ``cost`` — a price with a billing cadence (``$5 per month``, ``$5/month``, ``$5 monthly``,
+  ``$5 one-time``, ``$5 flat``); a price or charge attributed to Theory Cloud or to the
+  offering (``Theory Cloud charges…``, ``the plan costs…``); a bare cost figure whose subject
+  is a pronoun (``it costs $5``, ``this costs $5``); a price noun with a currency amount
+  (``the price is $5``, ``Price: $5``, ``pricing starts at $5``); and pricing vocabulary
+  (``free trial``, ``free tier``, ``pricing``, ``priced``, ``per seat``, ``per user``,
+  ``per month``, ``starts at``, ``sign-up fee``, ``billed``, ``subscription``, ``subscribe``,
+  ``checkout``, ``discount``, ``coupon``, ``order now``, ``buy it``, ``purchase it``). Not
+  caught, by choice: a figure of a named run in a worked example, with no billing cadence and
+  no price noun — ``run A costs $1.33 per usable clip`` is arithmetic on sample data in a
+  lab-only region that says the data is invented, and failing it would be a false positive
+  this site cannot fix. Out of reach, and resting on declaration consistency plus review: a
+  price written only in words ("five dollars a month"), and a cost figure whose subject is
+  neither a pronoun nor the offering ("the workspace costs $5").
 * ``availability`` — ``is``/``are``/``will be available``, ``now available``,
   ``available now|today|to everyone|to the public``, ``generally available``, ``coming soon``,
   ``goes live``, ``launch date``, a launch announced for a date, ``waitlist``, ``early
-  access``, ``pre-order``, ``open to the public``, and an invitation to sign up, buy,
-  subscribe, register or open an account. Not caught: a date given in words with none of those
-  words ("the doors open in March"), which rests on declaration consistency plus review.
+  access``, ``pre-order``, ``open to the public``, an invitation to sign up, buy, purchase,
+  order, subscribe, register or open an account (``you can buy``, ``sign up today``), and the
+  bare imperative that opens a clause or follows ``please``/``and``/``or``/``then`` (``Buy
+  now.``, ``Register.``, ``Order today.``) — the same word inside a phrase that is not an
+  invitation ("bring order to intelligence", "in order to") is not one. Not caught, and
+  resting on declaration consistency plus review: a date given in words with none of those
+  words ("the doors open in March"), and an invitation written as a noun phrase ("Sign-ups
+  open in April.").
 * ``support-path`` — ``contact us|support|sales|the team``, ``reach out to``,
   ``email``/``call`` us or support, ``support is available``, ``support path|channel|page|
   desk|email``, ``open``/``file``/``submit a ticket``, ``help desk`` and a ``support@``
@@ -169,7 +179,8 @@ SHAPE_PATTERNS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
             "a currency amount with a billing cadence",
             re.compile(
                 r"[$\u00a3\u20ac]\s?\d[\d.,]*\s*(?:/\s*)?(?:(?:per|a|an|each|every)\s+)?"
-                r"(?:month|mo\b|week|day|year|yr\b|seat|user|licen[cs]e|subscriber|subscription)\b"
+                r"(?:month|mo\b|week|day|year|yr\b|seat|user|licen[cs]e|subscriber|subscription"
+                r"|one-?time|flat)\b"
                 r"|[$\u00a3\u20ac]\s?\d[\d.,]*\s*(?:monthly|weekly|daily|annually|yearly)\b",
                 re.IGNORECASE,
             ),
@@ -180,6 +191,23 @@ SHAPE_PATTERNS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
                 r"\b(?:theory cloud|we|our (?:product|service|platform|plan|offering|pricing)"
                 r"|the (?:product|service|platform|plan|offering))\b[^.;\n]{0,60}?"
                 r"\b(?:costs?|charges?|priced|prices?|pricing|bills?|billing|subscription)\b",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "a price named with a currency amount",
+            re.compile(
+                r"\bpric(?:e|ing)\b\s*(?:[:=—–-]\s*)?"
+                r"(?:(?:is|are|was|will be|of|starts? at|from|at)\b\s*)?"
+                r"[$\u00a3\u20ac]\s?\d[\d.,]*",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "a bare cost figure with a pronoun for a subject",
+            re.compile(
+                r"\b(?:it|this|that|these|those|they)\b(?P<op>\s+costs?\b)"
+                r"[^.;\n]{0,24}?[$\u00a3\u20ac]\s?\d[\d.,]*",
                 re.IGNORECASE,
             ),
         ),
@@ -217,8 +245,16 @@ SHAPE_PATTERNS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
             "an invitation to sign up or buy",
             re.compile(
                 r"\byou can (?:now\s+)?(?:sign up|sign in|log in|register|buy|subscribe|purchase"
-                r"|create an account|open an account|get started)\b"
+                r"|order|create an account|open an account|get started)\b"
                 r"|\bsign ?up (?:today|now|here)\b|\bcreate an account\b|\bopen an account\b",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "an imperative invitation to buy, order, register or subscribe",
+            re.compile(
+                r"(?:\A|[.!?;:]\s+|\n\s*|\b(?:please|and|or|then)\s+)"
+                r"(?P<op>buy|purchase|order|register|subscribe)\b",
                 re.IGNORECASE,
             ),
         ),

@@ -1199,10 +1199,10 @@ description: "Compare two invented video runs by cost per usable clip, with the 
   <p class="claim" data-claim="worksheet-missing-result" data-winner="withheld">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>
-    Run B has a complete score and its own price is $1.60. Run A has ten clips nobody scored, so how
-    many of them would have qualified is not known and A has <strong>no price</strong> — the
-    comparison is <strong>withheld</strong>: no winner, because a ranking built on a count nobody
-    has is a guess. A missing score is not a failed clip.
+    Run B has a complete score, so its cost per usable clip is $1.60. Run A has ten clips nobody
+    scored, so how many of them would have qualified is not known and A has
+    <strong>no price</strong> — the comparison is <strong>withheld</strong>: no winner, because
+    a ranking built on a count nobody has is a guess. A missing score is not a failed clip.
   </p>
 </section>
 

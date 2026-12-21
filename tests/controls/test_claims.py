@@ -122,6 +122,24 @@ class Harness:
         """Put a claim region on a page, inside the document and outside every other region."""
         self.edit(root, page, '<nav class="actions"', html + '\n<nav class="actions"')
 
+    def claim_with_text(self, claim_id: str, text: str, label: str = "unavailable",
+                        shapes: list[str] | None = None, page: str = "index.md") -> list[str]:
+        """One well-formed region carrying this text, recorded with the shapes the author names."""
+        def mutate(root: Path) -> None:
+            self.add_region(
+                root, page, region(claim_id, label, "discovery", "2026-12-21", text)
+            )
+            self.add_claim(root, claim_id, page, label, "discovery", "2026-12-21", shapes or [])
+
+        return self.broken(mutate)
+
+    def in_prose(self, page: str, html: str) -> list[str]:
+        """One paragraph of unlabelled prose, outside every claim region, on a copy of the tree."""
+        def mutate(root: Path) -> None:
+            self.edit(root, page, "  <h2", html + "\n  <h2")
+
+        return self.broken(mutate)
+
 class TestTheCheck(Harness, unittest.TestCase):
     def test_negative_an_unlabelled_capability_claim_fails(self) -> None:
         def mutate(root: Path) -> None:
@@ -377,16 +395,6 @@ class TestTheRegionTextIsRead(Harness, unittest.TestCase):
     class this check exists for.
     """
 
-    def claim_with_text(self, claim_id: str, text: str, label: str = "unavailable",
-                        shapes: list[str] | None = None, page: str = "index.md") -> list[str]:
-        def mutate(root: Path) -> None:
-            self.add_region(
-                root, page, region(claim_id, label, "discovery", "2026-12-21", text)
-            )
-            self.add_claim(root, claim_id, page, label, "discovery", "2026-12-21", shapes or [])
-
-        return self.broken(mutate)
-
     def test_negative_the_reviewers_reproduction_with_no_declared_shapes_fails(self) -> None:
         problems = self.claim_with_text("home-reviewer", REVIEWER_SENTENCE)
         self.assertTrue(problems, "the reviewer's sentence passed a region with shapes: []")
@@ -500,6 +508,75 @@ class TestTheRegionTextIsRead(Harness, unittest.TestCase):
             for reason, pattern in patterns:
                 self.assertTrue(reason, shape)
                 self.assertTrue(pattern.pattern, shape)
+
+
+class TestThePlainestPhrasings(Harness, unittest.TestCase):
+    """ADV-TD13-R1-F1 — the plainest phrasings of a cost and of an invitation to buy.
+
+    The reviewer's reproductions: each of these passed the whole gate while the lint's own
+    description said such a phrasing was caught. Each is refused by the shape it belongs to,
+    inside a claim region with no declared shapes and outside every region.
+    """
+
+    COST_PHRASES = ("It costs $5.", "Price: $5", "It costs $5 one-time.", "The price is $5.")
+    INVITATION_PHRASES = ("Buy now.", "Register.", "Order now.", "Purchase today.", "Subscribe now.")
+
+    def test_negative_the_price_sentence_in_a_region_with_no_declared_shapes_fails(self) -> None:
+        problems = self.claim_with_text("home-price-sentence", "The price is $5.")
+        self.assertTrue(problems, "the reviewer's price sentence passed a region with shapes: []")
+        self.assertTrue(
+            any("the restricted shape cost" in problem for problem in problems), problems
+        )
+
+    def test_negative_each_plain_cost_phrasing_reads_as_the_cost_shape(self) -> None:
+        for phrase in self.COST_PHRASES:
+            with self.subTest(phrase=phrase):
+                self.assertTrue(lint_claims.asserted_hits("cost", phrase), phrase)
+
+    def test_negative_each_plain_invitation_reads_as_the_availability_shape(self) -> None:
+        for phrase in self.INVITATION_PHRASES:
+            with self.subTest(phrase=phrase):
+                self.assertTrue(lint_claims.asserted_hits("availability", phrase), phrase)
+
+    def test_negative_each_plain_phrasing_inside_a_region_fails(self) -> None:
+        for shape, phrase in (
+            [("cost", phrase) for phrase in self.COST_PHRASES]
+            + [("availability", phrase) for phrase in self.INVITATION_PHRASES]
+        ):
+            with self.subTest(phrase=phrase):
+                problems = self.claim_with_text("home-plain-phrase", phrase)
+                self.assertTrue(
+                    any(f"the restricted shape {shape}" in problem for problem in problems),
+                    (phrase, problems),
+                )
+
+    def test_negative_each_plain_phrasing_outside_every_region_fails(self) -> None:
+        for phrase in self.COST_PHRASES + self.INVITATION_PHRASES:
+            with self.subTest(phrase=phrase):
+                problems = self.in_prose("developers.md", f"<p>{phrase}</p>")
+                self.assertTrue(
+                    any("an unlabelled capability claim" in problem for problem in problems),
+                    (phrase, problems),
+                )
+
+    def test_negative_buy_now_outside_every_region_fails_by_name(self) -> None:
+        """The reviewer's second reproduction, by the shape it asserts."""
+        problems = self.in_prose("developers.md", "<p>Buy now.</p>")
+        self.assertTrue(
+            any(
+                "an unlabelled capability claim" in problem
+                and "the restricted shape availability" in problem
+                for problem in problems
+            ),
+            problems,
+        )
+
+    def test_negative_the_imperative_set_does_not_take_a_named_phrase(self) -> None:
+        """"in order to" and "that order" are not invitations; the verb must open a clause."""
+        for phrase in ("Bring order to intelligence.", "Put that order in service.",
+                       "Ten clips in order to compare.", "The buyer signs nothing."):
+            with self.subTest(phrase=phrase):
+                self.assertEqual([], lint_claims.asserted_hits("availability", phrase), phrase)
 
 
 class TestThePagesTheCheckReads(Harness, unittest.TestCase):

@@ -118,6 +118,15 @@ class TestThePageRules(unittest.TestCase):
         )
         self.assertTrue(any("no skip link" in problem for problem in problems), problems)
 
+    def test_negative_a_main_landmark_that_cannot_take_focus_fails(self) -> None:
+        """Product's observation: the skip link scrolled to #main and left focus on the body."""
+        problems = self.broken(
+            "index.html", lambda text: text.replace(' tabindex="-1"', "", 1)
+        )
+        self.assertTrue(
+            any("the main landmark is not focusable" in problem for problem in problems), problems
+        )
+
     def test_negative_an_image_with_no_alt_fails(self) -> None:
         problems = self.broken(
             "index.html",

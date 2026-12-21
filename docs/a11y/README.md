@@ -21,7 +21,7 @@ On every built page:
 | language and title | an `html` element with no `lang`, or a page with no non-empty `title` |
 | headings | anything but exactly one `h1`, and any heading level skipped on the way down (an `h3` directly under an `h1`, say) |
 | zoom | a viewport meta tag that is missing, that omits `width=device-width`, that sets `user-scalable=no`, or that caps `maximum-scale` below 2 |
-| skip link | no skip link, a skip link whose target is not the main landmark's id, or one that comes after the main landmark |
+| skip link | no skip link, a skip link whose target is not the main landmark's id, one that comes after the main landmark, or a main landmark with no `tabindex`, which a skip link scrolls to while leaving focus on the body |
 | images | an `img` with no `alt` attribute (an empty `alt=""` is allowed — that is how a decorative image is marked) |
 | landmarks | a `nav` with no accessible name |
 | tables | a `table` with no `caption`, or a header cell with no `scope` |

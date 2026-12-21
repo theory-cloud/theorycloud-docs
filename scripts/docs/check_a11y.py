@@ -5,10 +5,11 @@ Two halves, both mechanical:
 
 * the built pages, for the structure a reader or an assistive technology needs — a language,
   a title, one first-level heading and no skipped level, a viewport that does not cap zoom, a
-  skip link that points at the main landmark, alternative text on every image, a caption and
-  scoped headers on every table, a label on every form control, a name on every link, an
-  accessible name on every navigation landmark, and no disabled control, positive tabindex,
-  autofocus or meta refresh standing in for a status;
+  skip link that points at the main landmark and a main landmark that can take focus, so the
+  link moves focus and not only the scroll position, alternative text on every image, a
+  caption and scoped headers on every table, a label on every form control, a name on every
+  link, an accessible name on every navigation landmark, and no disabled control, positive
+  tabindex, autofocus or meta refresh standing in for a status;
 * the stylesheet, for the contrast floor and the reflow rules — every rule that sets `color`
   also sets `background-color` (so a text colour is never read against an inherited ground the
   checker would have to guess), every such pair measures at least 4.5:1, the design pack's
@@ -212,10 +213,16 @@ def check_page(relative: str, text: str) -> list[str]:
         if "width=device-width" not in content:
             problems.append(f"{relative}: the viewport does not set width=device-width")
 
-    main = re.search(r'<main[^>]*\sid="([^"]+)"', text)
+    main = re.search(r'<main[^>]*\sid="([^"]+)"[^>]*>', text)
     if not main:
         problems.append(f"{relative}: the page has no main landmark with an id")
     else:
+        if not re.search(r'\stabindex="(-?\d+)"', main.group(0)):
+            problems.append(
+                f"{relative}: the main landmark is not focusable (no tabindex); a skip link "
+                "scrolls to it and leaves focus on the body, so the next Tab goes back to "
+                "the header"
+            )
         skip = re.search(r'<a[^>]*class="skip-link"[^>]*href="#([^"]+)"', text)
         if not skip:
             problems.append(f"{relative}: the page has no skip link")
@@ -332,7 +339,7 @@ def main(argv: list[str] | None = None) -> int:
     lowest = summary["lowest"]
     print(
         f"a11y: PASS ({len(summary['pages'])} built page(s): lang, title, one h1, no skipped "
-        "heading level, uncapped zoom, skip link to the main landmark, alt text, caption and "
+        "heading level, uncapped zoom, skip link to a focusable main landmark, alt text, caption and "
         "scoped headers, labelled controls, named links and landmarks, no disabled control, no "
         "positive tabindex, no autofocus, no meta refresh; "
         f"{summary['pairs']} colour pair(s) across {summary['rules']} rule(s) at or above "

@@ -26,7 +26,7 @@ evidence class. The guide's task pages land in a later stage.
 | `docs/old-links/` | The old theorycloud.ai deep links, read once from public DNS and HTTP, and where each one goes. |
 | `docs/claims.yaml` | Every capability statement the pages make, with its maturity label, its evidence class and its date. |
 | `docs/a11y/` | What the presentation check proves about the built pages and the stylesheet, and the scripted assistive-technology journeys a person runs. |
-| `_layouts/`, `assets/` | The page shell, the stylesheet and the mark — site scaffolding, never a page of their own. |
+| `_layouts/`, `_plugins/`, `assets/` | The page shell, the one build-time renderer (the Ethos article, from the vendored copy), the stylesheet and the mark — site scaffolding, never a page of their own. |
 | `docs/_contract.yaml` | The scope contract: what is ingestible, what is contract only, what is out of scope. |
 | `docs/task-page-contract.md` | The fields a guide page must carry, and what each one is for. |
 | `docs/forbidden-content-policy.md` | The classes of material that must never reach a public artifact. |
@@ -66,10 +66,10 @@ description: "Reproduce both cost rankings from a synthetic CSV fixture in your 
   <p class="claim" data-claim="developers-boundary">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>
-    This page asks for nothing: no intake form, no account, no upload and no connection to your
-    repository. Everything it needs is a CSV of two rows you can type or paste, and a tool you
-    already have. The fixture is synthetic and the arithmetic is re-computed by a control in this
-    repository.
+    This page asks for nothing: no intake form, no account to create in this preview, no upload
+    and no connection to your repository. Everything it needs is a CSV of two rows you can type
+    or paste, and a tool you already have. The fixture is synthetic, and the numbers below are
+    re-computed from this page's own figures by a check that runs before the page ships.
   </p>
 </section>
 
@@ -80,14 +80,14 @@ description: "Reproduce both cost rankings from a synthetic CSV fixture in your 
   <p>Copy the fixture into your own tool — a spreadsheet, a notebook or a script. Both runs spent
   the same money; one produced more clips and fewer that were accepted.</p>
 
-  <p><label for="fixture-csv">Synthetic CSV fixture — select it and copy it</label></p>
+  <p><label for="fixture-csv">Synthetic CSV fixture — ready to copy</label></p>
   <textarea id="fixture-csv" rows="4" readonly>run,usd,generated,accepted
 A,120,100,90
 B,120,150,75</textarea>
 
-  <p class="hint">Read-only text on a static page: copying it sends nothing anywhere. Compare the
-  cost column in your report with the expected amounts below. No real usage records are
-  needed.</p>
+  <p class="hint">Read-only text on a static page: select it, then press ⌘C or Ctrl+C, or use
+  Copy on your device. The page sends nothing anywhere. Compare the cost column in your report
+  with the expected amounts below. No real usage records are needed.</p>
 </section>
 
 <section class="panel" id="expected" aria-labelledby="expected-heading">
@@ -181,8 +181,8 @@ B,120,150,75</textarea>
   <ol>
     <li>Read the metric's own definition in your report: is the denominator every clip produced,
     or only the clips that were accepted?</li>
-    <li>Reproduce both numbers above in your tool. If you get $0.80 and $1.33 from the fixture,
-    your arithmetic matches this page and the difference is the metric.</li>
+    <li>Reproduce both numbers above in your tool. If the amounts match, check the report's
+    metric definition before changing code.</li>
     <li>Check what happens in your report when a clip has no score, or none are accepted. A
     different ranking may reflect a different metric, not a defect.</li>
   </ol>
@@ -200,10 +200,10 @@ B,120,150,75</textarea>
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
     <span class="badge" data-evidence="discovery">Evidence: discovery</span>
     The next step after this diagnostic would be an optional workspace connection, so that a
-    specialist could look at your workflow with you. It is <strong>not offered here</strong>: it
-    needs a signed-in account and a workspace, and neither exists to be claimed today. There is
-    no link, no form and no address for it on this page, and no support path is published.
-    Owner of that step: the operator.
+    specialist could look at your workflow with you. <strong>Workspace connection is not offered
+    in this preview.</strong> Signing in is not offered in this preview either, so this page
+    carries no link, no form and no address for it, and no support path is published. Owner of
+    that step: the operator.
   </p>
 
   <p class="claim" data-claim="developers-does-not-prove">
@@ -556,31 +556,42 @@ control. The page states the status in words and names the owner of the next rea
 ---
 layout: default
 title: "The Aspiring Ethos"
-description: "Theory Cloud's foundational text, hosted verbatim: the canonical Aspiring Ethos, with a mechanical fidelity check against the vendored copy."
+description: "Theory Cloud's foundational text in the operator's own words: the canonical Aspiring Ethos, rendered as a document, with the original file and a mechanical fidelity check."
 ---
 
 <section class="prose" aria-labelledby="ethos-heading">
   <p class="eyebrow">Foundational principles / the agentic layer</p>
   <h1 id="ethos-heading">The Aspiring Ethos</h1>
 
-  <p class="lede">Theory Cloud's foundational text, hosted verbatim at this address.</p>
+  <p class="lede">Theory Cloud's foundational text, in the operator's own words, presented
+  here as a document you can read.</p>
 
   <p class="claim" data-claim="ethos-verbatim">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>
-    The text below is operator-authored and is reproduced exactly as authored: not edited, not
-    paraphrased and not reordered. A committed control in this repository compares the bytes below
-    with the vendored copy of the text and fails the build on a one-byte difference.
+    The article below is operator-authored and is reproduced exactly as authored: not edited,
+    not paraphrased and not reordered. A committed control in this repository compares the
+    canonical source printed on this page with the vendored copy of the written text, and
+    fails the build on a one-byte difference.
   </p>
 
-  <p class="muted">The text is shown as authored, including the document's own markup and its
-  embedded brand icon reference. It is presented in a text region that reflows at narrow widths
-  rather than truncating.</p>
+  <p class="muted">The section headings are the document's own. The original file is offered
+  as authored, separately, at the end of the page.</p>
 </section>
 
+{% ethos_article %}
+
 <section class="panel" id="canonical" aria-labelledby="canonical-heading">
-  <h2 id="canonical-heading">The canonical text</h2>
-  <pre id="ethos-canonical" markdown="0" data-quoted="operator-authored">
+  <h2 id="canonical-heading">The original file</h2>
+
+  <p>The document is served twice on purpose, and neither copy is edited: as the article
+  above, and as the file it was authored in.</p>
+
+  <p><a class="action-tertiary" href="/ethos/THE_ASPIRING_ETHOS.md">Download the original file</a></p>
+
+  <details>
+    <summary>The original file as authored, with the document's own markup</summary>
+<pre id="ethos-canonical" markdown="0" data-quoted="operator-authored">
 **![Theory Cloud brand icon][image1]  THEORY CLOUD**
 
 **FOUNDATIONAL PRINCIPLES / THE AGENTIC LAYER**
@@ -808,19 +819,22 @@ We will build agents that help people take the next responsible step. We will ma
 **We succeed when people gain the understanding, confidence, and practical power to shape their own lives.**
 
 [image1]: &lt;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAhCAYAAABX5MJvAAACWklEQVR4Xu3V+VITQRDHcZ7IExWRQwUPPMD7QBISAgGSEG4CEbxRVLzvGxX0NXwLH+fn9Hb3ZthQWFb18odF/5mkMp/ame9sTc3mxDw7vwG7l4C6T0D0u1hny09g+zIQAL4wYN/7DULQ4lt/MKD2KwP2fmRA05uYEbS4AnZ8Z8CezwxoeMeAAy9jRChg2woDdi0xoP4DA5pfM6D1WUyItQB1EcBBARx5EgPCB9ABDAB0AB2g8a0AXgCHCPAYOLZojPAPYLSAJgfY/0oAT4GjBHgInLxvjAgLEEBYgABanlcDOu4aIlYVIICwAAEcJsAj4DgBFoBTDnDmthGiqgABNEuCrQRwB7CNAA+AdgLMA2cd4PwNI8S6CSpgMQK4xYBL14wQWgAB/AI0QQKccPvffg84LYALBJgDrlw1QPgFEMAvQBMkQAcB7gDnCHAduEyAMpCcNkBEAS2RBAMAHUAC3AQuEmAW6BJAetIAoS8hTVALCBJcEAAdQAK4/e8UQHeJAb1jBgh9CQUAr4AgwfkKgA5gp9v/xAwDeiYY0D9sgNgcnTBBugP+kmBmHOgbAQaKQC4PDA0Cw/0G2/EvCWYFkFdAFhjrNUBoggoIEvQAKS/BwSEBDAAjAphMGyBoqAC9AzTBpCSY8RLM54CiAMYzDCgljRD+HaAJpiXBrJdg0e3/aB8DplLAtAOUu4wQNCFgavUdQFugv1kLYIqgSRGAChhlQK4AFHKVRSZ6GDCTqADKCfz2/8NkCBAkWKhOsNQdAVg/BX80QS1AP/cXjxXgjwP88hPc0MX/y/kDvVHGQAX7HcoAAAAASUVORK5CYII=&gt;</pre>
+  </details>
 </section>
 
 <section class="prose" id="provenance" aria-labelledby="provenance-heading">
   <h2 id="provenance-heading">Where this text comes from</h2>
 
-  <p>A vendored copy of the authoring source is committed in this repository, and this page is
-  compared against it on every build. The comparison is mechanical: the bytes below the heading
-  above are compared with that copy, and a difference of a single byte fails the build.</p>
+  <p>A vendored copy of the authoring source is committed in this repository, and the
+  canonical source printed on this page is compared against it on every build. The comparison
+  is mechanical: the bytes of that block are compared with the copy in the repository, and a
+  difference of a single byte fails the build. The article above is rendered from that same
+  copy, so it cannot drift from it.</p>
 
-  <p class="muted">The authoring source lives outside this repository and is not reachable from a
-  build. Keeping the vendored copy and the page in step with it is a local step on the host that
-  holds the source, documented in the repository's own instructions; the command reports any
-  drift it finds and never rewrites the source.</p>
+  <p class="muted">The authoring source lives outside this repository and is not reachable
+  from a build. Keeping the vendored copy and the page in step with it is a local step on the
+  host that holds the source, documented in the repository's own instructions; the command
+  reports any drift it finds and never rewrites the source.</p>
 
   <p class="muted">Back to the <a href="/">homepage</a>.</p>
 </section>
@@ -830,139 +844,130 @@ We will build agents that help people take the next responsible step. We will ma
 ---
 layout: default
 title: "Build more than software"
-description: "What Theory Cloud offers today, a worked example you can check yourself, the direct route for an existing application, and what is still unknown."
+description: "Which video run gives you better value? Compare two sample runs, take the calculation with you, and read what this preview offers and what is not settled yet."
 ---
 
-<section class="prose" aria-labelledby="offer-heading">
-  <p class="eyebrow">Theory Cloud · For builders and teams</p>
-  <h1 id="offer-heading">Build more than software</h1>
-  <p class="lede">A startup should leave with a useful application and a team better able to
-  question, change and care for it.</p>
+<section class="split" aria-labelledby="offer-heading">
+  <div class="prose">
+    <p class="eyebrow">Theory Cloud · For builders and teams</p>
+    <h1 id="offer-heading">Build more than software</h1>
+
+    <p class="lede">Our goal is to help you build something useful, and to leave your team able
+    to change it later.</p>
+
+    <h2 id="question-heading">Which video run gives you better value?</h2>
+
+    <p>Two invented runs, the same $120 each. One produced more clips. The example shows which
+    one is cheaper per usable clip — and where the honest answer is to wait.</p>
+
+    <nav class="actions" aria-label="Ways to start">
+      <a class="action-primary" href="/worksheet/">Try an example</a>
+      <a class="action-secondary" href="/developers/">I have an existing app</a>
+    </nav>
+
+    <p class="muted">Two ways in, and neither asks you for anything: the example takes two
+    invented runs and shows the arithmetic; the developer route takes a two-row CSV you can
+    reproduce in your own tool. There is no form before either one.</p>
+  </div>
+
+  <section class="panel" id="example" aria-labelledby="example-heading">
+    <p class="eyebrow">Worked example · invented data</p>
+    <h2 id="example-heading">The example, in one table</h2>
+
+    <p class="claim" data-claim="home-worked-example">
+      The outcome first: at a quality score of at least 4 out of 5, <strong>run A costs $1.33
+      per usable clip and run B costs $1.60</strong>, for the same $120 spend each. Run B
+      produced more clips — 150 against 100 — and fewer you could use. More output is not the
+      same as better value.
+      <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+      <span class="badge" data-evidence="local">Evidence: local</span>
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <caption>Two invented video runs, the same $120 each</caption>
+        <thead>
+          <tr>
+            <th scope="col">Run</th>
+            <th scope="col">Spend</th>
+            <th scope="col">Clips produced</th>
+            <th scope="col">Scored at least 4 of 5</th>
+            <th scope="col">Cost per usable clip</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">A</th>
+            <td>$120</td>
+            <td>100</td>
+            <td>90</td>
+            <td>$1.33</td>
+          </tr>
+          <tr>
+            <th scope="row">B</th>
+            <td>$120</td>
+            <td>150</td>
+            <td>75</td>
+            <td>$1.60</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="muted">The worksheet writes the same comparison out with the arithmetic on the
+    page, so you can check both numbers yourself.</p>
+
+    <h3>What this doesn't prove</h3>
+    <ul>
+      <li>The scores are invented. Neither run happened.</li>
+      <li>It tells you how to compare two trials. It says nothing about how any real model
+      performs.</li>
+      <li>It is not a benchmark, a price, or a prediction of what you would save.</li>
+    </ul>
+  </section>
+</section>
+
+<section class="panel" id="what-this-is" aria-labelledby="what-heading">
+  <p class="eyebrow">The preview, in plain terms</p>
+  <h2 id="what-heading">What this preview offers, and what is not settled</h2>
 
   <p class="claim" data-claim="home-offer">
-    <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+    This preview offers two things: a worksheet you can check with a pocket calculator, and a
+    developer guide you can reproduce in your own tool. Nothing here asks for an account, an
+    upload or a description of your idea.
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>
-    Theory Cloud is not something you can sign up to today. What exists is the start of its
-    public documentation: a worked example you can check yourself, a direct route for a
-    developer who already runs an application, and statements that say <strong>unknown</strong>
-    where no fact is recorded. Nothing here asks for an account, an upload or a description of
-    your idea.
+  </p>
+
+  <p class="claim" data-claim="home-account-path">
+    <strong>Sign-up is not offered in this preview.</strong> There is no sign-up page here, and
+    nothing on this site asks you to make an account. Whether Theory Cloud will offer accounts
+    at all is not confirmed.
+    <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+    <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+  </p>
+
+  <p class="claim" data-claim="home-cost-availability">
+    <strong>Cost is unknown, and so is availability.</strong> This page carries no price and
+    no launch date, and no launch has been announced. Who owns those facts: the operator.
+    <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+    <span class="badge" data-evidence="discovery">Evidence: discovery</span>
   </p>
 
   <p class="claim" data-claim="home-assistant-intent">
+    <strong>A statement of intent, not something you can use here.</strong> The intention is that
+    you work with specialists inside the AI assistant you already use, and keep the reasoning
+    your team needs for the next change. Which assistant hosts are supported is
+    <strong>unknown</strong>: no host is named here, and no support route is offered.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
     <span class="badge" data-evidence="discovery">Evidence: discovery</span>
-    <strong>Statement of intent, not an available capability.</strong> The intention is that you
-    work with specialists inside your preferred AI assistant and keep the reasoning your team
-    needs for the next change. Which assistant hosts are supported is <strong>unknown</strong>:
-    the operator's dated claim inventory has not named one, so this page claims no host support
-    and offers no support path. Owner of the next step: the operator.
   </p>
-</section>
-
-<nav class="actions" aria-label="Ways to start">
-  <a class="action-primary" href="/worksheet/">Try an example</a>
-  <a class="action-secondary" href="/developers/">I have an existing app</a>
-</nav>
-
-<p class="muted">Two ways in, and neither asks you for anything: the example takes two invented
-runs and shows the arithmetic; the developer route takes a two-row CSV you can reproduce in your
-own tool. There is no form before either one.</p>
-
-<section class="panel" id="example" aria-labelledby="example-heading">
-  <p class="eyebrow">Worked example · invented data</p>
-  <h2 id="example-heading">Which video run costs less?</h2>
-
-  <p class="claim" data-claim="home-worked-example">
-    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
-    The outcome first: at a quality score of 4 out of 5 or better, <strong>run A costs $1.33 per
-    usable clip and run B costs $1.60</strong>, for the same $120 spend each. Run B produced more
-    clips — 150 against 100 — and fewer you could use. That is the whole point of the example:
-    more output is not the same as better value.
-  </p>
-
-  <div class="table-wrap">
-    <table>
-      <caption>Two invented video runs, the same $120 each</caption>
-      <thead>
-        <tr>
-          <th scope="col">Run</th>
-          <th scope="col">Spend</th>
-          <th scope="col">Clips produced</th>
-          <th scope="col">Scored 4 or 5</th>
-          <th scope="col">Cost per usable clip</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">A</th>
-          <td>$120</td>
-          <td>100</td>
-          <td>90</td>
-          <td>$1.33</td>
-        </tr>
-        <tr>
-          <th scope="row">B</th>
-          <td>$120</td>
-          <td>150</td>
-          <td>75</td>
-          <td>$1.60</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <p class="muted">The worksheet writes the same comparison out with the arithmetic on the page
-  and the rule you chose, so you can check both numbers yourself.</p>
-
-  <h3>What this doesn't prove</h3>
-  <ul>
-    <li>The scores are invented. Neither run happened.</li>
-    <li>It tells you how to compare two trials. It says nothing about how any real model
-    performs.</li>
-    <li>It is not a benchmark, a price, or a prediction of what you would save.</li>
-  </ul>
-</section>
-
-<section class="panel" id="unknowns" aria-labelledby="unknowns-heading">
-  <p class="eyebrow">What is not recorded</p>
-  <h2 id="unknowns-heading">Cost and availability are unknown</h2>
-
-  <p class="claim" data-claim="home-cost-availability">
-    <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-    <span class="badge" data-evidence="discovery">Evidence: discovery</span>
-    <strong>Cost: unknown.</strong> <strong>Availability: unknown.</strong> No dated fact about
-    what Theory Cloud costs, when it will be available, who supports it or by what route is
-    recorded in the wave records this page was written from, and the operator's dated claim
-    inventory has not been accepted yet. The pages here carry no price, no launch date and no
-    support path. Owner of those facts: the operator.
-  </p>
-</section>
-
-<section class="prose" id="learning" aria-labelledby="learning-heading">
-  <h2 id="learning-heading">Learning</h2>
 
   <p class="claim" data-claim="home-learning-path">
+    The step-by-step guide is not written yet: its pages arrive in a later stage. Until they do,
+    the worked example above is the way in, and nothing here links to a page that is not there.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>
-    The task-oriented guide is the path this site is being built toward, and its pages are not
-    written yet: they land in a later stage of this documentation, under the steward of this
-    repository, <code>theorycloud-docs</code>. Until they exist, the worked example above is the
-    way in, and no link here points at a page that is not there.
-  </p>
-</section>
-
-<section class="prose" id="account" aria-labelledby="account-heading">
-  <h2 id="account-heading">An account</h2>
-
-  <p class="claim" data-claim="home-account-path">
-    <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-    <span class="badge" data-evidence="discovery">Evidence: discovery</span>
-    There is no account to create and nothing on this site needs one. The guide's account
-    section is not written yet, and the wave records name no portal address, so this page links
-    to none: a URL that is not recorded is not invented here. Owner of the account surface: the
-    operator.
   </p>
 </section>
 
@@ -970,33 +975,29 @@ own tool. There is no form before either one.</p>
   <h2 id="limits-heading">Trust and limits</h2>
 
   <p class="claim" data-claim="home-ethos">
-    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
     What Theory Cloud says it is for is written down by the operator, in
     <a href="/ethos/">the Aspiring Ethos</a>. It is hosted verbatim — not summarised here, not
-    paraphrased — and a committed control fails the build on a one-byte difference between the
-    page and the copy this repository vendors.
+    paraphrased — and a check in this repository fails the build on a one-byte difference
+    between the page and the copy it vendors.
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Evidence: local</span>
   </p>
 
   <p class="claim" data-claim="home-trust-limits">
+    This build is a preview: it is built and checked in this repository, and no public address
+    serves it. These are static pages — nothing of ours runs behind them, and the page itself
+    sends nothing anywhere. The pages load no analytics, no third-party script and no font from
+    another site.
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>
-    This build is a preview: it is built and checked in this repository and it is not published
-    to a public address. The pages load no analytics, no third-party script and no font from
-    another site. There is no server behind them, so nothing you type leaves your browser — and
-    for the same reason nothing you type anywhere on this site is stored.
   </p>
 
   <ul class="muted">
     <li>No request-first entrance: you are not asked what you want to build before you can read
     anything.</li>
-    <li>No planner, no booking product and no interactive planner of any kind on this site.</li>
-    <li>Every capability statement carries a maturity label, a date and an evidence class.
-    Evidence classes stay apart: <em>discovery</em> is what we read, <em>local</em> is what was
-    built and checked here, <em>lab</em> is what ran in the lab environment, <em>live</em> is
-    what a customer can reach today.</li>
-    <li>Where the operator's dated claim inventory is silent, this site says so and routes the
-    question to the operator rather than answering it.</li>
+    <li>No planner, no booking product and no interactive planner on this site.</li>
+    <li>Where no fact is recorded, this page says <strong>unknown</strong> rather than guessing,
+    and names who owns the next step.</li>
   </ul>
 
   <h3 id="label-vocabulary">What the labels mean</h3>
@@ -1009,15 +1010,15 @@ own tool. There is no form before either one.</p>
     <dt>Limited</dt>
     <dd>It works, inside a limit the label's page states.</dd>
     <dt>Lab only</dt>
-    <dd>It exists, and only inside our own environment — a preview build like this one, or a lab
-    run. No customer can reach it.</dd>
+    <dd>It exists, and only inside our own environment — a preview build like this one, or a
+    lab run. No customer can reach it today.</dd>
     <dt>Unavailable</dt>
-    <dd>It does not exist yet. The page says so, and names the owner of the next step.</dd>
+    <dd>Either not offered in this preview or not confirmed yet. The sentence beside the label
+    says which, and names who owns the next step.</dd>
   </dl>
 
-  <p class="muted">A restricted statement — who supports a host, what anything costs, whether it
-  can be obtained, how a customer reaches help — carries <strong>unavailable</strong> until the
-  operator's dated claim inventory is accepted, and the build fails on any stronger label.</p>
+  <p class="muted">Who keeps this page true: the operator, who is the one who can change what
+  Theory Cloud says it offers. Where this page cannot answer, it says so.</p>
 </section>
 
 ## worksheet.md
@@ -1038,8 +1039,8 @@ description: "Compare two invented video runs by cost per usable clip, with the 
   <p class="claim" data-claim="worksheet-boundary">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>
-    This worksheet is a static page. There is no account, nothing to upload, nothing sent to a
-    server and no persistence: what you read here is what every visitor reads, and the numbers
+    This worksheet is a static page. In this preview there is no account to create, nothing to
+    upload and no persistence: what you read here is what every visitor reads, and the numbers
     are invented sample data. The arithmetic on this page is re-computed from the page's own
     figures by a control in this repository.
   </p>
@@ -1065,15 +1066,15 @@ description: "Compare two invented video runs by cost per usable clip, with the 
 
 <section class="panel" id="compare" aria-labelledby="compare-heading">
   <p class="eyebrow">02 / Compare the runs</p>
-  <h2 id="compare-heading">Split into two cases: the sample, and what happens when the rule
-  leaves no usable clip</h2>
+  <h2 id="compare-heading">Three cases: all scored, none qualifying, and a score missing</h2>
+  <p class="muted">Run A and run B are the two runs in every case.</p>
 
-  <h3>Case A · the sample worksheet</h3>
-  <p class="muted">Invented data. Set the rule: a quality score of 4 out of 5 or better.</p>
+  <h3>All scored</h3>
+  <p class="muted">Invented data. Set the rule: a quality score of at least 4 out of 5.</p>
 
   <div class="table-wrap">
     <table data-case="sample">
-      <caption>Case A · sample run summary, rounded at the end</caption>
+      <caption>All scored · sample run summary, rounded at the end</caption>
       <thead>
         <tr>
           <th scope="col">Run</th>
@@ -1108,18 +1109,18 @@ description: "Compare two invented video runs by cost per usable clip, with the 
   <p class="claim" data-claim="worksheet-sample-result" data-winner="A">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>
-    At a quality score of 4 or 5 or better, <strong>run A costs $1.33 per usable clip and run B
-    costs $1.60</strong>. Run B produced 50 more clips and 15 fewer you could use. Cost per clip
+    At a quality score of at least 4 out of 5, <strong>run A costs $1.33 per usable clip and
+    run B costs $1.60</strong>. Run B produced 50 more clips and 15 fewer you could use. Cost per clip
     would have said the opposite: B looks cheaper at $0.80 against $1.20 for A. That is why the
     rule comes first.
   </p>
 
-  <h3>Case B · no qualifying clips</h3>
+  <h3>None qualify</h3>
   <p class="muted">The same rule, and one run has nothing that meets it.</p>
 
   <div class="table-wrap">
     <table data-case="zero">
-      <caption>Case B · one run has no clip scoring 4 or 5</caption>
+      <caption>None qualify · one run has no clip scoring 4 or 5</caption>
       <thead>
         <tr>
           <th scope="col">Run</th>
@@ -1160,12 +1161,12 @@ description: "Compare two invented video runs by cost per usable clip, with the 
     withheld rather than won.
   </p>
 
-  <h3>Case C · a missing score</h3>
+  <h3>Some scores missing</h3>
   <p class="muted">One run has clips nobody scored. The ranking is withheld.</p>
 
   <div class="table-wrap">
     <table data-case="missing">
-      <caption>Case C · one run has clips with no score</caption>
+      <caption>Some scores missing · one run has clips with no score</caption>
       <thead>
         <tr>
           <th scope="col">Run</th>
@@ -1181,7 +1182,7 @@ description: "Compare two invented video runs by cost per usable clip, with the 
           <th scope="row">A</th>
           <td>120</td>
           <td>100</td>
-          <td>90</td>
+          <td>70</td>
           <td>10</td>
           <td>withheld</td>
         </tr>
@@ -1200,10 +1201,12 @@ description: "Compare two invented video runs by cost per usable clip, with the 
   <p class="claim" data-claim="worksheet-missing-result" data-winner="withheld">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>
-    Run B has a complete score, so its cost per usable clip is $1.60. Run A has ten clips nobody
-    scored, so how many of them would have qualified is not known and A has
-    <strong>no price</strong> — the comparison is <strong>withheld</strong>: no winner, because
-    a ranking built on a count nobody has is a guess. A missing score is not a failed clip.
+    Run B has a complete score, so its cost per usable clip is $1.60. Run A has 70 clips that
+    qualified and ten nobody scored, so A's price lies between $1.71 and $1.50 — $1.71 if none
+    of the ten qualify, $1.50 if all of them do — and that range falls on both sides of B's
+    $1.60. Which run is cheaper turns on information nobody has, so A has
+    <strong>no price</strong> here and the comparison is <strong>withheld</strong>: no winner.
+    A missing score is not a failed clip.
   </p>
 </section>
 
@@ -1213,20 +1216,20 @@ description: "Compare two invented video runs by cost per usable clip, with the 
 
   <p>Divide total spend by qualifying clips. Round only the result.</p>
 
-  <pre>Case A · rule: score 4 or 5 or better
+  <pre>All scored · rule: at least 4 out of 5
   A: $120 / 90 usable clips = $1.33
   B: $120 / 75 usable clips = $1.60
 
-Case B · rule: score 4 or 5 or better
+None qualify · rule: at least 4 out of 5
   A: $120 / 0 usable clips  = no usable clips, and no unit price
   B: $120 / 75 usable clips = $1.60
 
-Case C · rule: score 4 or 5 or better
-  A: 10 of 100 clips carry no score = no price for A, ranking withheld, no winner
+Some scores missing · rule: at least 4 out of 5
+  A: 10 of 100 clips carry no score = A's price lies between $1.71 and $1.50, on both sides of B's $1.60; no price for A, ranking withheld, no winner
   B: $120 / 75 usable clips = $1.60 on its own, and no winner</pre>
 
-  <p class="muted">A pocket calculator gives the same two numbers. If yours does not, the page
-  is wrong and the steward of this repository wants to know.</p>
+  <p class="muted">A pocket calculator gives the same numbers. If yours does not, the page is
+  wrong and the operator wants to know.</p>
 
   <h3>What this doesn't prove</h3>
   <ul>
@@ -1235,7 +1238,7 @@ Case C · rule: score 4 or 5 or better
     real model performs.</li>
     <li>It is not a benchmark, a price or a prediction of savings.</li>
     <li>One rule, applied to both runs, is the whole method. A different rule can change the
-    answer, which is the next page's subject, not this one's.</li>
+    answer, and this page does not work out what that answer would be.</li>
   </ul>
 </section>
 
@@ -1246,19 +1249,19 @@ Case C · rule: score 4 or 5 or better
   <p>You have a comparison you can repeat in a spreadsheet or hand to a teammate. You do not need
   an application for a one-off decision.</p>
 
-  <p><label for="takeaway-text">Plain-text take-away — select it and copy it</label></p>
+  <p><label for="takeaway-text">Plain-text take-away — ready to copy</label></p>
   <textarea id="takeaway-text" rows="12" readonly>Framecheck worksheet / Example only · Not a benchmark
-Rule: quality score 4 or 5 or better, applied to both runs
+Rule: quality score at least 4 out of 5, applied to both runs
 A: $120 / 90 accepted = $1.33 per usable clip
 B: $120 / 75 accepted = $1.60 per usable clip
 Decision for this sample: A costs less per usable clip
 If none qualify: report "no usable clips" instead of a unit price
 If a score is missing: withhold the ranking
 No customer data or credentials are included.
-Inventory scores invented. Nothing was uploaded, generated or measured.</textarea>
+Sample scores are fictional. Nothing was uploaded, generated or measured.</textarea>
 
-  <p class="hint">The box is read-only text on a static page: selecting it copies text, and
-  nothing is sent anywhere, stored or remembered — not by this page, not by this site.</p>
+  <p class="hint">The box holds read-only text on a static page: select the text, then press
+  ⌘C or Ctrl+C, or use Copy on your device. The page sends nothing anywhere.</p>
 
   <h3>When would a tool help?</h3>
   <p>If you compare runs every week, a small calculator could check each new pair and flag a

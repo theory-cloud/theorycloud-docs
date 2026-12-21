@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "documents": [
     {
-      "digest": "sha256:854930eb0ae9b4c1ffc2285e265d0b8abd4ccf5a914b1ccfc82ba902f35b66b6",
+      "digest": "sha256:6ff52fcdaaecdb941629cc14392e7c43d646e0da1a9ae16d4b367266c1a108d1",
       "headings": [
         "What is in the repository",
         "Posture",
@@ -13,7 +13,7 @@
       "title": "Theory Cloud documentation"
     },
     {
-      "digest": "sha256:f0428dc86b8ba1be990d220f610fe3abf242bd06324bd0c575e2baabc63a2673",
+      "digest": "sha256:28680bb98559f1a483c9c2d78ab26eb13f3f8cd67b6aef695f6b591d78b4c353",
       "headings": [],
       "path": "developers.md",
       "summary": "--- layout: default title: \"I have an existing app\" description: \"Reproduce both cost rankings from a synthetic CSV fixture in your own tool, and read what to check before changing any code.\" ---",
@@ -74,7 +74,7 @@
       "title": "The task-page contract"
     },
     {
-      "digest": "sha256:1deca591207b8591965a0436e881245e3304da48871a4517da737b3d82a499ca",
+      "digest": "sha256:3bc1f0304898b59a97f9f82a5bf5401ae4ccf25a9c7db0e2464814b2cd4f5857",
       "headings": [
         "*Agency, growth, and stewardship in an agentic world.*",
         "**Our conviction**",
@@ -105,18 +105,18 @@
         "**Our commitment**"
       ],
       "path": "ethos.md",
-      "summary": "--- layout: default title: \"The Aspiring Ethos\" description: \"Theory Cloud's foundational text, hosted verbatim: the canonical Aspiring Ethos, with a mechanical fidelity check against the vendored copy.\" ---",
+      "summary": "--- layout: default title: \"The Aspiring Ethos\" description: \"Theory Cloud's foundational text in the operator's own words: the canonical Aspiring Ethos, rendered as a document, with the original file and a mechanical fidelity check.\" ---",
       "title": "**The Aspiring Ethos**"
     },
     {
-      "digest": "sha256:3765ada976c45812acc4bfa2a039d2ce81ac62825cc43a823517c578d581bb3b",
+      "digest": "sha256:05a572dc8443a3a7488513ab7189803f556387ec57ec2089e62ab84b3894e9e6",
       "headings": [],
       "path": "index.md",
-      "summary": "--- layout: default title: \"Build more than software\" description: \"What Theory Cloud offers today, a worked example you can check yourself, the direct route for an existing application, and what is still unknown.\" ---",
+      "summary": "--- layout: default title: \"Build more than software\" description: \"Which video run gives you better value? Compare two sample runs, take the calculation with you, and read what this preview offers and what is not settled yet.\" ---",
       "title": "index.md"
     },
     {
-      "digest": "sha256:d5484497f308b9e18e6fb7e4e65a9badf20e2d7968d212f0cc6f4f901dd912df",
+      "digest": "sha256:5d224d4ea019ce68cd671e84791b4448919868f74c8f4c31b077240c9f9520c1",
       "headings": [],
       "path": "worksheet.md",
       "summary": "--- layout: default title: \"Framecheck worksheet\" description: \"Compare two invented video runs by cost per usable clip, with the arithmetic written out and a plain-text take-away you can keep.\" ---",

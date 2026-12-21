@@ -45,7 +45,7 @@ jobs:
       KT_LAB_PUBLISH_COMMAND: ${{ vars.KT_LAB_PUBLISH_COMMAND }}
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 

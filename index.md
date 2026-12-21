@@ -33,7 +33,12 @@ description: "What Theory Cloud offers today, a worked example you can check you
 
 <nav class="actions" aria-label="Ways to start">
   <a class="action-primary" href="/worksheet/">Try an example</a>
+  <a class="action-secondary" href="/developers/">I have an existing app</a>
 </nav>
+
+<p class="muted">Two ways in, and neither asks you for anything: the example takes two invented
+runs and shows the arithmetic; the developer route takes a two-row CSV you can reproduce in your
+own tool. There is no form before either one.</p>
 
 <section class="panel" id="example" aria-labelledby="example-heading">
   <p class="eyebrow">Worked example · invented data</p>

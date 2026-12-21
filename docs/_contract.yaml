@@ -38,6 +38,7 @@ fixed_ingestible:
   - "docs/task-page-contract.md"
   - "index.md"
   - "worksheet.md"
+  - "developers.md"
 
 # What the build reads and serves but never renders as a page of its own: `_layouts` is the
 # page shell, and `assets` is the stylesheet, the mark and any client script. A directory entry

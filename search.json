@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "documents": [
     {
-      "digest": "sha256:eb2409ab24bb3c0162b477a3fe132633354a544f616253521513b032bb21596a",
+      "digest": "sha256:988209b590b2d50a23f766b071bfc8dcca22aad91d0edb57ad22a4f48ef1bee2",
       "headings": [
         "What is in the repository",
         "Posture",
@@ -11,6 +11,13 @@
       "path": "README.md",
       "summary": "The public documentation and public presence of Theory Cloud: what the platform offers, what a reader can do next, what changed, and what remains unproven.",
       "title": "Theory Cloud documentation"
+    },
+    {
+      "digest": "sha256:f0428dc86b8ba1be990d220f610fe3abf242bd06324bd0c575e2baabc63a2673",
+      "headings": [],
+      "path": "developers.md",
+      "summary": "--- layout: default title: \"I have an existing app\" description: \"Reproduce both cost rankings from a synthetic CSV fixture in your own tool, and read what to check before changing any code.\" ---",
+      "title": "developers.md"
     },
     {
       "digest": "sha256:924d567ab212d6120c8be0d36dbf476b2379bf94779712c1efa74e0951df3358",
@@ -65,7 +72,7 @@
       "title": "The task-page contract"
     },
     {
-      "digest": "sha256:38cdf2169fa2722ac885002184412f41228055695b3d28e88d5901f0291a3f4d",
+      "digest": "sha256:7060e1cae7e43e80bf75e6ed320dfbe5498f14d8a90c6fc69d8cf95d9304c6de",
       "headings": [],
       "path": "index.md",
       "summary": "--- layout: default title: \"Build more than software\" description: \"What Theory Cloud offers today, a worked example you can check yourself, the direct route for an existing application, and what is still unknown.\" ---",

@@ -72,6 +72,9 @@ jobs:
       - name: Worksheet arithmetic (re-computed from the page's own figures)
         run: python3 scripts/docs/check_worksheet.py
 
+      - name: Developer diagnostic fixture and expected results
+        run: python3 scripts/docs/check_diagnostic.py
+
       - name: Forbidden-content scan (tree, corpus and built site)
         run: python3 scripts/docs/scan_forbidden.py --all
 

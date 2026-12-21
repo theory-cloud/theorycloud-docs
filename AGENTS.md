@@ -102,6 +102,7 @@ comes before the link check.
 | `python3 scripts/docs/check_links.py _site` | internal links and root paths resolve |
 | `python3 scripts/docs/lint_task_pages.py .` | guide pages meet the task-page contract |
 | `python3 scripts/docs/check_worksheet.py` | the worksheet's arithmetic is re-computed from the page's own figures: cost per usable clip, no usable clips at zero qualifying, ranking withheld on a missing score, and no form, script, storage or external address |
+| `python3 scripts/docs/check_diagnostic.py` | the developer diagnostic's two rankings are re-computed from the fixture printed on the page, which must equal the committed fixture; no form, script, storage or external address |
 | `python3 scripts/docs/scan_forbidden.py --all` | no deny class reaches the built site, the corpus or the tree, and the skipped-file count is reported |
 | `python3 scripts/docs/generate.py --check` | the committed machine-readable outputs match their sources |
 | `python3 scripts/docs/verify_manifests.py` | the freshness manifests match their recorded sources |

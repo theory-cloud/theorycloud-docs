@@ -1264,6 +1264,7 @@ Inventory scores invented. Nothing was uploaded, generated or measured.</textare
   missing score. Creating one is a later decision, and it is not offered here: this page links to
   no product and asks you for nothing.</p>
 
-  <p class="muted">Review workspace access is an optional step described on the
-  <a href="/">homepage</a> and is not offered by this page.</p>
+  <p class="muted">Review workspace access is an optional step, described under
+  <a href="/developers/#next">workspace access on the developer page</a> and not offered by this
+  page.</p>
 </section>

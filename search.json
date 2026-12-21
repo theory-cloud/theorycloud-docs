@@ -116,7 +116,7 @@
       "title": "index.md"
     },
     {
-      "digest": "sha256:7da2b440c2a7bf70d6161a9374db3720003eb6a2218edeade22b26fcf84421c8",
+      "digest": "sha256:0d26f6b3ea369ea6634704d742d791b4a5843b37602afa8e756a21927274ccfb",
       "headings": [],
       "path": "worksheet.md",
       "summary": "--- layout: default title: \"Framecheck worksheet\" description: \"Compare two invented video runs by cost per usable clip, with the arithmetic written out and a plain-text take-away you can keep.\" ---",

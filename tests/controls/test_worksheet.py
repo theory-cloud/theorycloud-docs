@@ -9,6 +9,7 @@ withholds one, or the word "saved" fails.
 
 from __future__ import annotations
 
+import re
 import shutil
 import tempfile
 import unittest
@@ -127,6 +128,31 @@ class TestThePage(unittest.TestCase):
     def test_negative_two_cases_are_not_enough(self) -> None:
         problems = self.broken('data-case="missing"', 'data-x="missing"')
         self.assertTrue(any("case(s)" in problem for problem in problems), problems)
+
+
+class TestTheWorkspaceAccessReference(unittest.TestCase):
+    """The worksheet points at the page that describes workspace access, not at the homepage.
+
+    The homepage never mentions workspace access; the developer page has a section on it. The
+    reference is checked on the built site, because a fragment that names a section which is
+    not there is a link a reader follows to nowhere.
+    """
+
+    def test_the_sentence_points_at_the_developer_page_section(self) -> None:
+        text = PAGE.read_text(encoding="utf-8")
+        self.assertIn(
+            '<a href="/developers/#next">workspace access on the developer page</a>', text
+        )
+        self.assertNotIn("described on the", text)
+
+    def test_the_anchor_resolves_on_the_built_site(self) -> None:
+        text = PAGE.read_text(encoding="utf-8")
+        match = re.search(r'href="(/developers/)#([^"]+)"', text)
+        self.assertIsNotNone(match, "the worksheet has no anchored developer-page reference")
+        path, anchor = match.group(1), match.group(2)
+        built = REPO_ROOT / "_site" / path.strip("/") / "index.html"
+        self.assertTrue(built.is_file(), f"{built} is not built; build the site first")
+        self.assertIn(f'id="{anchor}"', built.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

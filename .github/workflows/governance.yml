@@ -3,8 +3,11 @@
 # Two steps, in this order:
 #
 #   1. verify that the committed evidence record still binds this tree — CI computes the digest
-#      of the candidate tree and compares it with the record; a stale record fails and names
-#      the command that produces a matching one;
+#      of the candidate tree and compares it with the record, and checks the relation the record
+#      states between its tree digest and the commit it was collected on (`collectionBase`);
+#      a stale record fails and names the command that produces a matching one. The history is
+#      fetched in full for that check: a shallow clone does not contain the commit the record
+#      names, and a check that cannot find the base would have to be taken on trust;
 #   2. run the repository rubric itself on this exact head, so the report a reviewer reads is
 #      the one that ran on the candidate tree rather than one somebody reported.
 #
@@ -43,6 +46,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          # The evidence record names the commit its tree digest was collected against, and the
+          # verifier checks that commit against git. A shallow clone does not carry it.
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5

@@ -1,0 +1,174 @@
+"""One planted fixture per deny class, in each of the three scopes.
+
+The fixtures are assembled from fragments at run time, because a committed file carrying a
+real account identifier or a real key identifier would be the very thing the scan looks for.
+Each case plants a fixture, requires the scan to name its class, then removes it and requires
+the scan to pass again: failing first, then passing, in the same test.
+
+The last two cases are the ones the scan exists for. A forbidden item behind an exclusion list
+must still fail the scan, and a materialized host surface must never be tracked.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from tests.support import REPO_ROOT, load_module
+
+scan = load_module("scripts/docs/scan_forbidden.py")
+
+# Every fixture is built from fragments so that no deny-class string is committed here.
+FIXTURES = {
+    "aws-account-id": "account " + "12" + "3456789012" + " is the one to probe",
+    "aws-arn": "the object lives at " + "arn" + ":aws:s3:::sample-bucket",
+    "iam-role-address": "assume the " + "role/" + "documents-pipeline-sample",
+    "restricted-material-marker": "STAFF" + "-ONLY: " + "rotate the credential before the demo",
+    "lab-only-address": "reach it at " + "https" + "://" + "lab" + ".example.test/publish",
+    "secret": "\n".join(
+        [
+            "key id " + "AK" + "IA" + "IOSFODNN7EXAMPLE",
+            "block " + "-----BEGIN " + "RSA PRIVATE KEY-----",
+            "token " + "gh" + "p_" + "A" * 30,
+            "api_key" + " = " + '"' + "abcdefghijklmnop" + '"',
+        ]
+    ),
+    "internal-record": "\n".join(
+        [
+            "tracked as " + "TH" + "E-3953",
+            "the plan is " + "docs/" + "174-" + "customer-experience-wave-roadmap.md",
+            "receipts under " + "factory" + "-receipts/2026-12-21",
+            "checkout at " + "Agent" + "Space/factory",
+        ]
+    ),
+}
+
+
+def git(root: Path, *arguments: str) -> None:
+    subprocess.run(["git", *arguments], cwd=str(root), check=True, capture_output=True)
+
+
+class TestForbiddenScan(unittest.TestCase):
+    def test_every_class_has_a_fixture(self) -> None:
+        self.assertEqual(sorted(class_id for class_id, _, _ in scan.RULES), sorted(FIXTURES))
+
+    def test_repository_tree_and_corpus_are_clean(self) -> None:
+        self.assertEqual([], findings_for(["--tree", "--corpus"]))
+
+    def test_tree_scope_fails_on_each_class_then_passes(self) -> None:
+        for class_id, fixture in sorted(FIXTURES.items()):
+            with self.subTest(class_id=class_id), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                git(root, "init", "-q")
+                planted = root / "planted.md"
+                planted.write_text(fixture + "\n", encoding="utf-8")
+                git(root, "add", "planted.md")
+
+                findings: list[dict] = []
+                scan.scan_tree(root, findings)
+                self.assertTrue(
+                    any(finding["class"] == class_id for finding in findings),
+                    f"{class_id} was not found in the tree scope: {findings}",
+                )
+
+                git(root, "rm", "-q", "--cached", "planted.md")
+                planted.unlink()
+                findings_after: list[dict] = []
+                scan.scan_tree(root, findings_after)
+                self.assertEqual([], findings_after)
+
+    def test_corpus_scope_fails_on_each_class_then_passes(self) -> None:
+        for class_id, fixture in sorted(FIXTURES.items()):
+            with self.subTest(class_id=class_id), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "docs").mkdir()
+                (root / "docs" / "_contract.yaml").write_text(
+                    "schema: theorycloud_docs_contract.v1\n"
+                    "fixed_ingestible:\n"
+                    '  - "corpus-doc.md"\n'
+                    "sanctioned_optional_ingestible: []\n",
+                    encoding="utf-8",
+                )
+                document = root / "corpus-doc.md"
+                document.write_text("# A document\n\n" + fixture + "\n", encoding="utf-8")
+
+                findings: list[dict] = []
+                scan.scan_corpus(root, findings)
+                self.assertTrue(
+                    any(finding["class"] == class_id for finding in findings),
+                    f"{class_id} was not found in the corpus scope: {findings}",
+                )
+
+                document.write_text("# A document\n\nnothing to find here\n", encoding="utf-8")
+                findings_after: list[dict] = []
+                scan.scan_corpus(root, findings_after)
+                self.assertEqual([], findings_after)
+
+    def test_built_site_scope_fails_on_each_class_then_passes(self) -> None:
+        for class_id, fixture in sorted(FIXTURES.items()):
+            with self.subTest(class_id=class_id), tempfile.TemporaryDirectory() as tmp:
+                built = Path(tmp) / "_site"
+                built.mkdir()
+                page = built / "index.html"
+                page.write_text(f"<html><body><p>{fixture}</p></body></html>\n", encoding="utf-8")
+
+                findings: list[dict] = []
+                scan.scan_built(built, findings)
+                self.assertTrue(
+                    any(finding["class"] == class_id for finding in findings),
+                    f"{class_id} was not found in the built-site scope: {findings}",
+                )
+
+                page.write_text("<html><body><p>nothing here</p></body></html>\n", encoding="utf-8")
+                findings_after: list[dict] = []
+                scan.scan_built(built, findings_after)
+                self.assertEqual([], findings_after)
+
+    def test_a_fixture_behind_an_excluded_path_still_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            git(root, "init", "-q")
+            (root / "scripts").mkdir()
+            planted = root / "scripts" / "excluded-but-public.md"
+            planted.write_text(FIXTURES["aws-arn"] + "\n", encoding="utf-8")
+            git(root, "add", "scripts/excluded-but-public.md")
+
+            findings: list[dict] = []
+            scan.scan_tree(root, findings)
+            self.assertTrue(any(finding["class"] == "aws-arn" for finding in findings), findings)
+
+    def test_a_tracked_materialized_surface_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            git(root, "init", "-q")
+            (root / ".vibe").mkdir()
+            (root / ".vibe" / "instructions.md").write_text("materialized\n", encoding="utf-8")
+            git(root, "add", ".vibe/instructions.md")
+
+            findings: list[dict] = []
+            scan.scan_tree(root, findings)
+            self.assertTrue(
+                any(finding["class"] == "materialized-surface-tracked" for finding in findings),
+                findings,
+            )
+
+    def test_the_scan_refuses_to_scan_a_site_that_is_not_built(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(2, scan.main(["--built", "--root", tmp]))
+
+
+def findings_for(argv: list[str]) -> list[dict]:
+    """Run the scanner over the repository and return its findings, asserting a clean run."""
+    findings: list[dict] = []
+    if "--tree" in argv:
+        scan.scan_tree(REPO_ROOT, findings)
+    if "--corpus" in argv:
+        scan.scan_corpus(REPO_ROOT, findings)
+    return findings
+
+
+if __name__ == "__main__":
+    unittest.main()

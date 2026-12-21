@@ -30,6 +30,7 @@ deploy_posture: non-deploying-until-P6
 fixed_ingestible:
   - "README.md"
   - "docs/README.md"
+  - "docs/forbidden-content-policy.md"
   - "docs/task-page-contract.md"
 
 fixed_contract_only:

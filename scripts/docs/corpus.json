@@ -1,0 +1,24 @@
+{
+  "description": "The corpus collector's own view of the scope contract. `ingestibleClasses` names the contract classes that are collected; `excluded` is out_of_scope, kept in sync by scripts/docs/sync_exclusions.py.",
+  "excluded": [
+    ".github",
+    ".gitignore",
+    "AGENTS.md",
+    "Gemfile",
+    "Gemfile.lock",
+    "LICENSE",
+    "_config.yml",
+    "docs/_concepts.yaml",
+    "docs/_contract.yaml",
+    "docs/_decisions.yaml",
+    "docs/_patterns.yaml",
+    "gov-infra",
+    "scripts",
+    "tests"
+  ],
+  "ingestibleClasses": [
+    "fixed_ingestible",
+    "sanctioned_optional_ingestible"
+  ],
+  "schema": "theorycloud_docs_corpus.v1"
+}

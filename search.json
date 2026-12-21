@@ -27,6 +27,18 @@
       "title": "How this documentation set is organised"
     },
     {
+      "digest": "sha256:a95b51ad92dcf99181b47ddb8b9f9058fa39af285c559f7699a6886b68a1b5d9",
+      "headings": [
+        "The classes",
+        "Where values come from instead",
+        "What a finding reports",
+        "What this policy does not cover"
+      ],
+      "path": "docs/forbidden-content-policy.md",
+      "summary": "A public artifact is indexed, cached and copied. \"Remove it later\" is not an undo, so the check runs before the bytes are public rather than after.",
+      "title": "What must never reach a public artifact"
+    },
+    {
       "digest": "sha256:0b35ef94a49fe1b3456dd8e95b790e8e7cb2afa52b42f7608597673ec674698d",
       "headings": [
         "The fields",

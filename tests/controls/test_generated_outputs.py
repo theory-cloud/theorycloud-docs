@@ -17,7 +17,12 @@ from tests.support import REPO_ROOT, load_module
 
 generate = load_module("scripts/docs/generate.py")
 
-CORPUS = ("README.md", "docs/README.md", "docs/task-page-contract.md")
+CORPUS = (
+    "README.md",
+    "docs/README.md",
+    "docs/forbidden-content-policy.md",
+    "docs/task-page-contract.md",
+)
 
 
 def run(argv: list[str]) -> tuple[int, str]:

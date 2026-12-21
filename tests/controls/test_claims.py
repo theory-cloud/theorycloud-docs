@@ -442,8 +442,8 @@ class TestTheRegionTextIsRead(Harness, unittest.TestCase):
             self.edit(
                 root,
                 "index.md",
-                "The pages here carry no price, no launch date and no\n    support path.",
-                "Theory Cloud costs $5 per month and the pages here carry no support path.",
+                "This page carries no price and\n    no launch date",
+                "Theory Cloud costs $5 per month and this page carries no launch date",
             )
 
         problems = self.broken(mutate)

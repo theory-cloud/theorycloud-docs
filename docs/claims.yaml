@@ -52,7 +52,7 @@ restricted_shapes:
 claims:
   - id: home-offer
     page: index.md
-    label: unavailable
+    label: lab-only
     evidence: local
     dated: "2026-12-21"
     shapes: []

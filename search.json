@@ -39,6 +39,20 @@
       "title": "What must never reach a public artifact"
     },
     {
+      "digest": "sha256:0ce07de5df7fe2c4b2e9f2e9149adb8839ab53e5e8bbf9ac8cbc20c7ea6ecc9b",
+      "headings": [
+        "What is here",
+        "The pinned sources",
+        "Extracting a manifest",
+        "What the build verifies",
+        "The release-time comparison",
+        "Recorded limitations"
+      ],
+      "path": "docs/freshness/README.md",
+      "summary": "The guide describes what other repositories expose: the portal's routes, the MCP tool names, the help topics, the hosted sign-in faces, the host setup instructions. When one of those moves and the documentation does not, the page is wrong in the way a reader trusts most — it reads like an instruction and behaves like a rumour.",
+      "title": "Freshness manifests"
+    },
+    {
       "digest": "sha256:0b35ef94a49fe1b3456dd8e95b790e8e7cb2afa52b42f7608597673ec674698d",
       "headings": [
         "The fields",

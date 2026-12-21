@@ -17,11 +17,9 @@ from tests.support import REPO_ROOT, load_module
 
 generate = load_module("scripts/docs/generate.py")
 
-CORPUS = (
-    "README.md",
-    "docs/README.md",
-    "docs/forbidden-content-policy.md",
-    "docs/task-page-contract.md",
+yamlish = load_module("scripts/docs/yamlish.py")
+CORPUS = tuple(
+    yamlish.load(REPO_ROOT / "docs" / "_contract.yaml")["fixed_ingestible"]
 )
 
 
@@ -49,6 +47,7 @@ class TestGeneratedOutputs(unittest.TestCase):
             (root / "docs").mkdir()
             shutil.copy(REPO_ROOT / "docs" / "_contract.yaml", root / "docs" / "_contract.yaml")
             for relative in CORPUS:
+                (root / relative).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(REPO_ROOT / relative, root / relative)
 
             code, output = run(["--write", "--root", str(root)])
@@ -70,6 +69,7 @@ class TestGeneratedOutputs(unittest.TestCase):
             (root / "docs").mkdir()
             shutil.copy(REPO_ROOT / "docs" / "_contract.yaml", root / "docs" / "_contract.yaml")
             for relative in CORPUS:
+                (root / relative).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(REPO_ROOT / relative, root / relative)
             code, output = run(["--check", "--root", str(root)])
             self.assertEqual(1, code, "an absent output must fail the generation check")

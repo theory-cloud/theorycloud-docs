@@ -1,0 +1,127 @@
+{
+  "description": "The help topic documents the control plane serves.",
+  "entries": [
+    "access",
+    "agent-detail",
+    "agents",
+    "concepts",
+    "diagnostics",
+    "index",
+    "knowledge",
+    "knowledge-imports",
+    "overview",
+    "tenant-detail",
+    "tenant-portal",
+    "tenants",
+    "workflow-github-app-setup",
+    "workflow-kb-narrowing-activation",
+    "workflow-mailbox-binding-setup",
+    "workflow-runtime-repair",
+    "workflow-tenant-onboarding"
+  ],
+  "entry_count": 17,
+  "entry_digest": "sha256:dcfba144e9aad01bd65415f7d5fa897de72efa0881aa987ea9d3cdec20225928",
+  "extracted_with": "scripts/docs/extract_freshness.py",
+  "extractor": "markdown-topics",
+  "file_count": 18,
+  "files": [
+    {
+      "bytes": 9358,
+      "path": "control-plane/src/help-content/STYLE.md",
+      "sha256": "63965de9f8a607f9a5600c25cf9770911ba1a6ddcee647e7741fa1340b9e590e"
+    },
+    {
+      "bytes": 4377,
+      "path": "control-plane/src/help-content/access.md",
+      "sha256": "b19fe4d53718b8e70a77ff26f7b82068a0903aea27e65b1f19ce188d6b636975"
+    },
+    {
+      "bytes": 7275,
+      "path": "control-plane/src/help-content/agent-detail.md",
+      "sha256": "1eddaefc8d8f5db22f528836a37ea825a12f7ca37168104ecee239ebea9f1431"
+    },
+    {
+      "bytes": 3169,
+      "path": "control-plane/src/help-content/agents.md",
+      "sha256": "57b60be16d7b7d4923365ef0bddeec77676ee0baaaaf1bb77bcf03bb056b45a6"
+    },
+    {
+      "bytes": 9147,
+      "path": "control-plane/src/help-content/concepts.md",
+      "sha256": "29852b9b3c2b2088edff61a1931869617fff65c0b571c8d145477c1422c82e53"
+    },
+    {
+      "bytes": 4877,
+      "path": "control-plane/src/help-content/diagnostics.md",
+      "sha256": "1b14c22c05240b4ca05d9fd1b389455810e3963cfd6f6e0b46a1f614718cc3dd"
+    },
+    {
+      "bytes": 4290,
+      "path": "control-plane/src/help-content/index.js",
+      "sha256": "b3ea98d976cd9379a4c54117fc49a07e44037fc495a868f819f05de0ea786348"
+    },
+    {
+      "bytes": 4222,
+      "path": "control-plane/src/help-content/knowledge-imports.md",
+      "sha256": "a78d36253d5f829042eccb16a9efde4e16b974a0c2b0962a504898cb164c8e87"
+    },
+    {
+      "bytes": 4431,
+      "path": "control-plane/src/help-content/knowledge.md",
+      "sha256": "379437fc9fa298d774353c36e339350a2d4c32f2557be48f9a3dca8dede870a6"
+    },
+    {
+      "bytes": 3969,
+      "path": "control-plane/src/help-content/overview.md",
+      "sha256": "34283092741ef5e49730418d471c923a63a89d9e1898791374d6b7162b730c7d"
+    },
+    {
+      "bytes": 4445,
+      "path": "control-plane/src/help-content/tenant-detail.md",
+      "sha256": "b4a17d24458d8fe6adba74282102add0229da4c932125cbad97cfb514eeb135c"
+    },
+    {
+      "bytes": 3875,
+      "path": "control-plane/src/help-content/tenant-portal.md",
+      "sha256": "5c594df10d2e270421b3d4665b1c670197f5bf356310d966a6fed3b637cf24a5"
+    },
+    {
+      "bytes": 3745,
+      "path": "control-plane/src/help-content/tenants.md",
+      "sha256": "b53b8dc997f24eef8dd8a7c7db98ec9a73063d438525d50d9f5bebf3333b79eb"
+    },
+    {
+      "bytes": 6673,
+      "path": "control-plane/src/help-content/workflow-github-app-setup.md",
+      "sha256": "d59e5390f28bb094ef36d863297756b1988b598e30367fd40d5c972a42dfa051"
+    },
+    {
+      "bytes": 6948,
+      "path": "control-plane/src/help-content/workflow-kb-narrowing-activation.md",
+      "sha256": "5ba4617d84eac6deeb059707123c2df45afebd1084c7f9ffc714e639c3103aac"
+    },
+    {
+      "bytes": 7119,
+      "path": "control-plane/src/help-content/workflow-mailbox-binding-setup.md",
+      "sha256": "4d27d9dd2846b4987fb7d6e83c86d3ec817d36effc46729e72678bf1e3aa1c5f"
+    },
+    {
+      "bytes": 11325,
+      "path": "control-plane/src/help-content/workflow-runtime-repair.md",
+      "sha256": "3b2c0b687064e398f3d3333c5adc45404a5a184c53455a2ac6da85de33330237"
+    },
+    {
+      "bytes": 8559,
+      "path": "control-plane/src/help-content/workflow-tenant-onboarding.md",
+      "sha256": "d327154864f453a4518ba907d038afe93160a1e11e4432abbb541d594521b73f"
+    }
+  ],
+  "files_digest": "sha256:d56a41b5d7b6e3c090f2394dcab3a94afb152c178a206f9d2e7f6c6cb656f174",
+  "paths": [
+    "control-plane/src/help-content"
+  ],
+  "repository": "theory-cloud/theory-mcp-server",
+  "schema": "theorycloud_docs_freshness_manifest.v1",
+  "source_sha": "7bd6bdb846c0f3cbb7a6b965df197fb6387c1abb",
+  "surface": "tms-help-content"
+}

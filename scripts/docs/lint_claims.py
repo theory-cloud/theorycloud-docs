@@ -43,7 +43,8 @@ pages here carry no price", while "Theory Cloud costs $5 per month" has nothing 
 and is. The window is the text between the operative phrase and the previous sentence,
 clause or block break — ``.``, ``;``, ``:``, ``!``, ``?``, a comma, a dash between words (a
 hyphen, an en dash or an em dash), a contrast conjunction (``but``, ``yet``, ``though``,
-``although``) and a rendered line break — so a denial has to sit with the phrase it denies:
+``although``), a pipe-table cell separator and a rendered line break — so a denial has to sit
+with the phrase it denies:
 "Theory Cloud is not cheap: it costs $5 a month" still matches the price, "It costs $5 per
 month, not $10" is refused because the negation trails the price it does not deny, and so are
 "There is no free tier, it costs $5 per month", "There is no free tier - it costs $5 per
@@ -202,7 +203,8 @@ POST_DENIAL = re.compile(
     re.IGNORECASE,
 )
 CLAUSE_BREAK = re.compile(
-    r"[.;:!?,]|\u2014|\u2013|[ \t]-[ \t]|\n|\b(?:but|yet|though|although)\b", re.IGNORECASE
+    r"[.;:!?,]|\u2014|\u2013|[ \t]-[ \t]|\n|\||\b(?:but|yet|though|although)\b",
+    re.IGNORECASE,
 )
 DENIAL_WINDOW = 90
 

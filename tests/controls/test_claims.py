@@ -902,6 +902,15 @@ class TestTheMarkdownSourceSeam(Harness, unittest.TestCase):
             problems,
         )
 
+    def test_negative_a_denial_in_another_cell_does_not_shield_the_row(self) -> None:
+        """One row, two cells: the denial in the first cell denies its own cell only."""
+        problems = self.in_prose(
+            "developers.md", "| no free tier | it costs $5 per month |"
+        )
+        self.assertTrue(
+            any("the restricted shape cost" in problem for problem in problems), problems
+        )
+
     def test_negative_the_heading_ends_the_clause(self) -> None:
         problems = self.in_prose(
             "developers.md", "## There is no host support\n\nIt will cost $5 per month."

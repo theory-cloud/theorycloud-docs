@@ -1,72 +1,91 @@
 {
-  "branch": "theorycloud-docs/p1-1-pipeline",
   "collectCommand": "python3 scripts/evidence/evidence_record.py collect --gate rubric --profile default",
-  "collectedAt": "2026-12-21T04:23:19Z",
+  "collectedAt": "2026-12-21T04:50:51Z",
+  "collectionBase": {
+    "branch": "theorycloud-docs/p1-1-pipeline",
+    "dirtyPaths": [],
+    "sha": "7301692415a149a5bb7eeb33d14004d44633c3dc"
+  },
   "controlLogs": [
     {
-      "digest": "sha256:009d7c5863b66c71f74b5d94b17337d4ab4f19b69d993ccb89bbcb6ba967c08f",
+      "digest": "sha256:3a2060dcedc2020f3562d91b8fb83b386d5591ae50e8d3ff43f482f968ae8374",
+      "id": "BLD-01",
+      "path": "gov-infra/evidence/record/local/rubric-BLD-01-20261221T045045Z-49494.log"
+    },
+    {
+      "digest": "sha256:69b09d182bc590b0ddf8956048b35a72a65df7b2048ef92b0bc886e2286b10c7",
+      "id": "LNK-01",
+      "path": "gov-infra/evidence/record/local/rubric-LNK-01-20261221T045045Z-49494.log"
+    },
+    {
+      "digest": "sha256:ade664c5af1c3b8a05a1e9afcfb90beb06313207e617c628a836ce77df12f6e1",
       "id": "CON-01",
-      "path": "gov-infra/evidence/record/local/rubric-CON-01-20261221T042315Z-4598.log"
+      "path": "gov-infra/evidence/record/local/rubric-CON-01-20261221T045045Z-49494.log"
     },
     {
-      "digest": "sha256:c74ce29bf83fba7871dbc19c0ffe16f8969c18eaf4482852d446b080b790cc10",
+      "digest": "sha256:05942d48b3d9df6e61aa294e3ef795b98518143051b6bfada1865f9677945f8c",
       "id": "CON-02",
-      "path": "gov-infra/evidence/record/local/rubric-CON-02-20261221T042315Z-4598.log"
+      "path": "gov-infra/evidence/record/local/rubric-CON-02-20261221T045045Z-49494.log"
     },
     {
-      "digest": "sha256:869ea7a8295a4c5fba6ce27b9dfd2cc65c36380676d7e65b84034af81bdce7f7",
+      "digest": "sha256:423f86629eda036bded4185449f95b88e688d4e16f4d4a3d0c3346dfcfaa9a64",
       "id": "CON-03",
-      "path": "gov-infra/evidence/record/local/rubric-CON-03-20261221T042315Z-4598.log"
+      "path": "gov-infra/evidence/record/local/rubric-CON-03-20261221T045045Z-49494.log"
     },
     {
-      "digest": "sha256:09b03b2179c819d74abfbef162967586b3b247b38fed137ac845a6ffbd2ccc25",
+      "digest": "sha256:1b25b2f319e4a1d8a67fe18fcaf03b1c5e02351573c5f0628366ba4f271e3d60",
       "id": "SEC-01",
-      "path": "gov-infra/evidence/record/local/rubric-SEC-01-20261221T042315Z-4598.log"
+      "path": "gov-infra/evidence/record/local/rubric-SEC-01-20261221T045045Z-49494.log"
+    },
+    {
+      "digest": "sha256:63fb875afb59258fa8a45ed129ca322c195610d8468f2d7074aff7cbf81af60e",
+      "id": "SEC-02",
+      "path": "gov-infra/evidence/record/local/rubric-SEC-02-20261221T045045Z-49494.log"
     },
     {
       "digest": "sha256:3b03a108b4921db9330fc4a3701c61168779bc916f94fe056e54aeaf63d555eb",
       "id": "GEN-01",
-      "path": "gov-infra/evidence/record/local/rubric-GEN-01-20261221T042315Z-4598.log"
+      "path": "gov-infra/evidence/record/local/rubric-GEN-01-20261221T045045Z-49494.log"
     },
     {
       "digest": "sha256:89fc6f537bd6090b5b48a56bcbc9d1d3ac3ca18d49996a1e3b34c48434b5d107",
       "id": "FRS-01",
-      "path": "gov-infra/evidence/record/local/rubric-FRS-01-20261221T042315Z-4598.log"
+      "path": "gov-infra/evidence/record/local/rubric-FRS-01-20261221T045045Z-49494.log"
     },
     {
       "digest": "sha256:9f077be4f0eb80ed95ebc3c2ab6f78401581daf07f8bc6f62c1071305197c2fd",
       "id": "FRS-02",
-      "path": "gov-infra/evidence/record/local/rubric-FRS-02-20261221T042315Z-4598.log"
+      "path": "gov-infra/evidence/record/local/rubric-FRS-02-20261221T045045Z-49494.log"
     },
     {
-      "digest": "sha256:a1ebd5b0b855257b3f71620e72dda5c557b36b60d64a6b58dd62ab3a0c99016a",
+      "digest": "sha256:7c580999fee0f40fb94c1304476d6b65b766748010da0424c1e2e3d7afb40f06",
       "id": "QUA-01",
-      "path": "gov-infra/evidence/record/local/rubric-QUA-01-20261221T042315Z-4598.log"
+      "path": "gov-infra/evidence/record/local/rubric-QUA-01-20261221T045045Z-49494.log"
     },
     {
       "digest": "sha256:42e806e888bde6cad0a66af6b48e7321b7a310c506070bc5654956974a87ed74",
       "id": "QUA-02",
-      "path": "gov-infra/evidence/record/local/rubric-QUA-02-20261221T042315Z-4598.log"
+      "path": "gov-infra/evidence/record/local/rubric-QUA-02-20261221T045045Z-49494.log"
     },
     {
       "digest": "sha256:e8a0987dacc8c9e5ca3ba813d1b42491443139e3bab70068f94d9ec04bfda5be",
       "id": "GOV-01",
-      "path": "gov-infra/evidence/record/local/rubric-GOV-01-20261221T042315Z-4598.log"
+      "path": "gov-infra/evidence/record/local/rubric-GOV-01-20261221T045045Z-49494.log"
     }
   ],
   "gate": "rubric",
-  "head": "9e3e9a8bbcb26b43385d664d3da8dd8c77424d41",
   "nonClaims": [
     "The record binds the tree, not a deployment: it says the repository's own commands produced this report on the producing host at the recorded tree.",
-    "A partial report is not a pass: a control blocked on a missing toolchain selector is recorded as blocked."
+    "A partial report is not a pass: a control blocked on a missing toolchain selector is recorded as blocked.",
+    "A record cannot contain its own commit hash: it is written before the commit that carries it, so collectionBase.sha names the commit the digest was computed against and collectionBase.dirtyPaths the digested paths by which that tree differed from it. The digest, not the base, is what binds the tree."
   ],
-  "overallStatus": "partial",
+  "overallStatus": "green",
   "profile": "default",
-  "reportDigest": "sha256:f476f9776599be095d50f07ce99c6ee0f834230626cd3c23825cabe29de8c479",
+  "reportDigest": "sha256:7c9d1261f168642b1596357a9c3171caef58413b8a092bf5ff29c2b942690905",
   "reportPath": "gov-infra/evidence/gov-rubric-report.json",
   "repository": "theory-cloud/theorycloud-docs",
   "schema": "gov_evidence_record.v1",
-  "treeDigest": "sha256:c340d6999217e7a87b78ecd3ad1490ccb2a9a431e78162e2360d4cebf3063715",
-  "treeFileCount": 91,
-  "verifierExitCode": 3
+  "treeDigest": "sha256:f01558dd07bc0b750717eb33a50273e9996d4b310e8095aecc45c96adede1847",
+  "treeFileCount": 71,
+  "verifierExitCode": 0
 }

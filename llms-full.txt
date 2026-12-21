@@ -25,6 +25,7 @@ evidence class. The guide's task pages land in a later stage.
 | `docs/ethos/` | The vendored copy of the operator-authored Ethos, its fidelity check and the local sync command. |
 | `docs/old-links/` | The old theorycloud.ai deep links, read once from public DNS and HTTP, and where each one goes. |
 | `docs/claims.yaml` | Every capability statement the pages make, with its maturity label, its evidence class and its date. |
+| `docs/a11y/` | What the presentation check proves about the built pages and the stylesheet, and the scripted assistive-technology journeys a person runs. |
 | `_layouts/`, `assets/` | The page shell, the stylesheet and the mark — site scaffolding, never a page of their own. |
 | `docs/_contract.yaml` | The scope contract: what is ingestible, what is contract only, what is out of scope. |
 | `docs/task-page-contract.md` | The fields a guide page must carry, and what each one is for. |
@@ -298,6 +299,16 @@ built site, the ingestible corpus and the whole tracked tree for it.
 documentation describes, derived from named pinned heads by a documented command. What they
 are, how they are extracted and how they are compared at release time is in
 `docs/freshness/README.md`.
+
+## Presentation and accessibility
+
+`scripts/docs/check_a11y.py` reads every built page and the stylesheet: language, title, one
+first-level heading, no skipped level, an uncapped viewport, a skip link to the main landmark,
+alternative text, captions and scoped headers, labelled controls, named links and landmarks, no
+disabled control and no positive tabindex — and, in the stylesheet, every text colour paired
+with its background at or above 4.5:1 and no width wider than 320 CSS px. What that proves and
+what it cannot is in `docs/a11y/README.md`; the manual journeys a person runs are in
+`docs/a11y/at-journeys.md`.
 
 ## The governance pack
 

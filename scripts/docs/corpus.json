@@ -20,6 +20,7 @@
     "docs/_contract.yaml",
     "docs/_decisions.yaml",
     "docs/_patterns.yaml",
+    "docs/a11y",
     "docs/claims.yaml",
     "docs/ethos",
     "docs/freshness/coverage.json",

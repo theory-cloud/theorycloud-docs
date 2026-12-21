@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "documents": [
     {
-      "digest": "sha256:3b520578b6c70827450016eedb032622428a60f633377efcd834413b70c18be2",
+      "digest": "sha256:854930eb0ae9b4c1ffc2285e265d0b8abd4ccf5a914b1ccfc82ba902f35b66b6",
       "headings": [
         "What is in the repository",
         "Posture",
@@ -20,7 +20,7 @@
       "title": "developers.md"
     },
     {
-      "digest": "sha256:7075ea60d3d28bed85dd2e5709ae88498264f0b5a67f0187829797952d8341e2",
+      "digest": "sha256:f8a6465fca303771b1b01cd9f7d8de8b43442eb633437042faad9dee2e322dab",
       "headings": [
         "The scope contract",
         "The guide and the task-page contract",
@@ -28,6 +28,7 @@
         "The generated outputs",
         "What is public",
         "The freshness manifests",
+        "Presentation and accessibility",
         "The governance pack"
       ],
       "path": "docs/README.md",

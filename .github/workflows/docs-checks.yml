@@ -84,6 +84,9 @@ jobs:
       - name: Old-link map resolves against the preview build
         run: python3 scripts/docs/check_old_links.py
 
+      - name: Accessibility and presentation (structure, labels, contrast, reflow)
+        run: python3 scripts/docs/check_a11y.py
+
       - name: Forbidden-content scan (tree, corpus and built site)
         run: python3 scripts/docs/scan_forbidden.py --all
 

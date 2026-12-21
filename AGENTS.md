@@ -107,6 +107,7 @@ comes before the link check.
 | `python3 scripts/docs/check_ethos_fidelity.py` | the Ethos page and its built page carry the vendored copy of the operator-authored text byte for byte |
 | `python3 scripts/docs/check_old_links.py` | every old theorycloud.ai link the map says goes somewhere resolves on the preview build, and every entry without a successor names the owner of the next step |
 | `python3 scripts/docs/scan_forbidden.py --all` | no deny class reaches the built site, the corpus or the tree, and the skipped-file count is reported |
+| `python3 scripts/docs/check_a11y.py` | every built page carries the structure a reader needs (language, title, one first-level heading, uncapped zoom, skip link, alt text, captions and scoped headers, labelled controls, named links, no disabled control) and the stylesheet keeps every text pair at or above 4.5:1 without forcing a width wider than 320 CSS px |
 | `python3 scripts/docs/generate.py --check` | the committed machine-readable outputs match their sources |
 | `python3 scripts/docs/verify_manifests.py` | the freshness manifests match their recorded sources |
 | `python3 scripts/docs/compare_freshness.py --fixtures tests/freshness/fixtures --expect-change` | the release-time comparison catches a real two-head surface change (`--expect-change` is what makes the command pass on a healthy tree; without it the run is the diagnostic, and exits 1) |

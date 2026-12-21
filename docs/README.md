@@ -61,8 +61,9 @@ patterns and the reach of each of them are stated in `scripts/docs/lint_claims.p
 a `<pre>` block is page voice and is scanned like any other text — the worksheet's arithmetic
 panel is the page's own statement about its own numbers, not a quotation. The one exempt
 quotation on the site is the operator-authored Aspiring Ethos on `/ethos/`, marked
-`data-quoted` and identified by the id `ethos-canonical`; a block marked `data-quoted` with any
-other id fails the check, because a new exemption is a review question.
+`data-quoted` and identified by the id `ethos-canonical` on that page; a block marked
+`data-quoted` with any other id, or with that id on any other page, fails the check and its
+text is scanned, because a new exemption is a review question.
 
 ## The generated outputs
 

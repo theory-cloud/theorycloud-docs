@@ -799,11 +799,39 @@ class TestThePreBlocks(Harness, unittest.TestCase):
         )
 
     def test_the_one_exempt_quotation_is_the_ethos_canonical_text(self) -> None:
-        text = (REPO_ROOT / "ethos.md").read_text(encoding="utf-8")
-        quoted = lint_claims.QUOTED_OPEN.findall(text)
-        self.assertEqual(1, len(quoted), quoted)
-        self.assertEqual(["ethos-canonical"], lint_claims.PRE_ID.findall(quoted[0]))
-        self.assertEqual(("ethos-canonical",), lint_claims.EXEMPT_QUOTATIONS)
+        """Exactly one data-quoted block on the whole site, on the page it is enumerated for."""
+        found = []
+        for name in PAGES:
+            text = (REPO_ROOT / name).read_text(encoding="utf-8")
+            for opening in lint_claims.QUOTED_OPEN.finditer(text):
+                identifier = lint_claims.PRE_ID.search(opening.group(0))
+                found.append((name, identifier.group(1) if identifier else ""))
+        self.assertEqual([("ethos.md", "ethos-canonical")], found)
+        self.assertEqual((("ethos.md", "ethos-canonical"),), lint_claims.EXEMPT_QUOTATIONS)
+
+    def test_negative_the_exempt_id_on_another_page_exempts_nothing(self) -> None:
+        """ADV-TD13-R1-F4 — the exemption is that text on its page, not an id an author reuses."""
+        def mutate(root: Path) -> None:
+            self.edit(
+                root,
+                "worksheet.md",
+                self.PANEL,
+                '  <pre id="ethos-canonical" data-quoted="operator-authored">'
+                + REVIEWER_SENTENCE + "\nCase A · rule: score 4 or 5 or better",
+            )
+
+        problems = self.broken(mutate)
+        self.assertTrue(
+            any(
+                "worksheet.md" in problem and "ethos-canonical" in problem
+                and "data-quoted" in problem
+                for problem in problems
+            ),
+            problems,
+        )
+        self.assertTrue(
+            any("the restricted shape cost" in problem for problem in problems), problems
+        )
 
     def test_the_exemption_carries_text_the_patterns_would_otherwise_refuse(self) -> None:
         """The exemption is load-bearing: without it the Ethos's own words would be flagged."""

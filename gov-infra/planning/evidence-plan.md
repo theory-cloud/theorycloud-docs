@@ -14,9 +14,10 @@
 ## How the record binds the tree
 
 `treeDigest` is a SHA-256 over the sorted list of `path\0sha256(content)\n` for every tracked
-or untracked-but-not-ignored file, minus `gov-infra/evidence/` and minus the materialized host
-surfaces. It is a digest of content, not of a commit, so it is the same on the producing host
-and in continuous integration.
+file, minus `gov-infra/evidence/` and minus the materialized host surfaces. It is a digest of
+the content of the committed tree, so it is the same on the producing host and in continuous
+integration, and it does not move when a build tool writes an untracked file such as a gem
+lockfile.
 
 `python3 scripts/evidence/evidence_record.py verify --gate rubric --profile default`
 recomputes it and re-checks the report digest and every control-log digest. When they differ,

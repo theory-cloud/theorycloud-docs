@@ -55,11 +55,11 @@ jobs:
           ruby-version: "3.3.12"
           bundler: "2.5.22"
 
-      - name: Install the site's gems
-        run: bundle install --quiet
-
       - name: Verify the committed evidence record binds this tree
         run: python3 scripts/evidence/evidence_record.py verify --gate rubric --profile default
+
+      - name: Install the site's gems
+        run: bundle install --quiet
 
       - name: Run the repository rubric
         id: rubric

@@ -2,7 +2,7 @@
 ...................................scan-forbidden: ERROR — the built site _site is not there; build the site before scanning it
 ..
 ----------------------------------------------------------------------
-Ran 57 tests in 1.072s
+Ran 57 tests in 1.098s
 
 OK
 check-links: PASS (2 page(s), 2 internal reference(s) resolved, 0 external reference(s) listed and not fetched)

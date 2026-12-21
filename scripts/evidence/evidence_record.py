@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect and verify the governance evidence record for a gate.
 
-The record binds the repository tree, not a moment in time. `collect` runs the gate's commands
+The record binds the committed tree, not a moment in time. `collect` runs the gate's commands
 on the producing host, writes the report and the per-control logs, and records a digest of the
 tracked tree as it stood. `verify` recomputes that digest and re-checks every log digest the
 report carries, so continuous integration can decide whether the committed evidence still
@@ -56,8 +56,14 @@ def git(root: Path, *arguments: str) -> str:
 
 
 def digested_paths(root: Path) -> list[str]:
-    """The tracked tree, minus the evidence directory and the materialized host surfaces."""
-    listed = git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    """The committed tree, minus the evidence directory and the materialized host surfaces.
+
+    Only tracked paths are digested, because the record binds the commit. An untracked file is
+    not part of the tree any reviewer of the commit sees, and a build tool that writes one —
+    a gem lockfile from `bundle install`, say — must not change the digest of a tree that did
+    not change.
+    """
+    listed = git(root, "ls-files", "-z", "--cached")
     paths = []
     for item in listed.split("\0"):
         if not item:

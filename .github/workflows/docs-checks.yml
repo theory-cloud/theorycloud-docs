@@ -78,6 +78,9 @@ jobs:
       - name: Ethos fidelity (the page carries the vendored copy byte for byte)
         run: python3 scripts/docs/check_ethos_fidelity.py
 
+      - name: Old-link map resolves against the preview build
+        run: python3 scripts/docs/check_old_links.py
+
       - name: Forbidden-content scan (tree, corpus and built site)
         run: python3 scripts/docs/scan_forbidden.py --all
 

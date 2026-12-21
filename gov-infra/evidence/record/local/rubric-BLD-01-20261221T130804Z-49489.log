@@ -5,5 +5,5 @@ Configuration file: <repo>/_config.yml
        Destination: <repo>/_site
  Incremental build: disabled. Enable with --incremental
       Generating... 
-                    done in 0.017 seconds.
+                    done in 0.01 seconds.
  Auto-regeneration: disabled. Use --watch to enable.

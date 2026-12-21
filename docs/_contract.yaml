@@ -59,6 +59,7 @@ fixed_contract_only:
   - "docs/freshness/coverage.json"
   - "docs/freshness/manifests"
   - "docs/freshness/sources.json"
+  - "docs/old-links"
 
 sanctioned_optional_ingestible:
   - "guide/**"
@@ -113,6 +114,7 @@ out_of_scope:
   - "docs/freshness/coverage.json"
   - "docs/freshness/manifests"
   - "docs/freshness/sources.json"
+  - "docs/old-links"
   - "gov-infra"
   - "scripts"
   - "tests"

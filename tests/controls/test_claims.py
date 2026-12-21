@@ -3,6 +3,13 @@
 A capability statement a visitor can read must carry its maturity label, its date and its
 evidence class, and must be recorded in docs/claims.yaml. These controls prove the lint
 refuses each thing it is supposed to refuse, one break at a time, in a temporary copy.
+
+They also hold the lint to reading the claim *text* and not only the declaration an author
+wrote beside it: a region whose text states a price, an availability or a support route is
+refused when docs/claims.yaml does not declare that shape, and an `unavailable` region whose
+own text asserts the thing is refused too. One control per restricted shape, one for the
+reviewer's own reproduction — a well-formed region with `shapes: []` — and one for the reach
+the pattern sets claim in both directions: they catch these, and a denial is not an assertion.
 """
 
 from __future__ import annotations
@@ -20,6 +27,25 @@ from tests.support import REPO_ROOT, load_module
 lint_claims = load_module("scripts/docs/lint_claims.py")
 
 PAGES = ("index.md", "worksheet.md", "developers.md", "ethos.md")
+
+# The sentence the paired reviewer put in a well-formed region with `shapes: []` and
+# `operator_claim_inventory_accepted: false`: it passed the whole gate and rendered on the
+# built homepage. It is one forgotten declaration, which is what these controls exist for.
+REVIEWER_SENTENCE = (
+    "Theory Cloud costs $5 per month and is available now; contact support to buy it today"
+)
+
+
+def region(claim_id: str, label: str, evidence: str, dated: str, body: str) -> str:
+    """A claim region in the shape the pages use: one label badge, one evidence badge, text."""
+    return (
+        f'<p class="claim" data-claim="{claim_id}">\n'
+        f'    <span class="badge" data-label="{label}" data-label-date="{dated}">'
+        f"{label.title()} · {dated}</span>\n"
+        f'    <span class="badge" data-evidence="{evidence}">Evidence: {evidence}</span>\n'
+        f"    {body}\n"
+        "  </p>\n"
+    )
 
 
 class TestTheRepository(unittest.TestCase):
@@ -53,13 +79,16 @@ class TestTheRepository(unittest.TestCase):
             self.assertEqual(lint_claims.RESTRICTED_LABEL, entry["label"], entry["id"])
 
 
-class TestTheCheck(unittest.TestCase):
+class Harness:
+    """A copy of the pages, the inventory and the contract, broken one thing at a time."""
+
     def broken(self, mutate) -> list[str]:
-        """Copy the pages and the inventory, break one thing, and check."""
+        """Copy the pages, the inventory and the scope contract, break one thing, and check."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "docs").mkdir()
             shutil.copy(REPO_ROOT / "docs" / "claims.yaml", root / "docs" / "claims.yaml")
+            shutil.copy(REPO_ROOT / "docs" / "_contract.yaml", root / "docs" / "_contract.yaml")
             for name in PAGES:
                 shutil.copy(REPO_ROOT / name, root / name)
             mutate(root)
@@ -71,6 +100,29 @@ class TestTheCheck(unittest.TestCase):
         self.assertIn(old, text)
         path.write_text(text.replace(old, new, count), encoding="utf-8")
 
+    def add_claim(self, root: Path, claim_id: str, page: str, label: str, evidence: str,
+                  dated: str, shapes: list[str]) -> None:
+        """Record a claim in the copy of docs/claims.yaml, with the shapes the author declares."""
+        path = root / "docs" / "claims.yaml"
+        text = path.read_text(encoding="utf-8")
+        if not text.endswith("\n"):
+            text += "\n"
+        declared = "[" + ", ".join(shapes) + "]" if shapes else "[]"
+        text += (
+            f"  - id: {claim_id}\n"
+            f"    page: {page}\n"
+            f"    label: {label}\n"
+            f"    evidence: {evidence}\n"
+            f'    dated: "{dated}"\n'
+            f"    shapes: {declared}\n"
+        )
+        path.write_text(text, encoding="utf-8")
+
+    def add_region(self, root: Path, page: str, html: str) -> None:
+        """Put a claim region on a page, inside the document and outside every other region."""
+        self.edit(root, page, '<nav class="actions"', html + '\n<nav class="actions"')
+
+class TestTheCheck(Harness, unittest.TestCase):
     def test_negative_an_unlabelled_capability_claim_fails(self) -> None:
         def mutate(root: Path) -> None:
             self.edit(
@@ -111,7 +163,7 @@ class TestTheCheck(unittest.TestCase):
 
         problems = self.broken(mutate)
         self.assertTrue(
-            any("a support-path claim" in problem for problem in problems), problems
+            any("the restricted shape support-path" in problem for problem in problems), problems
         )
 
     def test_negative_a_claim_region_with_no_label_fails(self) -> None:
@@ -300,6 +352,7 @@ class TestTheCommand(unittest.TestCase):
             root = Path(tmp)
             (root / "docs").mkdir()
             shutil.copy(REPO_ROOT / "docs" / "claims.yaml", root / "docs" / "claims.yaml")
+            shutil.copy(REPO_ROOT / "docs" / "_contract.yaml", root / "docs" / "_contract.yaml")
             for name in PAGES:
                 shutil.copy(REPO_ROOT / name, root / name)
             index = root / "index.md"
@@ -313,3 +366,169 @@ class TestTheCommand(unittest.TestCase):
             )
             self.assertEqual(1, lint_claims.main(["--root", str(root)]))
             self.assertIn("claims: FAIL", out.getvalue())
+
+
+class TestTheRegionTextIsRead(Harness, unittest.TestCase):
+    """What a claim region says, not only the shapes its author declared.
+
+    Each control puts one restricted shape in the text of a well-formed region — one label,
+    one date, one evidence class, recorded in docs/claims.yaml — that declares no shapes, and
+    requires the lint to refuse it by name. That is one forgotten declaration, the accident
+    class this check exists for.
+    """
+
+    def claim_with_text(self, claim_id: str, text: str, label: str = "unavailable",
+                        shapes: list[str] | None = None, page: str = "index.md") -> list[str]:
+        def mutate(root: Path) -> None:
+            self.add_region(
+                root, page, region(claim_id, label, "discovery", "2026-12-21", text)
+            )
+            self.add_claim(root, claim_id, page, label, "discovery", "2026-12-21", shapes or [])
+
+        return self.broken(mutate)
+
+    def test_negative_the_reviewers_reproduction_with_no_declared_shapes_fails(self) -> None:
+        problems = self.claim_with_text("home-reviewer", REVIEWER_SENTENCE)
+        self.assertTrue(problems, "the reviewer's sentence passed a region with shapes: []")
+        for shape in ("cost", "availability", "support-path"):
+            self.assertTrue(
+                any(f"the restricted shape {shape}" in problem for problem in problems),
+                (shape, problems),
+            )
+
+    def test_negative_a_cost_shape_the_inventory_does_not_declare_fails(self) -> None:
+        problems = self.claim_with_text(
+            "home-price", "Theory Cloud costs $5 per month for the workspace."
+        )
+        self.assertTrue(
+            any("the restricted shape cost" in problem for problem in problems), problems
+        )
+
+    def test_negative_an_availability_shape_the_inventory_does_not_declare_fails(self) -> None:
+        problems = self.claim_with_text(
+            "home-available", "The workspace is available now, and the guide follows it."
+        )
+        self.assertTrue(
+            any("the restricted shape availability" in problem for problem in problems), problems
+        )
+
+    def test_negative_a_support_path_shape_the_inventory_does_not_declare_fails(self) -> None:
+        problems = self.claim_with_text(
+            "home-support", "When a run fails, contact support and we will answer within a day."
+        )
+        self.assertTrue(
+            any("the restricted shape support-path" in problem for problem in problems), problems
+        )
+
+    def test_negative_a_host_support_shape_the_inventory_does_not_declare_fails(self) -> None:
+        problems = self.claim_with_text(
+            "home-hosts", "The workspace works with Claude and Cursor today."
+        )
+        self.assertTrue(
+            any("the restricted shape host-support" in problem for problem in problems), problems
+        )
+
+    def test_negative_an_unavailable_region_whose_text_asserts_the_thing_fails(self) -> None:
+        """A declared shape with the right label is still refused when its own text asserts it."""
+        def mutate(root: Path) -> None:
+            self.edit(
+                root,
+                "index.md",
+                "The pages here carry no price, no launch date and no\n    support path.",
+                "Theory Cloud costs $5 per month and the pages here carry no support path.",
+            )
+
+        problems = self.broken(mutate)
+        self.assertTrue(
+            any(
+                "claim home-cost-availability is labelled 'unavailable' and its own text asserts "
+                "the restricted shape cost" in problem
+                for problem in problems
+            ),
+            problems,
+        )
+
+    def test_a_denial_in_a_region_is_not_an_assertion(self) -> None:
+        """The rule reads the text both ways: a denial is not an assertion of the shape."""
+        problems = self.claim_with_text(
+            "home-denial",
+            "There is no price for this and no support path is published; owner: the operator.",
+            shapes=[],
+        )
+        self.assertEqual([], [p for p in problems if "home-denial" in p], problems)
+
+    def test_a_host_support_statement_denied_in_the_same_clause_is_not_refused(self) -> None:
+        """The homepage's own sentence: which assistant hosts are supported is unknown."""
+        def mutate(root: Path) -> None:
+            self.add_region(
+                root,
+                "index.md",
+                region(
+                    "home-unknown-hosts",
+                    "unavailable",
+                    "discovery",
+                    "2026-12-21",
+                    "Which assistant hosts are supported is unknown, so this page names none.",
+                ),
+            )
+            self.add_claim(
+                root, "home-unknown-hosts", "index.md", "unavailable", "discovery",
+                "2026-12-21", ["host-support"],
+            )
+
+        problems = self.broken(mutate)
+        self.assertEqual([], [p for p in problems if "home-unknown-hosts" in p], problems)
+
+    def test_a_restricted_shape_outside_every_region_names_the_shape(self) -> None:
+        def mutate(root: Path) -> None:
+            self.edit(
+                root,
+                "developers.md",
+                "<h2",
+                "<p>The workspace comes with a launch date in March.</p>\n  <h2",
+            )
+
+        problems = self.broken(mutate)
+        self.assertTrue(
+            any("the restricted shape availability" in problem for problem in problems), problems
+        )
+
+    def test_every_restricted_shape_has_a_pattern_set(self) -> None:
+        self.assertEqual(set(lint_claims.RESTRICTED_SHAPES), set(lint_claims.SHAPE_PATTERNS))
+        for shape, patterns in lint_claims.SHAPE_PATTERNS.items():
+            self.assertTrue(patterns, shape)
+            for reason, pattern in patterns:
+                self.assertTrue(reason, shape)
+                self.assertTrue(pattern.pattern, shape)
+
+
+class TestThePagesTheCheckReads(Harness, unittest.TestCase):
+    """The pages read are the pages the site serves: the contract's out_of_scope is the list."""
+
+    def test_the_repository_pages_are_the_four_served_pages(self) -> None:
+        _, summary = lint_claims.check(REPO_ROOT)
+        self.assertEqual(
+            ["developers.md", "ethos.md", "index.md", "worksheet.md"], summary["pages"]
+        )
+
+    def test_a_materialized_surface_is_not_read_as_a_page(self) -> None:
+        def mutate(root: Path) -> None:
+            skill = root / ".agents" / "skills" / "example" / "SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.write_text(
+                "---\nname: example\n---\n\n"
+                "<p>You can sign up today and contact support to be first in line.</p>\n",
+                encoding="utf-8",
+            )
+
+        self.assertEqual([], self.broken(mutate))
+
+    def test_negative_a_missing_scope_contract_exits_two(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as out:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            shutil.copy(REPO_ROOT / "docs" / "claims.yaml", root / "docs" / "claims.yaml")
+            for name in PAGES:
+                shutil.copy(REPO_ROOT / name, root / name)
+            self.assertEqual(2, lint_claims.main(["--root", str(root)]))
+            self.assertIn("scope contract", out.getvalue())

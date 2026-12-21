@@ -6,6 +6,13 @@
 # in this file, when the label on the page differs from the one recorded here, or when a
 # capability statement appears on a page outside a labelled claim region.
 #
+# The `shapes` recorded for a claim is the author's declaration, and the lint does not take it
+# on trust: it reads the claim region's own text against a pattern set per restricted shape,
+# and fails the build when the text matches a shape this file does not declare for that claim,
+# or when a claim labelled `unavailable` asserts the shape in its own words. Declaring a shape
+# here is what an author does after the sentence has been made to say what it means — it does
+# not make the sentence true, and it does not stop the lint reading it.
+#
 # The operator's dated claim inventory (D3) has not been accepted yet. Until it is, the
 # restricted shapes below may carry one label only — `unavailable` — and a page may state them
 # as a statement of intent, with the owner of the next step named, and nothing more.
@@ -41,7 +48,7 @@ restricted_shapes:
 # label       the maturity label the badge carries
 # evidence    the evidence class the badge carries
 # dated       the date the label was last true; the badge prints it
-# shapes      any restricted shape the statement touches, or [] for none
+# shapes      any restricted shape the region's text is read for, or [] for none
 claims:
   - id: home-offer
     page: index.md

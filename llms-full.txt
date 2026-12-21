@@ -277,8 +277,11 @@ records every claim with the label, the class and the date it carries, and
 record, when the page's label, class or date differs from the recorded one, when a capability
 statement appears outside a labelled region, or — while the operator's dated claim inventory is
 not accepted — when a statement about host support, cost, availability or a support path carries
-any label other than `unavailable`. Text inside a `<pre>` block is quoted material and is not
-scanned.
+any label other than `unavailable`. The lint also reads each claim region's own text against a
+pattern set per restricted shape and fails the build when the text matches a shape the claim
+does not declare, or when a claim labelled `unavailable` asserts one in its own words; the
+patterns and the reach of each of them are stated in `scripts/docs/lint_claims.py`. Text inside
+a `<pre>` block is quoted material and is not scanned.
 
 ## The generated outputs
 

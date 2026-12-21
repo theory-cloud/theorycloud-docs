@@ -14,20 +14,71 @@ labelled region is recorded in ``docs/claims.yaml``. This check refuses:
 * a claim region the inventory does not record, and an inventory entry no page carries;
 * two regions with the same id, on one page or across pages;
 * a capability statement outside any claim region — the shapes are listed in
-  ``CLAIM_PATTERNS`` below;
+  ``CLAIM_PATTERNS`` and ``SHAPE_PATTERNS`` below;
 * a statement that touches a restricted shape (host support, cost, availability, support path)
   carrying any label other than ``unavailable`` while the operator's dated claim inventory is
   not accepted.
 
-Text inside a ``<pre>`` block is quoted material — the Ethos, the fixture, a take-away — and
-is not scanned for capability claims; quoted text asserts nothing of its own.
+What a claim region *says* is read, not only what its author declared. ``docs/claims.yaml``
+records the restricted shapes an author says a claim touches; this check does not take that
+word for it. Every claim region's own text is matched against the pattern set for each of the
+four restricted shapes (``SHAPE_PATTERNS``), and the check refuses, by name:
+
+* a shape the region's own text matches and the inventory does not declare for it — the one
+  forgotten declaration;
+* an ``unavailable`` region whose own text asserts a shape — a statement that says in one
+  breath that something does not exist and that it costs $5 a month.
+
+The same pattern sets are also applied outside every claim region, so a restricted shape
+written outside one is refused as an unlabelled claim rather than passing because the words
+happened not to be in ``CLAIM_PATTERNS``.
+
+A match counts as an assertion only when the clause in front of it carries no denial cue
+(``not``, ``no``, ``never``, ``none``, ``neither``, ``nothing``, ``without``, ``cannot``,
+``n't``, ``unknown``). "The pages here carry no price" is a denial and is not an assertion;
+"Theory Cloud costs $5 per month" has nothing denying it and is. The window is the text
+between the match and the previous sentence or clause break (``.``, ``;``, ``:``, ``!``,
+``?``), so a denial has to sit with the phrase it denies: "Theory Cloud is not cheap: it
+costs $5 a month" still matches the price.
+
+The reach of each pattern set is stated with the set, because a pattern catches what it is
+written to catch and nothing else. Where a shape cannot be caught by pattern without failing
+sentences that are not claims, the enforcement is declaration consistency plus review, and
+this docstring says which phrases are out of the pattern's reach instead of implying a reach
+it does not have:
+
+* ``cost`` — a price with a billing cadence (``$5 per month``, ``$5/month``, ``$5 monthly``),
+  a price or charge attributed to Theory Cloud or to the offering, and pricing vocabulary
+  (``free trial``, ``free tier``, ``pricing``, ``price``, ``per seat``, ``starts at``,
+  ``billed``, ``subscription``, ``subscribe``, ``checkout``, ``discount``, ``coupon``). Not
+  caught, by choice: an invented figure in a worked example with no billing cadence —
+  ``run A costs $1.33 per usable clip`` is arithmetic on sample data in a lab-only region that
+  says the data is invented, and failing it would be a false positive this site cannot fix.
+  A price written only in words ("five dollars a month") is out of reach and rests on
+  declaration consistency plus review.
+* ``availability`` — ``is``/``are``/``will be available``, ``now available``,
+  ``available now|today|to everyone|to the public``, ``generally available``, ``coming soon``,
+  ``goes live``, ``launch date``, a launch announced for a date, ``waitlist``, ``early
+  access``, ``pre-order``, ``open to the public``, and an invitation to sign up, buy,
+  subscribe, register or open an account. Not caught: a date given in words with none of those
+  words ("the doors open in March"), which rests on declaration consistency plus review.
+* ``support-path`` — ``contact us|support|sales|the team``, ``reach out to``,
+  ``email``/``call`` us or support, ``support is available``, ``support path|channel|page|
+  desk|email``, ``open``/``file``/``submit a ticket``, ``help desk`` and a ``support@``
+  address. Not caught: a route named without any of those words.
+* ``host-support`` — a named assistant host (claude, chatgpt, cursor, copilot, gemini,
+  windsurf, codex), ``works with <named host>``, ``supported``/``compatible`` host, assistant,
+  client, ide, editor or model, and ``host support``. Not caught: an unnamed host ("your
+  favourite assistant").
+
+Text inside a ``<pre>`` block is quoted material and is not scanned for capability claims.
 
 Usage:
     python3 scripts/docs/lint_claims.py [--root DIR]
 Exit codes:
-    0  every capability claim is labelled, dated, evidenced and recorded
+    0  every capability claim is labelled, dated, evidenced, recorded and matched to its text
     1  an unlabelled claim, a label or evidence mismatch, or an inventory disagreement
-    2  the claim inventory is missing or unreadable
+    2  the claim inventory or the scope contract is missing or unreadable
 """
 
 from __future__ import annotations
@@ -50,10 +101,28 @@ RESTRICTED_LABEL = "unavailable"
 REGION = re.compile(
     r'<p class="claim"(?P<attrs>[^>]*)>(?P<body>.*?)</p>', re.DOTALL
 )
+# The label and evidence badges are the region's apparatus, not its statement: they carry the
+# words of a maturity label, and the statement around them is what a reader reads.
+BADGE = re.compile(r'<span class="badge"[^>]*>.*?</span>', re.DOTALL)
 PRE_BLOCK = re.compile(r"<pre\b.*?</pre>", re.DOTALL)
 FRONT_MATTER = re.compile(r"\A---\r?\n.*?\r?\n---\r?\n", re.DOTALL)
 TAG = re.compile(r"<[^>]+>")
 ISO_DATE = re.compile(r"\A\d{4}-\d{2}-\d{2}\Z")
+
+# A match is an assertion unless the clause carrying it denies it. The window stops at a
+# sentence or clause break, so a cue has to sit with the phrase it denies. A denial that
+# follows the phrase counts only when the phrase is its subject ("which hosts are supported is
+# unknown"), not when a negation merely trails it ("costs $5 a month, not $10").
+DENIAL = re.compile(
+    r"n't\b|\b(?:not|no|never|none|neither|nothing|without|cannot|nor|unknown)\b", re.IGNORECASE
+)
+POST_DENIAL = re.compile(
+    r"\s*(?:is|are|remains?|stays?)\s+(?:unknown|unrecorded|undecided|undetermined|unpublished"
+    r"|unnamed|not|never|none|unavailable)\b",
+    re.IGNORECASE,
+)
+CLAUSE_BREAK = re.compile(r"[.;:!?]")
+DENIAL_WINDOW = 90
 
 # Shapes a capability statement takes on a public page. Each is a phrase a page would only
 # write if it were asserting something a visitor could do or obtain; a page that writes one
@@ -74,37 +143,115 @@ CLAIM_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
     (
-        "an availability claim",
-        re.compile(r"\bis (?:now )?available\b", re.IGNORECASE),
-    ),
-    (
-        "a cost or pricing claim",
-        re.compile(
-            r"\b(?:free trial|free tier|pricing|per month|per seat|starts at \$|from \$|costs \$)",
-            re.IGNORECASE,
-        ),
-    ),
-    (
-        "a host-support claim",
-        re.compile(
-            r"\bworks with (?:claude|chatgpt|cursor|copilot|gemini|windsurf)\b"
-            r"|\b(?:supported|compatible) (?:host|assistant|client|model)s?\b",
-            re.IGNORECASE,
-        ),
-    ),
-    (
         "a service-level claim",
         re.compile(r"\b(?:uptime|sla|99\.9|guaranteed)\b", re.IGNORECASE),
     ),
-    (
-        "a support-path claim",
-        re.compile(
-            r"\b(?:contact|email|reach|call) (?:us|support|sales)\b"
-            r"|\bsupport (?:is )?available\b",
-            re.IGNORECASE,
+)
+
+# The four restricted shapes, one pattern set each: what a reader would have to read for a page
+# to be claiming that Theory Cloud supports a named assistant host, what it costs, whether it
+# can be obtained, or how a customer reaches help. The docstring above states what each set
+# catches and what it does not.
+SHAPE_PATTERNS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
+    "cost": (
+        (
+            "a currency amount with a billing cadence",
+            re.compile(
+                r"[$\u00a3\u20ac]\s?\d[\d.,]*\s*(?:/\s*)?(?:(?:per|a|an|each|every)\s+)?"
+                r"(?:month|mo\b|week|day|year|yr\b|seat|user|licen[cs]e|subscriber|subscription)\b"
+                r"|[$\u00a3\u20ac]\s?\d[\d.,]*\s*(?:monthly|weekly|daily|annually|yearly)\b",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "a price or charge attributed to Theory Cloud",
+            re.compile(
+                r"\b(?:theory cloud|we|our (?:product|service|platform|plan|offering|pricing)"
+                r"|the (?:product|service|platform|plan|offering))\b[^.;\n]{0,60}?"
+                r"\b(?:costs?|charges?|priced|prices?|pricing|bills?|billing|subscription)\b",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "pricing vocabulary",
+            re.compile(
+                r"\b(?:free trial|free tier|pricing|priced|per seat|per user|per month"
+                r"|starts at|sign ?up fee|billed|subscription|subscribe|checkout|discount"
+                r"|coupon|order now|buy it|purchase it)\b",
+                re.IGNORECASE,
+            ),
         ),
     ),
-)
+    "availability": (
+        (
+            "an availability claim",
+            re.compile(
+                r"\b(?:is|are)\s+(?:now\s+)?available\b|\bwill be available\s+"
+                r"(?:on|in|from|by|next|this|within)\b|\bnow available\b"
+                r"|\bavailable\s+(?:now|today|to everyone|to all|to the public)\b"
+                r"|\bgenerally available\b",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "a launch announcement",
+            re.compile(
+                r"\bcoming soon\b|\bgoes live\b|\bgo live\b|\bopen to (?:everyone|the public)\b"
+                r"|\blaunch(?:es|ing)?\s+(?:date|day|today|soon|in|on)\b|\blaunch date\b"
+                r"|\bwaitlist\b|\bearl?y access\b|\bpre-?order\b",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "an invitation to sign up or buy",
+            re.compile(
+                r"\byou can (?:now\s+)?(?:sign up|sign in|log in|register|buy|subscribe|purchase"
+                r"|create an account|open an account|get started)\b"
+                r"|\bsign ?up (?:today|now|here)\b|\bcreate an account\b|\bopen an account\b",
+                re.IGNORECASE,
+            ),
+        ),
+    ),
+    "support-path": (
+        (
+            "a route to help or sales",
+            re.compile(
+                r"\b(?:contact|email|call|reach out to|reach)\s+(?:us|support|sales|the team"
+                r"|someone)\b",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "a support channel",
+            re.compile(
+                r"\bsupport (?:is\s+)?(?:available|offered|included)\b"
+                r"|\bsupport (?:path|channel|page|desk|email|address|portal|team)\b"
+                r"|\bhelp ?desk\b|\bhelp ?centre\b|\bhelp ?center\b"
+                r"|\b(?:open|file|submit|raise) a (?:support )?ticket\b|\bticket system\b"
+                r"|\bsupport@|\bhelp@",
+                re.IGNORECASE,
+            ),
+        ),
+    ),
+    "host-support": (
+        (
+            "a named assistant host",
+            re.compile(
+                r"\b(?:claude|chatgpt|chat gpt|cursor|copilot|github copilot|gemini|windsurf"
+                r"|codex|cody)\b",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "a host support statement",
+            re.compile(
+                r"\b(?:supported|compatible) (?:hosts?|assistants?|clients?|ides?|editors?"
+                r"|models?)\b|\bhost support\b|\bhosts? are supported\b",
+                re.IGNORECASE,
+            ),
+        ),
+    ),
+}
 
 
 class InventoryError(Exception):
@@ -172,14 +319,50 @@ def load_inventory(root: Path) -> dict:
     return data
 
 
+def scope_exclusions(root: Path) -> tuple[str, ...]:
+    """The paths the site does not serve: the contract's own ``out_of_scope`` list.
+
+    ``docs/_contract.yaml`` is the one list anybody edits; ``sync_exclusions.py`` copies it to
+    the builder's exclude and to the corpus collector's view. Reading it here is what keeps the
+    pages this check reads equal to the pages the site serves — on a producing host, where the
+    materialized steward surfaces exist on disk and are nobody's public page, as much as in
+    continuous integration, where they are not there at all.
+    """
+    path = root / "docs" / "_contract.yaml"
+    if not path.is_file():
+        raise InventoryError(f"the scope contract is missing: {path}")
+    try:
+        contract = yamlish.load(path)
+    except yamlish.YamlishError as error:
+        raise InventoryError(f"docs/_contract.yaml is not readable: {error}") from error
+    entries = contract.get("out_of_scope") if isinstance(contract, dict) else None
+    if not isinstance(entries, list) or not all(isinstance(item, str) for item in entries):
+        raise InventoryError("docs/_contract.yaml out_of_scope must be a list of paths")
+    return tuple(entries)
+
+
+def is_out_of_scope(relative: str, exclusions: tuple[str, ...]) -> bool:
+    for entry in exclusions:
+        entry = entry.strip("/")
+        if not entry:
+            continue
+        if "/" in entry:
+            if relative == entry or relative.startswith(entry + "/"):
+                return True
+        elif relative.split("/")[0] == entry:
+            return True
+    return False
+
+
 def pages(root: Path) -> list[Path]:
-    """The pages the site serves: every tracked Markdown file with Jekyll front matter."""
+    """The pages the site serves: every Markdown file with Jekyll front matter, in scope."""
+    exclusions = scope_exclusions(root)
     found = []
     for path in sorted(root.rglob("*.md")):
         relative = path.relative_to(root).as_posix()
         if relative.startswith((".git/", "_site/", "vendor/", "node_modules/")):
             continue
-        if relative.startswith("tests/") or relative.startswith("gov-infra/"):
+        if is_out_of_scope(relative, exclusions):
             continue
         text = path.read_text(encoding="utf-8")
         if FRONT_MATTER.match(text):
@@ -217,6 +400,64 @@ def prose(text: str) -> str:
     return re.sub(r"[ \t]+", " ", text)
 
 
+def visible(fragment: str) -> str:
+    """One fragment as a reader reads it: no markup, whitespace collapsed."""
+    text = TAG.sub(" ", fragment)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def statement_of(region: dict) -> str:
+    """The words a claim region says, without the badge apparatus around them."""
+    return visible(BADGE.sub(" ", region["body"]))
+
+
+def clause_before(text: str, start: int) -> str:
+    """The text between the match and the previous sentence or clause break."""
+    window = text[max(0, start - DENIAL_WINDOW) : start]
+    breaks = [match.end() for match in CLAUSE_BREAK.finditer(window)]
+    if breaks:
+        window = window[breaks[-1] :]
+    return window
+
+
+def is_denied(text: str, start: int, end: int) -> bool:
+    """True when the clause around a match denies it rather than asserts it."""
+    if DENIAL.search(clause_before(text, start)):
+        return True
+    return bool(POST_DENIAL.match(text[end : end + DENIAL_WINDOW]))
+
+
+def asserted_hits(shape: str, text: str) -> list[tuple[str, str, int]]:
+    """The shape's patterns that find an assertion in text: (reason, words, position) triples."""
+    hits = []
+    for reason, pattern in SHAPE_PATTERNS[shape]:
+        for match in pattern.finditer(text):
+            if is_denied(text, match.start(), match.end()):
+                continue
+            hits.append((reason, " ".join(match.group(0).split()), match.start()))
+    return hits
+
+
+def unlabelled_hits(text: str) -> list[tuple[str, str, int]]:
+    """Every capability shape text asserts, as (kind, reason, position) triples."""
+    hits = []
+    for reason, pattern in CLAIM_PATTERNS:
+        for match in pattern.finditer(text):
+            if is_denied(text, match.start(), match.end()):
+                continue
+            hits.append(("an unlabelled capability claim", f"{reason}: {match.group(0)!r}", match.start()))
+    for shape in RESTRICTED_SHAPES:
+        for reason, words, position in asserted_hits(shape, text):
+            hits.append(
+                (
+                    "an unlabelled capability claim",
+                    f"the restricted shape {shape} — {reason}: {words!r}",
+                    position,
+                )
+            )
+    return sorted(hits, key=lambda hit: hit[2])
+
+
 def check(root: Path) -> tuple[list[str], dict]:
     inventory = load_inventory(root)
     problems: list[str] = []
@@ -224,22 +465,22 @@ def check(root: Path) -> tuple[list[str], dict]:
     seen: dict[str, str] = {}
     carried: set[str] = set()
     unaccepted = not inventory["operator_claim_inventory_accepted"]
+    page_paths = pages(root)
 
-    for path in pages(root):
+    for path in page_paths:
         relative = path.relative_to(root).as_posix()
         text = path.read_text(encoding="utf-8")
 
         # Unlabelled capability statements: blank every claim region's *markup* out of the
         # prose first, so a claim inside its own region is never reported as unlabelled.
         without_regions = REGION.sub(" ", text)
-        visible = prose(without_regions)
-        for reason, pattern in CLAIM_PATTERNS:
-            for hit in pattern.finditer(visible):
-                snippet = " ".join(visible[max(0, hit.start() - 40) : hit.end() + 40].split())
-                problems.append(
-                    f"{relative}: an unlabelled capability claim ({reason}): …{snippet}… "
-                    "— wrap it in a <p class=\"claim\" data-claim=\"…\"> region with its label"
-                )
+        plain = prose(without_regions)
+        for kind, reason, position in unlabelled_hits(plain):
+            snippet = " ".join(plain[max(0, position - 40) : position + 80].split())
+            problems.append(
+                f"{relative}: {kind} ({reason}): …{snippet}… "
+                "— wrap it in a <p class=\"claim\" data-claim=\"…\"> region with its label"
+            )
 
         page_regions = regions(text)
         for region in page_regions:
@@ -314,15 +555,38 @@ def check(root: Path) -> tuple[list[str], dict]:
                 )
 
             shapes = entry.get("shapes") or []
+            label = region["labels"][0] if len(region["labels"]) == 1 else ""
             if unaccepted:
                 for shape in shapes:
-                    if region["labels"] and region["labels"][0] != RESTRICTED_LABEL:
+                    if label and label != RESTRICTED_LABEL:
                         problems.append(
                             f"{relative}: claim {claim_id} touches the restricted shape {shape} "
-                            f"and carries {region['labels'][0]!r}; while the operator's dated "
-                            f"claim inventory is not accepted it may carry {RESTRICTED_LABEL!r} "
-                            "only"
+                            f"and carries {label!r}; while the operator's dated claim "
+                            f"inventory is not accepted it may carry {RESTRICTED_LABEL!r} only"
                         )
+
+            # What the region says, read rather than assumed: the declaration in
+            # docs/claims.yaml is an author's account of the text, not the text.
+            said = statement_of(region)
+            for shape in RESTRICTED_SHAPES:
+                hits = asserted_hits(shape, said)
+                if not hits:
+                    continue
+                reason, words, _ = hits[0]
+                if shape not in shapes:
+                    problems.append(
+                        f"{relative}: claim {claim_id}: its own text reads as the restricted "
+                        f"shape {shape} ({reason}: {words!r}) and docs/claims.yaml does not "
+                        f"declare it — declare shapes: [{shape}] and label it "
+                        f"{RESTRICTED_LABEL!r}, or take the statement out"
+                    )
+                elif label == RESTRICTED_LABEL:
+                    problems.append(
+                        f"{relative}: claim {claim_id} is labelled {RESTRICTED_LABEL!r} and its "
+                        f"own text asserts the restricted shape {shape} ({reason}: {words!r}) — "
+                        f"an {RESTRICTED_LABEL!r} claim states the position in words and names "
+                        "the owner of the next step; it does not assert the thing"
+                    )
 
     for claim_id, entry in sorted(recorded.items()):
         if claim_id not in carried:
@@ -332,7 +596,7 @@ def check(root: Path) -> tuple[list[str], dict]:
             )
 
     summary = {
-        "pages": [path.relative_to(root).as_posix() for path in pages(root)],
+        "pages": [path.relative_to(root).as_posix() for path in page_paths],
         "claims": len(carried),
         "recorded": len(recorded),
         "operator_claim_inventory_accepted": inventory["operator_claim_inventory_accepted"],
@@ -349,7 +613,7 @@ def main(argv: list[str] | None = None) -> int:
         problems, summary = check(root)
     except InventoryError as error:
         print(f"claims: FAIL\n  - {error}")
-        print("claims: the claim inventory is missing or unreadable")
+        print("claims: the claim inventory or the scope contract is missing or unreadable")
         return 2
     if problems:
         print("claims: FAIL")
@@ -361,8 +625,9 @@ def main(argv: list[str] | None = None) -> int:
         f"({summary['claims']} labelled claim(s) on {len(summary['pages'])} page(s), "
         f"{summary['recorded']} recorded in docs/claims.yaml, "
         "operator claim inventory accepted: "
-        f"{str(summary['operator_claim_inventory_accepted']).lower()}; "
-        "no capability statement outside a labelled region)"
+        f"{str(summary['operator_claim_inventory_accepted']).lower()}; every claim region's own "
+        "text read for the four restricted shapes; no capability statement outside a labelled "
+        "region)"
     )
     return 0
 

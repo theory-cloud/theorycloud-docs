@@ -1,0 +1,91 @@
+{
+  "collectCommand": "python3 scripts/evidence/evidence_record.py collect --gate rubric --profile default",
+  "collectedAt": "2026-12-21T04:53:53Z",
+  "collectionBase": {
+    "branch": "theorycloud-docs/p1-1-pipeline",
+    "dirtyPaths": [],
+    "sha": "e3014a554189ffa756618888ca2e15580195fbd2"
+  },
+  "controlLogs": [
+    {
+      "digest": "sha256:dff15adb02b6b6cac39c58e78f82273927fb3f856a028b767737dc3d0bedaea0",
+      "id": "BLD-01",
+      "path": "gov-infra/evidence/record/local/rubric-BLD-01-20261221T045345Z-60972.log"
+    },
+    {
+      "digest": "sha256:69b09d182bc590b0ddf8956048b35a72a65df7b2048ef92b0bc886e2286b10c7",
+      "id": "LNK-01",
+      "path": "gov-infra/evidence/record/local/rubric-LNK-01-20261221T045345Z-60972.log"
+    },
+    {
+      "digest": "sha256:6f039af775e7cff1a2ceba18ec2876b5cc850f46a79395cc3812b3a7d6372428",
+      "id": "CON-01",
+      "path": "gov-infra/evidence/record/local/rubric-CON-01-20261221T045345Z-60972.log"
+    },
+    {
+      "digest": "sha256:05942d48b3d9df6e61aa294e3ef795b98518143051b6bfada1865f9677945f8c",
+      "id": "CON-02",
+      "path": "gov-infra/evidence/record/local/rubric-CON-02-20261221T045345Z-60972.log"
+    },
+    {
+      "digest": "sha256:423f86629eda036bded4185449f95b88e688d4e16f4d4a3d0c3346dfcfaa9a64",
+      "id": "CON-03",
+      "path": "gov-infra/evidence/record/local/rubric-CON-03-20261221T045345Z-60972.log"
+    },
+    {
+      "digest": "sha256:cfaf6069091eedea50bae0e603c7189d81f7d4117328673f613183bce1d090ec",
+      "id": "SEC-01",
+      "path": "gov-infra/evidence/record/local/rubric-SEC-01-20261221T045345Z-60972.log"
+    },
+    {
+      "digest": "sha256:63fb875afb59258fa8a45ed129ca322c195610d8468f2d7074aff7cbf81af60e",
+      "id": "SEC-02",
+      "path": "gov-infra/evidence/record/local/rubric-SEC-02-20261221T045345Z-60972.log"
+    },
+    {
+      "digest": "sha256:3b03a108b4921db9330fc4a3701c61168779bc916f94fe056e54aeaf63d555eb",
+      "id": "GEN-01",
+      "path": "gov-infra/evidence/record/local/rubric-GEN-01-20261221T045345Z-60972.log"
+    },
+    {
+      "digest": "sha256:89fc6f537bd6090b5b48a56bcbc9d1d3ac3ca18d49996a1e3b34c48434b5d107",
+      "id": "FRS-01",
+      "path": "gov-infra/evidence/record/local/rubric-FRS-01-20261221T045345Z-60972.log"
+    },
+    {
+      "digest": "sha256:9f077be4f0eb80ed95ebc3c2ab6f78401581daf07f8bc6f62c1071305197c2fd",
+      "id": "FRS-02",
+      "path": "gov-infra/evidence/record/local/rubric-FRS-02-20261221T045345Z-60972.log"
+    },
+    {
+      "digest": "sha256:a223c582afe3da66a81ae283843aa9dd0930dc42cc97843c8883c613dee2a65f",
+      "id": "QUA-01",
+      "path": "gov-infra/evidence/record/local/rubric-QUA-01-20261221T045345Z-60972.log"
+    },
+    {
+      "digest": "sha256:42e806e888bde6cad0a66af6b48e7321b7a310c506070bc5654956974a87ed74",
+      "id": "QUA-02",
+      "path": "gov-infra/evidence/record/local/rubric-QUA-02-20261221T045345Z-60972.log"
+    },
+    {
+      "digest": "sha256:e8a0987dacc8c9e5ca3ba813d1b42491443139e3bab70068f94d9ec04bfda5be",
+      "id": "GOV-01",
+      "path": "gov-infra/evidence/record/local/rubric-GOV-01-20261221T045345Z-60972.log"
+    }
+  ],
+  "gate": "rubric",
+  "nonClaims": [
+    "The record binds the tree, not a deployment: it says the repository's own commands produced this report on the producing host at the recorded tree.",
+    "A partial report is not a pass: a control blocked on a missing toolchain selector is recorded as blocked.",
+    "A record cannot contain its own commit hash: it is written before the commit that carries it, so collectionBase.sha names the commit the digest was computed against and collectionBase.dirtyPaths the digested paths by which that tree differed from it. The digest, not the base, is what binds the tree."
+  ],
+  "overallStatus": "green",
+  "profile": "default",
+  "reportDigest": "sha256:33bfad972328f185f6c127d48b22ffaaff8fa2a699f0e65d9223ea3c4637edc7",
+  "reportPath": "gov-infra/evidence/gov-rubric-report.json",
+  "repository": "theory-cloud/theorycloud-docs",
+  "schema": "gov_evidence_record.v1",
+  "treeDigest": "sha256:04065f0a7ccd09154b1c9a93397c667def127545145c2a72942f8368d61d68d0",
+  "treeFileCount": 71,
+  "verifierExitCode": 0
+}

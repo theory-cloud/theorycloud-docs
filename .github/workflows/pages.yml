@@ -1,0 +1,119 @@
+# Build the documentation site, and deploy it from main only.
+#
+# Two things are deliberately absent.
+#
+# 1. Nothing here enables GitHub Pages. `actions/configure-pages` is called with
+#    `enablement: false`: that action's `enablement` input defaults to true, so the explicit
+#    false — not the job token's permissions — is what keeps Pages disabled, and
+#    `scripts/docs/check_workflow_posture.py` fails the build when a workflow calls that
+#    action without it. No step calls the Pages API to create a site. Enabling Pages on this
+#    repository is the operator's action at P6, never a workflow's.
+# 2. The deploy job does not run for any ref other than `main`, and it does not run at all
+#    while the repository variable `PAGES_DEPLOY_ENABLED` is unset. Two independent gates
+#    stand between a pull request and a published site; `scripts/docs/check_workflow_posture.py`
+#    fails the build if either gate is removed.
+#
+# Until the operator sets that variable, a push to main reports the status in words and names
+# the owner of the next real action. Nothing is deployed, and no disabled control is rendered.
+name: Docs site build and Pages deploy
+
+on:
+  pull_request:
+    branches:
+      - staging
+      - premain
+      - main
+  push:
+    branches:
+      - staging
+      - premain
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Docs build (Jekyll)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby and Bundler
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.12"
+          bundler: "2.5.22"
+
+      - name: Install the site's gems
+        run: bundle install --quiet
+
+      - name: Build the site
+        run: bundle exec jekyll build --trace
+
+      - name: Upload the built site as a CI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-build
+          path: _site
+          retention-days: 7
+          if-no-files-found: error
+
+  deploy:
+    name: Docs deploy (main only, operator-gated)
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PAGES_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download the built site
+        uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: _site
+
+      - name: Configure Pages (never enables Pages)
+        uses: actions/configure-pages@v5
+        with:
+          # The action's `enablement` input defaults to true and would create the Pages site
+          # on a Pages-disabled repository. The explicit false is the guard.
+          enablement: false
+
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  pages-status:
+    name: Pages status on main (until P6)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PAGES_DEPLOY_ENABLED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: State the status and name the owner
+        run: |
+          echo "::notice title=Pages is disabled::GitHub Pages stays disabled on this repository until P6."
+          echo "The site was built and is attached to this run as the artifact 'site-build'."
+          echo "Nothing was deployed and no Pages site was created."
+          echo "Owner of the next real action: the operator enables Pages and sets the repository"
+          echo "variable PAGES_DEPLOY_ENABLED=true, after which this job's deploy runs from main only."

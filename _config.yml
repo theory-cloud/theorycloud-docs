@@ -1,0 +1,61 @@
+# Jekyll configuration for the Theory Cloud documentation site.
+#
+# The site is built from the repository root. `exclude` below is not hand-maintained: it is
+# written from `out_of_scope` in docs/_contract.yaml by `scripts/docs/sync_exclusions.py
+# --write`, and `--check` fails when the two lists differ. An entry in one list is an entry in
+# every list.
+
+title: "Theory Cloud documentation"
+description: "What Theory Cloud offers, what a reader can do next, what changed, and what remains unproven."
+tagline: "Documentation in progress. Every claim carries a maturity label and an evidence class."
+
+# The canonical origin is undecided. The apex origin audit and the DNS cutover belong to the
+# operator at P6, so this stays empty and no page may hard-code an origin: internal links are
+# root-relative and the link check resolves them inside the built site.
+url: ""
+baseurl: ""
+
+source: .
+destination: _site
+markdown: kramdown
+permalink: pretty
+future: false
+show_drafts: false
+
+kramdown:
+  input: GFM
+  hard_wrap: false
+  syntax_highlighter_opts:
+    disable: true
+
+# No plugin here may talk to a network, publish, or widen the site's scope.
+plugins: []
+
+# --- exclusion list: generated from docs/_contract.yaml out_of_scope (do not edit by hand) ---
+exclude:
+  - ".agents"
+  - ".claude"
+  - ".codex"
+  - ".github"
+  - ".gitignore"
+  - ".kimi-code"
+  - ".mcp.json"
+  - ".theorymcp"
+  - ".vibe"
+  - "AGENTS.md"
+  - "GEMINI.md"
+  - "Gemfile"
+  - "Gemfile.lock"
+  - "LICENSE"
+  - "_config.yml"
+  - "docs/_concepts.yaml"
+  - "docs/_contract.yaml"
+  - "docs/_decisions.yaml"
+  - "docs/_patterns.yaml"
+  - "docs/freshness/coverage.json"
+  - "docs/freshness/manifests"
+  - "docs/freshness/sources.json"
+  - "gov-infra"
+  - "scripts"
+  - "tests"
+# --- end exclusion list ---

@@ -1,0 +1,15 @@
+# Theory Cloud documentation
+
+> The machine-readable index of the documentation corpus.
+
+Every entry is a document named in docs/_contract.yaml as ingestible. The full text of
+each one is in llms-full.txt; the structure is in search.json and the questions the
+documents answer are in faq.json.
+
+## Documents
+
+- [Theory Cloud documentation](README.md): The public documentation and public presence of Theory Cloud: what the platform offers, what a reader can do next, what changed, and what remains unproven.
+- [How this documentation set is organised](docs/README.md): The public documentation of Theory Cloud is built from this repository by a pipeline, and the pipeline's rules are written down here rather than remembered.
+- [What must never reach a public artifact](docs/forbidden-content-policy.md): A public artifact is indexed, cached and copied. "Remove it later" is not an undo, so the check runs before the bytes are public rather than after.
+- [Freshness manifests](docs/freshness/README.md): The guide describes what other repositories expose: the portal's routes, the MCP tool names, the help topics, the hosted sign-in faces, the host setup instructions. When one of those moves and the documentation does not, the page is wrong in the way a reader trusts most — it reads like an instruction and behaves like a rumour.
+- [The task-page contract](docs/task-page-contract.md): A guide page is written for one reader who is trying to finish one task, and it earns its place by moving that reader one step forward. Every field below is required front matter on every page under `guide/`. `scripts/docs/lint_task_pages.py` fails the build when one is missing or wrong, and the linter's own negative cases live in `tests/controls/test_task_page_contract.py`, so a contract that only ever passes is not possible here.

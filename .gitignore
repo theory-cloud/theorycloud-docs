@@ -18,3 +18,15 @@
 .theorymcp/
 .mcp.json
 GEMINI.md
+
+# Jekyll build output and caches. The site is a build product: a local build or a CI
+# artifact, never a committed tree and never a public Pages site before P6.
+_site/
+.jekyll-cache/
+.sass-cache/
+
+# Compiled Python bytecode. Running the gates with the pinned interpreter writes
+# __pycache__/*.pyc; a bytecode file is a build product of the interpreter that ran them, never
+# a repository file, and a host carrying another interpreter tag would dirty this checkout.
+__pycache__/
+*.pyc

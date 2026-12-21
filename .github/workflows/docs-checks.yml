@@ -1,0 +1,103 @@
+# The documentation pipeline's checks.
+#
+# Every check the pipeline introduces runs here, on every pull request and every push, and
+# each job is capped at ten minutes. Nothing in this workflow deploys, publishes or touches a
+# cloud resource: it builds a site, runs checks over it, and fails the pull request when one of
+# them does not hold.
+name: Docs checks
+
+on:
+  pull_request:
+    branches:
+      - staging
+      - premain
+      - main
+  push:
+    branches:
+      - staging
+      - premain
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-checks:
+    name: Docs checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Set up Ruby and Bundler
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.12"
+          bundler: "2.5.22"
+
+      - name: Install the site's gems
+        run: bundle install --quiet
+
+      - name: Build the site (Jekyll)
+        run: bundle exec jekyll build --trace
+
+      - name: Contract scope
+        run: python3 scripts/docs/check_contract_scope.py
+
+      - name: Exclusion-list sync
+        run: python3 scripts/docs/sync_exclusions.py --check
+
+      - name: Workflow posture (Pages main-only, no live publish in P1)
+        run: python3 scripts/docs/check_workflow_posture.py
+
+      - name: Links and root paths
+        run: python3 scripts/docs/check_links.py _site
+
+      - name: Task-page contract
+        run: python3 scripts/docs/lint_task_pages.py .
+
+      - name: Forbidden-content scan (tree, corpus and built site)
+        run: python3 scripts/docs/scan_forbidden.py --all
+
+      - name: Generation diff (llms.txt, llms-full.txt, search.json, faq.json)
+        run: python3 scripts/docs/generate.py --check
+
+      - name: Freshness manifest verification
+        run: python3 scripts/docs/verify_manifests.py
+
+      - name: Freshness comparison catches a real two-head change
+        run: python3 scripts/docs/compare_freshness.py --fixtures tests/freshness/fixtures --expect-change
+
+      - name: Install markers and ignore coverage
+        run: python3 scripts/docs/check_install_markers.py
+
+  control-tests:
+    name: Control tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Run the control suite, including every negative case
+        run: python3 -m unittest discover -s tests -t . -v

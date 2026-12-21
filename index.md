@@ -14,13 +14,13 @@ description: "Which video run gives you better value? Compare two sample runs, t
 
     <h2 id="question-heading">Which video run gives you better value?</h2>
 
-    <p>Two invented runs, the same $120 each. One produced more clips. The example shows which
-    one is cheaper per usable clip — and where the honest answer is to wait.</p>
-
     <nav class="actions" aria-label="Ways to start">
       <a class="action-primary" href="/worksheet/">Try an example</a>
       <a class="action-secondary" href="/developers/">I have an existing app</a>
     </nav>
+
+    <p>Two invented runs, the same $120 each. One produced more clips. The example shows which
+    one is cheaper per usable clip — and where the honest answer is to wait.</p>
 
     <p class="muted">Two ways in, and neither asks you for anything: the example takes two
     invented runs and shows the arithmetic; the developer route takes a two-row CSV you can

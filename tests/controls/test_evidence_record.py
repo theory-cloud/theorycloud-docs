@@ -20,6 +20,7 @@ from pathlib import Path
 from tests.support import load_module
 
 evidence = load_module("scripts/evidence/evidence_record.py")
+control_log = load_module("scripts/evidence/control_log.py")
 
 REPORT = "gov-infra/evidence/gov-rubric-report.json"
 RECORD = "gov-infra/evidence/record/rubric/default.json"
@@ -109,6 +110,50 @@ class TestEvidenceRecord(unittest.TestCase):
         self.write_record(self.base, [])
         (self.root / "page.md").write_text("# A changed page\n", encoding="utf-8")
         self.assertEqual(1, self.verify())
+
+
+class TestControlLog(unittest.TestCase):
+    """A control log is committed to a public tree, so it is an artifact in its own right."""
+
+    def test_the_producing_host_paths_are_redacted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "control.log"
+            root = Path.cwd().resolve()
+            home = Path.home().resolve()
+            log.write_text(
+                f"Configuration file: {root}/_config.yml\n"
+                f"       Source: {root}\n"
+                f"/home-relative gem: {home}/toolchains/gems/x.rb\n"
+                "done in 0.01 seconds\n\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(0, control_log.main(["trim", str(log)]))
+            text = log.read_text(encoding="utf-8")
+            self.assertIn("<repo>/_config.yml", text)
+            self.assertIn("Source: <repo>", text)
+            self.assertIn("<home>/toolchains/gems/x.rb", text)
+            self.assertNotIn(str(root), text)
+            self.assertNotIn(str(home), text)
+            self.assertTrue(text.endswith("done in 0.01 seconds\n"))
+
+    def test_negative_a_log_that_still_carries_a_deny_class_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "control.log"
+            original = "an issue key " + "TH" + "E-3953" + " in a control log\n"
+            log.write_text(original, encoding="utf-8")
+            self.assertEqual(1, control_log.main(["trim", str(log)]))
+            self.assertEqual(original, log.read_text(encoding="utf-8"))
+
+    def test_the_digest_printed_is_the_digest_of_the_bytes_written(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "control.log"
+            log.write_text("a line\n\n\n", encoding="utf-8")
+            self.assertEqual(0, control_log.main(["trim", str(log)]))
+            self.assertEqual(
+                file_digest(log),
+                "sha256:" + hashlib.sha256(log.read_bytes()).hexdigest(),
+            )
+            self.assertEqual("a line\n", log.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

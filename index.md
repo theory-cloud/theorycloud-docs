@@ -140,6 +140,15 @@ own tool. There is no form before either one.</p>
 <section class="prose" id="limits" aria-labelledby="limits-heading">
   <h2 id="limits-heading">Trust and limits</h2>
 
+  <p class="claim" data-claim="home-ethos">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Evidence: local</span>
+    What Theory Cloud says it is for is written down by the operator, in
+    <a href="/ethos/">the Aspiring Ethos</a>. It is hosted verbatim — not summarised here, not
+    paraphrased — and a committed control fails the build on a one-byte difference between the
+    page and the copy this repository vendors.
+  </p>
+
   <p class="claim" data-claim="home-trust-limits">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>

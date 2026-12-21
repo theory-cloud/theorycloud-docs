@@ -75,6 +75,9 @@ jobs:
       - name: Developer diagnostic fixture and expected results
         run: python3 scripts/docs/check_diagnostic.py
 
+      - name: Ethos fidelity (the page carries the vendored copy byte for byte)
+        run: python3 scripts/docs/check_ethos_fidelity.py
+
       - name: Forbidden-content scan (tree, corpus and built site)
         run: python3 scripts/docs/scan_forbidden.py --all
 

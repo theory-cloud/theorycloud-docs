@@ -1,90 +1,94 @@
 {
   "collectCommand": "python3 scripts/evidence/evidence_record.py collect --gate rubric --profile default",
-  "collectedAt": "2026-12-21T13:04:57Z",
+  "collectedAt": "2026-12-21T13:06:14Z",
   "collectionBase": {
     "branch": "theorycloud-docs/p1-2-entrance",
     "dirtyPaths": [
       ".github/workflows/docs-checks.yml",
       "AGENTS.md",
       "README.md",
+      "_config.yml",
       "_layouts/default.html",
-      "developers.md",
       "docs/_contract.yaml",
+      "docs/ethos/README.md",
+      "docs/ethos/THE_ASPIRING_ETHOS.md",
+      "ethos.md",
       "index.md",
       "llms-full.txt",
       "llms.txt",
-      "scripts/docs/check_diagnostic.py",
+      "scripts/docs/check_ethos_fidelity.py",
+      "scripts/docs/corpus.json",
+      "scripts/docs/sync_ethos.py",
       "search.json",
-      "tests/controls/test_diagnostic.py",
-      "tests/fixtures/developers/cost-fixture.csv"
+      "tests/controls/test_ethos.py"
     ],
-    "sha": "71918580d7f1430189a72f841a8e9b30eac4823e"
+    "sha": "863cbcd602c546f4cc7126c2e6a715b323c2736b"
   },
   "controlLogs": [
     {
-      "digest": "sha256:eef6a3f7fc29e9a4b634ef9d99ba2ac39838c1bf3aff9ca509b73349e9e48ec8",
+      "digest": "sha256:ad6ad40af1858f937b5993844efd505ab20cc06dac32428f95335c94bbef4cf8",
       "id": "BLD-01",
-      "path": "gov-infra/evidence/record/local/rubric-BLD-01-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-BLD-01-20261221T130608Z-47694.log"
     },
     {
-      "digest": "sha256:6126db41a23a6a7dac3c0e217c78c93b5df2b0d8510437dc540d7fc51d36a6b7",
+      "digest": "sha256:8979491a8ecf7ddd1e33faa7163f72bde97cc3d2f8cfb909c0dec44204932e51",
       "id": "LNK-01",
-      "path": "gov-infra/evidence/record/local/rubric-LNK-01-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-LNK-01-20261221T130608Z-47694.log"
     },
     {
-      "digest": "sha256:f0d0a641e5340d90a49feb1770055013508f484e60137478336b392158cccb92",
+      "digest": "sha256:45e29c6adfa765da4389f8abb44cf2301b37faa402df1df96232aa059c78333b",
       "id": "CON-01",
-      "path": "gov-infra/evidence/record/local/rubric-CON-01-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-CON-01-20261221T130608Z-47694.log"
     },
     {
-      "digest": "sha256:05942d48b3d9df6e61aa294e3ef795b98518143051b6bfada1865f9677945f8c",
+      "digest": "sha256:92186a89fad442904100e4a9c52b486c025f06a4853fec3fb85e92efa358aa0b",
       "id": "CON-02",
-      "path": "gov-infra/evidence/record/local/rubric-CON-02-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-CON-02-20261221T130608Z-47694.log"
     },
     {
       "digest": "sha256:590d69deb5216261850c62274839679a19e02a171a74bb366faade7b3a64ef90",
       "id": "CON-03",
-      "path": "gov-infra/evidence/record/local/rubric-CON-03-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-CON-03-20261221T130608Z-47694.log"
     },
     {
-      "digest": "sha256:f1fbbf28e598fb3bca3ae27fb9e1ef1479225de867d6c9772429b2e240a3dab3",
+      "digest": "sha256:e5e53d6320ecf840cad9623b7ec2deb4f76fa80ff0990087e1228480f2e9d633",
       "id": "SEC-01",
-      "path": "gov-infra/evidence/record/local/rubric-SEC-01-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-SEC-01-20261221T130608Z-47694.log"
     },
     {
-      "digest": "sha256:c498f3addd37f43923be365a1fdd539934a892ca037cec6bf38d4d98c4e37fa3",
+      "digest": "sha256:08fa181c60d86c4bdbe98feab66f768d40cb0b31953b5935ef625f4522bf7aff",
       "id": "SEC-02",
-      "path": "gov-infra/evidence/record/local/rubric-SEC-02-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-SEC-02-20261221T130608Z-47694.log"
     },
     {
       "digest": "sha256:3b03a108b4921db9330fc4a3701c61168779bc916f94fe056e54aeaf63d555eb",
       "id": "GEN-01",
-      "path": "gov-infra/evidence/record/local/rubric-GEN-01-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-GEN-01-20261221T130608Z-47694.log"
     },
     {
       "digest": "sha256:89fc6f537bd6090b5b48a56bcbc9d1d3ac3ca18d49996a1e3b34c48434b5d107",
       "id": "FRS-01",
-      "path": "gov-infra/evidence/record/local/rubric-FRS-01-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-FRS-01-20261221T130608Z-47694.log"
     },
     {
       "digest": "sha256:9f077be4f0eb80ed95ebc3c2ab6f78401581daf07f8bc6f62c1071305197c2fd",
       "id": "FRS-02",
-      "path": "gov-infra/evidence/record/local/rubric-FRS-02-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-FRS-02-20261221T130608Z-47694.log"
     },
     {
-      "digest": "sha256:f5f96a3f91f328b84ee41065841e4c86a8c944876ff24a40a7cb5fc2107dd91c",
+      "digest": "sha256:daf7e0a9b34cd835886b39f4160e88728c76b3b93fed9374b2baf63f76ce2b26",
       "id": "QUA-01",
-      "path": "gov-infra/evidence/record/local/rubric-QUA-01-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-QUA-01-20261221T130608Z-47694.log"
     },
     {
       "digest": "sha256:42e806e888bde6cad0a66af6b48e7321b7a310c506070bc5654956974a87ed74",
       "id": "QUA-02",
-      "path": "gov-infra/evidence/record/local/rubric-QUA-02-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-QUA-02-20261221T130608Z-47694.log"
     },
     {
       "digest": "sha256:e8a0987dacc8c9e5ca3ba813d1b42491443139e3bab70068f94d9ec04bfda5be",
       "id": "GOV-01",
-      "path": "gov-infra/evidence/record/local/rubric-GOV-01-20261221T130448Z-46083.log"
+      "path": "gov-infra/evidence/record/local/rubric-GOV-01-20261221T130608Z-47694.log"
     }
   ],
   "gate": "rubric",
@@ -95,11 +99,11 @@
   ],
   "overallStatus": "green",
   "profile": "default",
-  "reportDigest": "sha256:70bea9f13990d1179e74b762199a2cdbe04250c6beabda40ab9edd9d446a1359",
+  "reportDigest": "sha256:4dcb32958a4265d63978ae55a6413b2d24063efd7e5bada7398e4bb6ee044038",
   "reportPath": "gov-infra/evidence/gov-rubric-report.json",
   "repository": "theory-cloud/theorycloud-docs",
   "schema": "gov_evidence_record.v1",
-  "treeDigest": "sha256:803e32f4004b7a8cb103c967151226d9f51d81d9ee7acfc4e28aed626b3a6a4d",
-  "treeFileCount": 82,
+  "treeDigest": "sha256:7570ccf0e4ce97e22ed6f908c78d028bc8bc863158585398de3cb7bb67690085",
+  "treeFileCount": 88,
   "verifierExitCode": 0
 }

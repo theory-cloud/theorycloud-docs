@@ -1,0 +1,139 @@
+"""The Ethos fidelity check and its negative cases, including a one-byte drift.
+
+The Ethos is operator-authored and hosted verbatim, so the check is a byte comparison and the
+negative cases are the point: one changed byte, one added line, a reordered line, a missing
+region, a missing built page and a missing vendored copy must all fail.
+"""
+
+from __future__ import annotations
+
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from tests.support import REPO_ROOT, load_module
+
+fidelity = load_module("scripts/docs/check_ethos_fidelity.py")
+sync = load_module("scripts/docs/sync_ethos.py")
+
+VENDOR = REPO_ROOT / "docs" / "ethos" / "THE_ASPIRING_ETHOS.md"
+PAGE = REPO_ROOT / "ethos.md"
+
+
+class TestTheRepositoryCopies(unittest.TestCase):
+    def test_the_repository_passes(self) -> None:
+        problems = fidelity.check(
+            REPO_ROOT, "ethos.md", "docs/ethos/THE_ASPIRING_ETHOS.md", "_site/ethos/index.html"
+        )
+        self.assertEqual([], problems)
+
+    def test_the_vendored_copy_is_the_commit_that_carries_it(self) -> None:
+        """It is a copy, so it is committed with a digest a reader can recompute."""
+        self.assertTrue(VENDOR.is_file())
+        self.assertIn("The Aspiring Ethos", VENDOR.read_text(encoding="utf-8"))
+
+
+class TestFidelity(unittest.TestCase):
+    def build(self, page_text: str | None = None, vendor_text: str | None = None,
+              built: bool = True) -> list[str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "ethos").mkdir(parents=True)
+            shutil.copyfile(VENDOR, root / "docs" / "ethos" / "THE_ASPIRING_ETHOS.md")
+            shutil.copyfile(PAGE, root / "ethos.md")
+            if built:
+                (root / "_site" / "ethos").mkdir(parents=True)
+                shutil.copyfile(
+                    REPO_ROOT / "_site" / "ethos" / "index.html",
+                    root / "_site" / "ethos" / "index.html",
+                )
+            if vendor_text is not None:
+                target = root / "docs" / "ethos" / "THE_ASPIRING_ETHOS.md"
+                target.write_text(vendor_text, encoding="utf-8")
+            if page_text is not None:
+                (root / "ethos.md").write_text(page_text, encoding="utf-8")
+            return fidelity.check(
+                root, "ethos.md", "docs/ethos/THE_ASPIRING_ETHOS.md", "_site/ethos/index.html"
+            )
+
+    def test_a_copy_of_the_tree_passes(self) -> None:
+        self.assertEqual([], self.build())
+
+    def test_negative_one_changed_byte_in_the_vendored_copy_fails(self) -> None:
+        vendor = VENDOR.read_text(encoding="utf-8")
+        self.assertIn("Agency is the purpose", vendor)
+        problems = self.build(vendor_text=vendor.replace("Agency is the purpose", "AgencI is the purpose"))
+        self.assertTrue(any("first difference at character" in problem for problem in problems),
+                        problems)
+
+    def test_negative_one_changed_byte_in_the_page_fails(self) -> None:
+        page = PAGE.read_text(encoding="utf-8")
+        self.assertIn("Make complexity manageable.", page)
+        problems = self.build(page_text=page.replace("Make complexity manageable.", "Make complexity manageabIe.", 1))
+        self.assertTrue(any("ethos.md: the page text" in problem for problem in problems), problems)
+
+    def test_negative_a_removed_line_fails(self) -> None:
+        vendor = VENDOR.read_text(encoding="utf-8")
+        shortened = "\n".join(line for line in vendor.splitlines() if line.strip() != "**THE ASPIRING ETHOS / 02**")
+        problems = self.build(vendor_text=shortened)
+        self.assertTrue(problems)
+
+    def test_negative_a_reordered_pair_of_lines_fails(self) -> None:
+        lines = VENDOR.read_text(encoding="utf-8").splitlines()
+        index = next(i for i, line in enumerate(lines) if line.startswith("**Make complexity"))
+        lines[index + 1], lines[index + 2] = lines[index + 2], lines[index + 1]
+        problems = self.build(vendor_text="\n".join(lines))
+        self.assertTrue(problems)
+
+    def test_negative_a_missing_region_fails(self) -> None:
+        page = PAGE.read_text(encoding="utf-8").replace('id="ethos-canonical"', 'id="other"', 1)
+        problems = self.build(page_text=page)
+        self.assertTrue(any("no region marked" in problem for problem in problems), problems)
+
+    def test_negative_a_missing_built_page_fails(self) -> None:
+        problems = self.build(built=False)
+        self.assertTrue(any("the built page is not there" in problem for problem in problems), problems)
+
+    def test_negative_a_missing_vendored_copy_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copyfile(PAGE, root / "ethos.md")
+            problems = fidelity.check(
+                root, "ethos.md", "docs/ethos/THE_ASPIRING_ETHOS.md", "_site/ethos/index.html"
+            )
+            self.assertTrue(any("vendored copy is not there" in problem for problem in problems),
+                            problems)
+
+
+class TestTheSyncCommand(unittest.TestCase):
+    def test_no_source_is_reported_and_exits_two(self) -> None:
+        self.assertEqual(2, sync.main(["--check"]))
+
+    def test_a_matching_source_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "THE_ASPIRING_ETHOS.md"
+            shutil.copyfile(VENDOR, source)
+            self.assertEqual(0, sync.main(["--source", str(source), "--check", "--root", str(REPO_ROOT)]))
+
+    def test_a_drifted_source_is_reported_and_exits_one(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "THE_ASPIRING_ETHOS.md"
+            source.write_text(VENDOR.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+            self.assertEqual(1, sync.main(["--source", str(source), "--check", "--root", str(REPO_ROOT)]))
+
+    def test_write_takes_the_source_as_the_truth(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            vendor = root / "docs" / "ethos" / "THE_ASPIRING_ETHOS.md"
+            vendor.parent.mkdir(parents=True)
+            vendor.write_text("older copy\n", encoding="utf-8")
+            source = root / "source.md"
+            source.write_text("authored copy\n", encoding="utf-8")
+            self.assertEqual(0, sync.main(["--source", str(source), "--write", "--root", str(root)]))
+            self.assertEqual("authored copy\n", vendor.read_text(encoding="utf-8"))
+            self.assertEqual("authored copy\n", source.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

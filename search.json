@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "documents": [
     {
-      "digest": "sha256:988209b590b2d50a23f766b071bfc8dcca22aad91d0edb57ad22a4f48ef1bee2",
+      "digest": "sha256:58ed3fb7018e132d215aa57d8dee258565b0386e71e079a5325625f6c51b068a",
       "headings": [
         "What is in the repository",
         "Posture",
@@ -72,7 +72,42 @@
       "title": "The task-page contract"
     },
     {
-      "digest": "sha256:7060e1cae7e43e80bf75e6ed320dfbe5498f14d8a90c6fc69d8cf95d9304c6de",
+      "digest": "sha256:837b04e49658832f31e9d7a325f0a7a84f2756350352786b13a2ecde2e70ca33",
+      "headings": [
+        "*Agency, growth, and stewardship in an agentic world.*",
+        "**Our conviction**",
+        "**Begin with the person's intent**",
+        "**Reduce burden without concealing consequence**",
+        "**Keep authority meaningful**",
+        "**Teach judgment through real work**",
+        "**Explain at the point of decision**",
+        "**Adapt support without manufacturing dependency**",
+        "**Make the mandate explicit**",
+        "**Separate coordination from enforcement**",
+        "**Preserve evidence and honest uncertainty**",
+        "**Understand, scope, and enumerate**",
+        "**Roadmap and formalize milestones**",
+        "**Delegate and inspect**",
+        "**Review twice, then synthesize**",
+        "**Release what was reviewed**",
+        "**Design for the life of the application**",
+        "**Make recovery part of ordinary practice**",
+        "**Steward money as carefully as infrastructure**",
+        "**Preserve continuity through change**",
+        "**Make access real**",
+        "**Protect ownership, privacy, and the ability to leave**",
+        "**Support more than one destination**",
+        "**Turn commitments into product decisions**",
+        "**Measure capability and useful outcomes**",
+        "**Keep the platform accountable and the ethos alive**",
+        "**Our commitment**"
+      ],
+      "path": "ethos.md",
+      "summary": "--- layout: default title: \"The Aspiring Ethos\" description: \"Theory Cloud's foundational text, hosted verbatim: the canonical Aspiring Ethos, with a mechanical fidelity check against the vendored copy.\" ---",
+      "title": "**The Aspiring Ethos**"
+    },
+    {
+      "digest": "sha256:ffff426da6fb457985ad26b9bdc997678b31c505a10b56876636a9630c6c9d59",
       "headings": [],
       "path": "index.md",
       "summary": "--- layout: default title: \"Build more than software\" description: \"What Theory Cloud offers today, a worked example you can check yourself, the direct route for an existing application, and what is still unknown.\" ---",

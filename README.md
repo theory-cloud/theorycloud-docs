@@ -5,8 +5,8 @@ reader can do next, what changed, and what remains unproven.
 
 This repository is being built in stages. It carries the *pipeline* — the build, the guide
 contract, the machine-readable outputs, the forbidden-content scan and the freshness manifests —
-and the first reader-facing pages: the homepage, the Framecheck worksheet and the
-developer diagnostic. A page appears
+and the first reader-facing pages: the homepage, the Framecheck worksheet, the developer
+diagnostic and the Ethos. A page appears
 here only once it passes every check the pipeline runs, and every capability statement a page makes carries a maturity label, a date and an
 evidence class. The guide's task pages land in a later stage.
 
@@ -14,7 +14,8 @@ evidence class. The guide's task pages land in a later stage.
 
 | Path | What it holds |
 | --- | --- |
-| `index.md`, `worksheet.md`, `developers.md` | Reader-facing pages: the homepage, the Framecheck worksheet and the developer diagnostic. |
+| `index.md`, `worksheet.md`, `developers.md`, `ethos.md` | Reader-facing pages: the homepage, the Framecheck worksheet, the developer diagnostic and the Ethos. |
+| `docs/ethos/` | The vendored copy of the operator-authored Ethos, its fidelity check and the local sync command. |
 | `_layouts/`, `assets/` | The page shell, the stylesheet and the mark — site scaffolding, never a page of their own. |
 | `docs/_contract.yaml` | The scope contract: what is ingestible, what is contract only, what is out of scope. |
 | `docs/task-page-contract.md` | The fields a guide page must carry, and what each one is for. |

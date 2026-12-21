@@ -39,6 +39,7 @@ fixed_ingestible:
   - "index.md"
   - "worksheet.md"
   - "developers.md"
+  - "ethos.md"
 
 # What the build reads and serves but never renders as a page of its own: `_layouts` is the
 # page shell, and `assets` is the stylesheet, the mark and any client script. A directory entry
@@ -54,6 +55,7 @@ fixed_contract_only:
   - "docs/_contract.yaml"
   - "docs/_decisions.yaml"
   - "docs/_patterns.yaml"
+  - "docs/ethos"
   - "docs/freshness/coverage.json"
   - "docs/freshness/manifests"
   - "docs/freshness/sources.json"
@@ -107,6 +109,7 @@ out_of_scope:
   - "docs/_contract.yaml"
   - "docs/_decisions.yaml"
   - "docs/_patterns.yaml"
+  - "docs/ethos"
   - "docs/freshness/coverage.json"
   - "docs/freshness/manifests"
   - "docs/freshness/sources.json"

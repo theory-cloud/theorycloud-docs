@@ -119,7 +119,9 @@ this site is a quotation — the operator-authored Aspiring Ethos, hosted verbat
 with the id ``ethos-canonical``. The exemption is enumerated by page and id *together*: a
 ``<pre>`` block marked ``data-quoted`` with any other id, or with that id on any other page,
 fails this check and its text is scanned like the page's own — a new exemption is a review
-question, not a line an author adds.
+question, not a line an author adds. The check also counts the marked blocks: a site that
+carries more or fewer than the one enumerated quotation fails here, so a second copy of the
+exempt block does not rest on another check to notice it.
 
 Usage:
     python3 scripts/docs/lint_claims.py [--root DIR]
@@ -656,6 +658,7 @@ def check(root: Path) -> tuple[list[str], dict]:
     carried: set[str] = set()
     unaccepted = not inventory["operator_claim_inventory_accepted"]
     page_paths = pages(root)
+    quoted_blocks = 0
 
     for path in page_paths:
         relative = path.relative_to(root).as_posix()
@@ -664,6 +667,7 @@ def check(root: Path) -> tuple[list[str], dict]:
         # A quotation is marked and its id is enumerated; anything else marked as a quotation
         # is an exemption an author granted themselves, which is a review question.
         for opening in QUOTED_OPEN.finditer(text):
+            quoted_blocks += 1
             if quotation_exempt(relative, opening.group(0)):
                 continue
             identifier = PRE_ID.search(opening.group(0))
@@ -793,6 +797,17 @@ def check(root: Path) -> tuple[list[str], dict]:
                         f"an {RESTRICTED_LABEL!r} claim states the position in words and names "
                         "the owner of the next step; it does not assert the thing"
                     )
+
+    # Exactly one quotation is exempt on this site, and the exemption is enumerated. Counting
+    # the marked blocks here is what keeps a second copy of the Ethos from resting on another
+    # check to notice it.
+    if quoted_blocks != len(EXEMPT_QUOTATIONS):
+        exempt = ", ".join(f"{name!r} on {page}" for page, name in EXEMPT_QUOTATIONS)
+        problems.append(
+            f"the site carries {quoted_blocks} <pre> block(s) marked data-quoted; exactly "
+            f"{len(EXEMPT_QUOTATIONS)} is exempt ({exempt}), so the count has to match the "
+            "enumeration"
+        )
 
     for claim_id, entry in sorted(recorded.items()):
         if claim_id not in carried:

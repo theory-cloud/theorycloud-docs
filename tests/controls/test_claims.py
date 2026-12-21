@@ -1047,3 +1047,38 @@ class TestTheReachAtTheEdges(Harness, unittest.TestCase):
         for phrase in ("It will not cost $5 per month.", "It would not cost $5."):
             with self.subTest(phrase=phrase):
                 self.assertEqual([], lint_claims.unlabelled_hits(phrase), phrase)
+
+
+class TestTheMarkedQuotationCount(Harness, unittest.TestCase):
+    """gate-WG8 residual — the lint alone counts the marked quotations on the site.
+
+    A second ``ethos-canonical`` block on ``ethos.md`` passed this lint and was refused only by
+    the control suite's site-wide exactly-one test. The lint counts the marked blocks itself
+    now, so a second copy does not rest on another check to notice it.
+    """
+
+    OPENING = '<pre id="ethos-canonical" markdown="0" data-quoted="operator-authored">'
+
+    def test_negative_a_second_copy_of_the_exempt_block_is_refused_by_the_lint(self) -> None:
+        def mutate(root: Path) -> None:
+            text = (root / "ethos.md").read_text(encoding="utf-8")
+            self.assertIn(self.OPENING, text)
+            start = text.index(self.OPENING)
+            block = text[start : text.index("</pre>", start) + len("</pre>")]
+            self.edit(root, "ethos.md", "  <h2", block + "\n  <h2")
+
+        problems = self.broken(mutate)
+        self.assertTrue(
+            any(
+                "marked data-quoted" in problem and "has to match the enumeration" in problem
+                for problem in problems
+            ),
+            problems,
+        )
+
+    def test_the_count_is_the_enumeration_on_the_repository(self) -> None:
+        marked = 0
+        for name in PAGES:
+            text = (REPO_ROOT / name).read_text(encoding="utf-8")
+            marked += len(lint_claims.QUOTED_OPEN.findall(text))
+        self.assertEqual(len(lint_claims.EXEMPT_QUOTATIONS), marked)

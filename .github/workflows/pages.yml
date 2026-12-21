@@ -61,7 +61,7 @@ jobs:
         run: bundle exec jekyll build --trace
 
       - name: Upload the built site as a CI artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: site-build
           path: _site

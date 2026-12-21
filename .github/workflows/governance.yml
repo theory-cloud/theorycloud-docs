@@ -83,7 +83,7 @@ jobs:
 
       - name: Upload the rubric report and its control logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gov-rubric-report
           path: |

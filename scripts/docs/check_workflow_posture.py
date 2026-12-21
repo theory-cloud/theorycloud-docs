@@ -145,39 +145,47 @@ def job_if(block: str, job_indent: int = 2) -> str:
 
 
 def trigger_branches(text: str) -> dict[str, list[str]]:
-    """Push and pull_request branch filters declared under ``on:``."""
+    """Push and pull_request branch filters declared under ``on:``.
+
+    Only the two event names this repository uses are read; a workflow that triggers on
+    anything else still has to satisfy the job-level guard, which is checked separately.
+    """
     branches: dict[str, list[str]] = {}
-    lines = text.splitlines()
+    in_on = False
+    on_indent: int | None = None
     current: str | None = None
-    in_branches = False
-    for raw in lines:
+    branch_indent: int | None = None
+
+    for raw in text.splitlines():
         line = _strip_comment(raw)
         stripped = line.strip()
         if not stripped:
             continue
         indent = len(line) - len(line.lstrip(" "))
-        if indent == 0 and not stripped.startswith("on:"):
-            if stripped.endswith(":") is False and current is None:
-                pass
-            if current is not None and indent == 0:
-                current = None
-                in_branches = False
+        if indent == 0:
+            in_on = stripped == "on:"
+            on_indent = None
+            current = None
+            branch_indent = None
             continue
-        if indent <= 1 and stripped.endswith(":") and stripped[:-1] in ("push", "pull_request", "pull_request_target"):
-            current = stripped[:-1]
-            branches.setdefault(current, [])
-            in_branches = False
+        if not in_on:
+            continue
+        if on_indent is None:
+            on_indent = indent
+        if indent == on_indent and stripped.endswith(":"):
+            name = stripped[:-1].strip()
+            current = name if name in ("push", "pull_request", "pull_request_target") else None
+            if current is not None:
+                branches.setdefault(current, [])
+            branch_indent = None
             continue
         if current is None:
             continue
         if stripped == "branches:":
-            in_branches = True
+            branch_indent = indent
             continue
-        if in_branches:
-            if stripped.startswith("- "):
-                branches[current].append(stripped[2:].strip().strip("\"'"))
-            else:
-                in_branches = False
+        if branch_indent is not None and indent > branch_indent and stripped.startswith("- "):
+            branches[current].append(stripped[2:].strip().strip("\"'"))
     return branches
 
 

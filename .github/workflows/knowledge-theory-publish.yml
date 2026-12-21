@@ -1,0 +1,91 @@
+# Publish the documentation corpus to the shared knowledge base, lab stage only.
+#
+# The wiring in this workflow is the P1 wiring and nothing more:
+#
+#   - it runs from premain only, and the job refuses any other ref;
+#   - it asks for the lab stage only, and scripts/docs/kt_publish.py refuses the live stage
+#     outright: the live role and the main-branch publish wiring land at P6, with the
+#     operator's authorization;
+#   - the role it assumes is named by a repository variable, never written into this file,
+#     because an account identifier or a role address is one of the classes of material that
+#     must not reach a public artifact.
+#
+# The lab role and the knowledge-base module are registered by the operator's authorization
+# through the governed path, not by this workflow. Until they exist, the job stops and reports
+# the blocker it is waiting on instead of failing obscurely or pretending to publish.
+name: KnowledgeTheory publish (lab only)
+
+on:
+  push:
+    branches:
+      - premain
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: knowledge-theory-publish-lab
+  cancel-in-progress: false
+
+jobs:
+  publish-lab:
+    name: KT lab publish (premain only)
+    if: github.ref == 'refs/heads/premain'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      KT_LAB_PUBLISH_ROLE_ARN: ${{ vars.KT_LAB_PUBLISH_ROLE_ARN }}
+      KT_LAB_REGION: ${{ vars.KT_LAB_REGION }}
+      KT_LAB_MODULE: ${{ vars.KT_LAB_MODULE }}
+      KT_LAB_ENDPOINT: ${{ vars.KT_LAB_ENDPOINT }}
+      KT_LAB_PUBLISH_COMMAND: ${{ vars.KT_LAB_PUBLISH_COMMAND }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Set up Ruby and Bundler
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.12"
+          bundler: "2.5.22"
+
+      - name: Build the site
+        run: |
+          bundle install --quiet
+          bundle exec jekyll build --trace
+
+      - name: Check the lab registration is in place
+        id: registration
+        run: |
+          set +e
+          python3 scripts/docs/kt_publish.py --stage lab --dry-run --site _site
+          code=$?
+          set -e
+          if [ "$code" -eq 3 ]; then
+            echo "::notice title=Lab publish blocked::The lab role and the knowledge-base module are not registered yet. The workflow stops here and publishes nothing. Owner of the next real action: Factory, executing the operator's registration authorization through the governed path."
+          elif [ "$code" -ne 0 ]; then
+            exit "$code"
+          fi
+
+      - name: Assume the lab role through OIDC
+        if: steps.registration.outputs.ready == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.KT_LAB_PUBLISH_ROLE_ARN }}
+          role-session-name: theorycloud-docs-lab-publish
+          aws-region: ${{ vars.KT_LAB_REGION }}
+
+      - name: Publish the corpus to the lab module
+        if: steps.registration.outputs.ready == 'true'
+        run: python3 scripts/docs/kt_publish.py --stage lab --site _site

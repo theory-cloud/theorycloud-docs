@@ -1,0 +1,42 @@
+# Version updates for the ecosystems this repository's pipeline uses.
+#
+# The repository was registered with Dependabot alerts already enabled; version updates are
+# produced from the first commit so a dependency does not sit un-updated until somebody
+# remembers to add this file. Every update targets `staging`, the branch work merges into.
+#
+# Only the two ecosystems the pipeline actually uses are listed: the Actions the workflows
+# call (`github-actions`) and the site's Ruby gems (`bundler`). The pipeline's own checks are
+# Python standard library only, so there is no `pip` ecosystem here.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "staging"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "github-actions"
+
+  - package-ecosystem: "bundler"
+    directory: "/"
+    target-branch: "staging"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:15"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "build"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "ruby"

@@ -532,3 +532,104 @@ class TestThePagesTheCheckReads(Harness, unittest.TestCase):
                 shutil.copy(REPO_ROOT / name, root / name)
             self.assertEqual(2, lint_claims.main(["--root", str(root)]))
             self.assertIn("scope contract", out.getvalue())
+
+
+class TestThePreBlocks(Harness, unittest.TestCase):
+    """A <pre> block is page voice unless it is marked as the one quotation this site carries.
+
+    The worksheet's check-the-calculation panel is the page's own statement about its own
+    numbers. It is not a quotation, and a claim put there is a claim.
+    """
+
+    PANEL = "  <pre>Case A · rule: score 4 or 5 or better"
+
+    def test_negative_a_restricted_claim_in_the_worksheet_panel_fails(self) -> None:
+        def mutate(root: Path) -> None:
+            self.edit(
+                root,
+                "worksheet.md",
+                self.PANEL,
+                "  <pre>" + REVIEWER_SENTENCE + "\nCase A · rule: score 4 or 5 or better",
+            )
+
+        problems = self.broken(mutate)
+        for shape in ("cost", "availability", "support-path"):
+            self.assertTrue(
+                any(f"the restricted shape {shape}" in problem for problem in problems),
+                (shape, problems),
+            )
+
+    def test_negative_a_restricted_claim_in_a_pre_inside_a_claim_region_fails(self) -> None:
+        def mutate(root: Path) -> None:
+            self.add_region(
+                root,
+                "index.md",
+                region(
+                    "home-pre",
+                    "unavailable",
+                    "discovery",
+                    "2026-12-21",
+                    "<pre>When a run fails, contact support and we will answer.</pre>",
+                ),
+            )
+            self.add_claim(
+                root, "home-pre", "index.md", "unavailable", "discovery", "2026-12-21", []
+            )
+
+        problems = self.broken(mutate)
+        self.assertTrue(
+            any(
+                "claim home-pre" in problem and "the restricted shape support-path" in problem
+                for problem in problems
+            ),
+            problems,
+        )
+
+    def test_negative_a_second_quoted_block_is_refused(self) -> None:
+        """An author cannot exempt their own text: the exemption is enumerated, not declared."""
+        def mutate(root: Path) -> None:
+            self.edit(
+                root,
+                "worksheet.md",
+                self.PANEL,
+                '  <pre data-quoted="my-text">' + REVIEWER_SENTENCE
+                + "\nCase A · rule: score 4 or 5 or better",
+            )
+
+        problems = self.broken(mutate)
+        self.assertTrue(
+            any("marked data-quoted with no id" in problem for problem in problems), problems
+        )
+
+    def test_negative_a_quoted_block_under_another_id_is_refused(self) -> None:
+        def mutate(root: Path) -> None:
+            self.edit(
+                root,
+                "ethos.md",
+                '<pre id="ethos-canonical" markdown="0" data-quoted="operator-authored">',
+                '<pre id="ethos-copy" markdown="0" data-quoted="operator-authored">',
+            )
+
+        problems = self.broken(mutate)
+        self.assertTrue(
+            any(
+                "marked data-quoted with id 'ethos-copy'" in problem for problem in problems
+            ),
+            problems,
+        )
+
+    def test_the_one_exempt_quotation_is_the_ethos_canonical_text(self) -> None:
+        text = (REPO_ROOT / "ethos.md").read_text(encoding="utf-8")
+        quoted = lint_claims.QUOTED_OPEN.findall(text)
+        self.assertEqual(1, len(quoted), quoted)
+        self.assertEqual(["ethos-canonical"], lint_claims.PRE_ID.findall(quoted[0]))
+        self.assertEqual(("ethos-canonical",), lint_claims.EXEMPT_QUOTATIONS)
+
+    def test_the_exemption_carries_text_the_patterns_would_otherwise_refuse(self) -> None:
+        """The exemption is load-bearing: without it the Ethos's own words would be flagged."""
+        text = (REPO_ROOT / "ethos.md").read_text(encoding="utf-8")
+        quoted = lint_claims.QUOTED_PRE.search(text)
+        self.assertIsNotNone(quoted)
+        self.assertTrue(
+            lint_claims.asserted_hits("support-path", lint_claims.visible(quoted.group(0)))
+        )

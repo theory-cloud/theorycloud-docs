@@ -58,7 +58,11 @@ any label other than `unavailable`. The lint also reads each claim region's own 
 pattern set per restricted shape and fails the build when the text matches a shape the claim
 does not declare, or when a claim labelled `unavailable` asserts one in its own words; the
 patterns and the reach of each of them are stated in `scripts/docs/lint_claims.py`. Text inside
-a `<pre>` block is quoted material and is not scanned.
+a `<pre>` block is page voice and is scanned like any other text — the worksheet's arithmetic
+panel is the page's own statement about its own numbers, not a quotation. The one exempt
+quotation on the site is the operator-authored Aspiring Ethos on `/ethos/`, marked
+`data-quoted` and identified by the id `ethos-canonical`; a block marked `data-quoted` with any
+other id fails the check, because a new exemption is a review question.
 
 ## The generated outputs
 

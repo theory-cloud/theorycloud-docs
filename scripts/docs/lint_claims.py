@@ -71,7 +71,13 @@ it does not have:
   client, ide, editor or model, and ``host support``. Not caught: an unnamed host ("your
   favourite assistant").
 
-Text inside a ``<pre>`` block is quoted material and is not scanned for capability claims.
+Text inside a ``<pre>`` block is page voice and is scanned like any other text: the
+worksheet's arithmetic panel is the page's own statement about its own numbers, not a
+quotation, and a claim placed in it is judged like a claim placed anywhere else. One block on
+this site is a quotation — the operator-authored Aspiring Ethos, hosted verbatim on
+``ethos.md`` — and that block alone is exempt, by being marked ``data-quoted`` *and* by
+carrying the id ``ethos-canonical``. A ``<pre>`` block marked ``data-quoted`` with any other id
+fails this check: a new exemption is a review question, not a line an author adds.
 
 Usage:
     python3 scripts/docs/lint_claims.py [--root DIR]
@@ -104,7 +110,12 @@ REGION = re.compile(
 # The label and evidence badges are the region's apparatus, not its statement: they carry the
 # words of a maturity label, and the statement around them is what a reader reads.
 BADGE = re.compile(r'<span class="badge"[^>]*>.*?</span>', re.DOTALL)
-PRE_BLOCK = re.compile(r"<pre\b.*?</pre>", re.DOTALL)
+# A quotation is marked, and the one quotation this site carries is named by id below. Every
+# other <pre> block is page voice and is scanned.
+QUOTED_PRE = re.compile(r'<pre\b[^>]*\bdata-quoted="[^"]+"[^>]*>.*?</pre>', re.DOTALL)
+QUOTED_OPEN = re.compile(r'<pre\b[^>]*\bdata-quoted="[^"]+"[^>]*>', re.DOTALL)
+PRE_ID = re.compile(r'\bid="([^"]+)"')
+EXEMPT_QUOTATIONS = ("ethos-canonical",)
 FRONT_MATTER = re.compile(r"\A---\r?\n.*?\r?\n---\r?\n", re.DOTALL)
 TAG = re.compile(r"<[^>]+>")
 ISO_DATE = re.compile(r"\A\d{4}-\d{2}-\d{2}\Z")
@@ -393,9 +404,13 @@ def regions(text: str) -> list[dict]:
 
 
 def prose(text: str) -> str:
-    """The page's own visible prose: no front matter, no quoted block, no markup."""
+    """The page's own visible prose: no front matter, no markup, no marked quotation.
+
+    A ``<pre>`` block is page voice and stays in, unless it is marked as a quotation and
+    carries one of the ids this check exempts — the vendored operator-authored Ethos text.
+    """
     text = FRONT_MATTER.sub("", text)
-    text = PRE_BLOCK.sub(" ", text)
+    text = QUOTED_PRE.sub(" ", text)
     text = TAG.sub(" ", text)
     return re.sub(r"[ \t]+", " ", text)
 
@@ -470,6 +485,19 @@ def check(root: Path) -> tuple[list[str], dict]:
     for path in page_paths:
         relative = path.relative_to(root).as_posix()
         text = path.read_text(encoding="utf-8")
+
+        # A quotation is marked and its id is enumerated; anything else marked as a quotation
+        # is an exemption an author granted themselves, which is a review question.
+        for opening in QUOTED_OPEN.finditer(text):
+            identifier = PRE_ID.search(opening.group(0))
+            named = identifier.group(1) if identifier else ""
+            if named not in EXEMPT_QUOTATIONS:
+                problems.append(
+                    f"{relative}: a <pre> block is marked data-quoted"
+                    + (f" with id {named!r}" if named else " with no id")
+                    + "; the only exempt quotation on this site is the vendored Ethos canonical "
+                    f"text ({', '.join(EXEMPT_QUOTATIONS)}) — a new exemption is a review question"
+                )
 
         # Unlabelled capability statements: blank every claim region's *markup* out of the
         # prose first, so a claim inside its own region is never reported as unlabelled.

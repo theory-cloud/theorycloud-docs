@@ -25,7 +25,7 @@ description: "Theory Cloud's foundational text, hosted verbatim: the canonical A
 
 <section class="panel" id="canonical" aria-labelledby="canonical-heading">
   <h2 id="canonical-heading">The canonical text</h2>
-  <pre id="ethos-canonical" markdown="0">
+  <pre id="ethos-canonical" markdown="0" data-quoted="operator-authored">
 **![Theory Cloud brand icon][image1]  THEORY CLOUD**
 
 **FOUNDATIONAL PRINCIPLES / THE AGENTIC LAYER**

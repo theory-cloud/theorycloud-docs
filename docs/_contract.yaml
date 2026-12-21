@@ -68,9 +68,22 @@ task_page_root: "guide"
 task_page_contract: "docs/task-page-contract.md"
 
 # --- exclusion list: copied to _config.yml exclude and to scripts/docs/corpus.json ---
+#
+# The materialized steward surfaces come first. They are agent-local: regenerated from the
+# published definition, git-ignored, never tracked and never published. On a producing host
+# they exist on disk, so excluding them by name is what keeps a local build from carrying one
+# into the built site — `GEMINI.md` is not a dot path, so the builder copies it otherwise.
 out_of_scope:
+  - ".agents"
+  - ".claude"
+  - ".codex"
   - ".github"
   - ".gitignore"
+  - ".kimi-code"
+  - ".mcp.json"
+  - ".theorymcp"
+  - ".vibe"
+  - "GEMINI.md"
   - "AGENTS.md"
   - "Gemfile"
   - "Gemfile.lock"

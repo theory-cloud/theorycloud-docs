@@ -33,9 +33,17 @@ plugins: []
 
 # --- exclusion list: generated from docs/_contract.yaml out_of_scope (do not edit by hand) ---
 exclude:
+  - ".agents"
+  - ".claude"
+  - ".codex"
   - ".github"
   - ".gitignore"
+  - ".kimi-code"
+  - ".mcp.json"
+  - ".theorymcp"
+  - ".vibe"
   - "AGENTS.md"
+  - "GEMINI.md"
   - "Gemfile"
   - "Gemfile.lock"
   - "LICENSE"

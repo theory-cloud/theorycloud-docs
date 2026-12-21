@@ -1,9 +1,17 @@
 {
   "description": "The corpus collector's own view of the scope contract. `ingestibleClasses` names the contract classes that are collected; `excluded` is out_of_scope, kept in sync by scripts/docs/sync_exclusions.py.",
   "excluded": [
+    ".agents",
+    ".claude",
+    ".codex",
     ".github",
     ".gitignore",
+    ".kimi-code",
+    ".mcp.json",
+    ".theorymcp",
+    ".vibe",
     "AGENTS.md",
+    "GEMINI.md",
     "Gemfile",
     "Gemfile.lock",
     "LICENSE",

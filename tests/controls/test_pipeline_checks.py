@@ -5,6 +5,8 @@ Link and root path: a broken reference, a directory without an index page and a 
 climbs out of the site root all fail.
 Install markers: a tracked materialized surface and a marker that disagrees with the profile
 both fail.
+Materialized surfaces: every one is out of scope, so a local build cannot carry `GEMINI.md`
+into the built site; dropping one from the contract is named.
 """
 
 from __future__ import annotations
@@ -20,6 +22,8 @@ from tests.support import REPO_ROOT, load_module
 scope = load_module("scripts/docs/check_contract_scope.py")
 links = load_module("scripts/docs/check_links.py")
 markers = load_module("scripts/docs/check_install_markers.py")
+scan = load_module("scripts/docs/scan_forbidden.py")
+yamlish = load_module("scripts/docs/yamlish.py")
 
 CONTRACT = """\
 schema: theorycloud_docs_contract.v1
@@ -147,6 +151,48 @@ class TestInstallMarkers(unittest.TestCase):
             self.assertTrue(
                 any("layout_profile_version" in problem for problem in problems), problems
             )
+
+
+class TestMaterializedSurfacesStayOutOfTheSite(unittest.TestCase):
+    """A materialized steward surface is agent-local: it never reaches the built site.
+
+    On a producing host those files exist on disk, and `GEMINI.md` is not a dot path, so the
+    site builder copies it unless the exclusion lists name it. The lists are generated from the
+    contract's `out_of_scope`, so this control reads the same source the build does.
+    """
+
+    def missing_entries(self, contract_text: str) -> list[str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "docs" / "_contract.yaml").write_text(contract_text, encoding="utf-8")
+            contract = yamlish.load(root / "docs" / "_contract.yaml")
+        out_of_scope = {str(entry).rstrip("/") for entry in contract.get("out_of_scope") or []}
+        return sorted(
+            path.rstrip("/")
+            for path in scan.MATERIALIZED_HOST_PATHS
+            if path.rstrip("/") not in out_of_scope
+        )
+
+    def test_every_materialized_host_path_is_out_of_scope(self) -> None:
+        text = (REPO_ROOT / "docs" / "_contract.yaml").read_text(encoding="utf-8")
+        self.assertEqual([], self.missing_entries(text))
+
+    def test_the_builder_and_the_corpus_exclude_them_too(self) -> None:
+        config = yamlish.load(REPO_ROOT / "_config.yml")
+        excluded = {str(entry).rstrip("/") for entry in config.get("exclude") or []}
+        corpus = json.loads((REPO_ROOT / "scripts" / "docs" / "corpus.json").read_text(encoding="utf-8"))
+        corpus_excluded = {str(entry).rstrip("/") for entry in corpus.get("excluded") or []}
+        for path in scan.MATERIALIZED_HOST_PATHS:
+            entry = path.rstrip("/")
+            self.assertIn(entry, excluded, f"_config.yml exclude does not name {entry}")
+            self.assertIn(entry, corpus_excluded, f"corpus.json excluded does not name {entry}")
+
+    def test_negative_a_materialized_path_dropped_from_the_contract_is_named(self) -> None:
+        text = (REPO_ROOT / "docs" / "_contract.yaml").read_text(encoding="utf-8")
+        dropped = text.replace('  - "GEMINI.md"\n', "")
+        self.assertNotEqual(text, dropped, "the contract no longer names GEMINI.md")
+        self.assertIn("GEMINI.md", self.missing_entries(dropped))
 
 
 if __name__ == "__main__":

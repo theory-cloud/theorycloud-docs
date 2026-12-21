@@ -2,8 +2,11 @@
 #
 # Two things are deliberately absent.
 #
-# 1. Nothing here enables GitHub Pages. `actions/configure-pages` is called without
-#    `enablement`, and no step calls the Pages API to create a site. Enabling Pages on this
+# 1. Nothing here enables GitHub Pages. `actions/configure-pages` is called with
+#    `enablement: false`: that action's `enablement` input defaults to true, so the explicit
+#    false — not the job token's permissions — is what keeps Pages disabled, and
+#    `scripts/docs/check_workflow_posture.py` fails the build when a workflow calls that
+#    action without it. No step calls the Pages API to create a site. Enabling Pages on this
 #    repository is the operator's action at P6, never a workflow's.
 # 2. The deploy job does not run for any ref other than `main`, and it does not run at all
 #    while the repository variable `PAGES_DEPLOY_ENABLED` is unset. Two independent gates
@@ -87,6 +90,10 @@ jobs:
 
       - name: Configure Pages (never enables Pages)
         uses: actions/configure-pages@v5
+        with:
+          # The action's `enablement` input defaults to true and would create the Pages site
+          # on a Pages-disabled repository. The explicit false is the guard.
+          enablement: false
 
       - name: Upload the Pages artifact
         uses: actions/upload-pages-artifact@v3

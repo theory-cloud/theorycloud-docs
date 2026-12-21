@@ -6,7 +6,11 @@ files, so both are checked as claims about files:
 
   1. No GitHub Pages deploy path exists for any ref other than ``main``, and no workflow
      enables GitHub Pages. Pages stays disabled on this repository until the operator enables
-     it at P6.
+     it at P6. ``actions/configure-pages`` enables Pages unless it is told not to, because its
+     ``enablement`` input defaults to true, so every step that calls that action must carry an
+     explicit ``enablement: false``; a missing value fails this check exactly as a true one
+     does. The property rests on the workflow text, never on the permissions a job token
+     happens to carry.
   2. No live publication path exists in P1. The knowledge-service publisher runs from
      ``premain`` only and asks for the ``lab`` stage only; the live role and the main-branch
      publish wiring are a later item, not a comment somebody forgot to write.
@@ -48,6 +52,12 @@ PAGES_API_CREATE = (
     re.compile(r"(POST|PUT)\s+/repos/[^\s]+/pages\b"),
     re.compile(r"api\.github\.com/repos/[^\s]+/pages\b"),
 )
+
+# `actions/configure-pages` enables GitHub Pages unless it is told not to: the action's
+# `enablement` input defaults to true. The step that calls it must therefore carry the
+# explicit `enablement: false`, and a step that says nothing fails exactly as a true one does.
+ENABLEMENT_FALSE = re.compile(r"^\s*enablement:\s*false\s*$", re.M)
+STEP_ITEM = re.compile(r"^(?P<indent>[ ]*)-\s+\S")
 
 
 def workflow_files(root: Path) -> list[Path]:
@@ -189,6 +199,57 @@ def trigger_branches(text: str) -> dict[str, list[str]]:
     return branches
 
 
+def step_blocks(text: str) -> list[str]:
+    """Every ``- ...`` list item in a workflow, as its own block of lines.
+
+    A step is one list item. Its block runs from the ``- `` line to the first following line
+    that is not indented past the dash, so the ``uses:`` line and the ``with:`` inputs of one
+    step are read together and never borrowed from a neighbour.
+    """
+    lines = text.splitlines()
+    blocks: list[str] = []
+    index = 0
+    while index < len(lines):
+        line = _strip_comment(lines[index])
+        match = STEP_ITEM.match(line)
+        if not match:
+            index += 1
+            continue
+        indent = len(match.group("indent"))
+        block = [line]
+        cursor = index + 1
+        while cursor < len(lines):
+            following = _strip_comment(lines[cursor])
+            if not following.strip():
+                block.append(following)
+                cursor += 1
+                continue
+            if len(following) - len(following.lstrip(" ")) <= indent:
+                break
+            block.append(following)
+            cursor += 1
+        blocks.append("\n".join(block))
+        index = cursor
+    return blocks
+
+
+def enablement_violations(name: str, text: str) -> list[str]:
+    """Every step that calls ``actions/configure-pages`` without an explicit ``enablement: false``.
+
+    A missing value fails: the action's own default is to enable Pages.
+    """
+    found: list[str] = []
+    for step in step_blocks(text):
+        if CONFIGURE_PAGES not in step:
+            continue
+        if not ENABLEMENT_FALSE.search(step):
+            found.append(
+                f"{name}: calls actions/configure-pages without an explicit 'enablement: false'; "
+                "that input defaults to true and would enable Pages"
+            )
+    return found
+
+
 def violations(root: Path) -> list[str]:
     found: list[str] = []
 
@@ -210,6 +271,8 @@ def violations(root: Path) -> list[str]:
 
         if re.search(r"\benablement\s*:\s*true\b", text):
             found.append(f"{name}: configures Pages with enablement: true, which enables Pages")
+
+        found.extend(enablement_violations(name, text))
 
         if GH_PAGES_BRANCH in text:
             found.append(f"{name}: references the {GH_PAGES_BRANCH} branch, which is a second deploy path")
@@ -277,7 +340,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {item}")
         return 1
     count = len(workflow_files(Path(args.root).resolve()))
-    print(f"workflow-posture: PASS ({count} workflow files, Pages main-only, P1 lab-only)")
+    print(
+        f"workflow-posture: PASS ({count} workflow files, Pages main-only and never enabled by a "
+        "workflow, P1 lab-only)"
+    )
     return 0
 
 

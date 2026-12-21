@@ -628,6 +628,60 @@ class TestHonestDenials(Harness, unittest.TestCase):
         )
 
 
+class TestTheDenialWindowStopsAtTheBlock(Harness, unittest.TestCase):
+    """ADV-TD13-R1-F3 — a list item, a rendered line break and a block boundary end a clause.
+
+    The reviewer's reproduction: "No free tier" and "It costs $5 per month" as two list items.
+    The denial in the first item was read as denying the second, which it does not govern: on
+    the rendered page those are two statements, not one.
+    """
+
+    ONE_LINE = "<ul><li>No free tier</li><li>It costs $5 per month</li></ul>"
+    TWO_LINES = "<ul>\n    <li>No free tier</li>\n    <li>It costs $5 per month</li>\n  </ul>"
+
+    def test_negative_a_two_item_list_is_refused_in_the_prose_path(self) -> None:
+        for html in (self.TWO_LINES, self.ONE_LINE):
+            with self.subTest(html=html):
+                problems = self.in_prose("developers.md", html)
+                self.assertTrue(
+                    any("the restricted shape cost" in problem for problem in problems), problems
+                )
+
+    def test_negative_a_two_item_list_inside_a_region_is_refused(self) -> None:
+        for html in (self.TWO_LINES, self.ONE_LINE):
+            with self.subTest(html=html):
+                problems = self.claim_with_text("home-list", html)
+                self.assertTrue(
+                    any(
+                        "home-list" in problem and "the restricted shape cost" in problem
+                        for problem in problems
+                    ),
+                    problems,
+                )
+
+    def test_negative_two_paragraphs_are_two_statements(self) -> None:
+        problems = self.in_prose(
+            "developers.md", "<p>No free tier</p><p>It costs $5 per month</p>"
+        )
+        self.assertTrue(any("the restricted shape cost" in p for p in problems), problems)
+
+    def test_a_denial_in_its_own_statement_still_protects_it(self) -> None:
+        """Breaking at a block must not cost a page the denials it legitimately writes."""
+        for sentence in (
+            "The pages here carry no price, no launch date and no support path.",
+            "Which assistant hosts are supported is unknown, so this page names none.",
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual([], lint_claims.unlabelled_hits(sentence), sentence)
+
+    def test_a_wrapped_line_inside_one_paragraph_is_still_one_statement(self) -> None:
+        """The author's line wrapping is not a break: Markdown wraps wherever the line ends."""
+        wrapped = lint_claims.visible(
+            "<p>The pages here carry no\n    price, no launch date and no\n    support path.</p>"
+        )
+        self.assertEqual([], lint_claims.unlabelled_hits(wrapped), wrapped)
+
+
 class TestThePagesTheCheckReads(Harness, unittest.TestCase):
     """The pages read are the pages the site serves: the contract's out_of_scope is the list."""
 

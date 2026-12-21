@@ -1,0 +1,133 @@
+"""The Framecheck worksheet's arithmetic and its promises, including the negative cases.
+
+The worksheet is a static page, so its arithmetic is not a service and not prose: the checker
+re-computes every case from the numbers printed on the page. These controls hold the rule
+itself on unseen samples — including the zero-qualifying-clips and the missing-score cases —
+and prove that a page which printed a wrong number, a zero price, a winner where the rule
+withholds one, or the word "saved" fails.
+"""
+
+from __future__ import annotations
+
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from tests.support import REPO_ROOT, load_module
+
+worksheet = load_module("scripts/docs/check_worksheet.py")
+
+PAGE = REPO_ROOT / "worksheet.md"
+
+
+class TestTheRule(unittest.TestCase):
+    """The arithmetic on unseen samples, independent of the page."""
+
+    def test_cost_per_usable_clip_rounds_only_the_result(self) -> None:
+        self.assertEqual("$1.33", worksheet.cost_per_usable(120, 90, 0))
+        self.assertEqual("$1.60", worksheet.cost_per_usable(120, 75, 0))
+
+    def test_unseen_samples(self) -> None:
+        cases = [
+            (200, 3, "$66.67"),     # a third rounds up at the second decimal
+            (100, 8, "$12.50"),     # an exact half
+            (250, 3, "$83.33"),     # a third rounds down
+            (10, 8, "$1.25"),       # small numbers
+            (1000, 1, "$1000.00"),  # a single qualifying clip
+            (120, 100, "$1.20"),    # every clip qualifies
+        ]
+        for spend, qualifying, expected in cases:
+            self.assertEqual(
+                expected, worksheet.cost_per_usable(spend, qualifying, 0),
+                f"{spend} over {qualifying}",
+            )
+
+    def test_zero_qualifying_clips_has_no_price(self) -> None:
+        """Never a zero price: a zero would read as free when it means nothing qualified."""
+        self.assertEqual("no usable clips", worksheet.cost_per_usable(120, 0, 0))
+        self.assertNotIn("$", worksheet.cost_per_usable(120, 0, 0))
+
+    def test_a_missing_score_withholds_that_run(self) -> None:
+        self.assertEqual("withheld", worksheet.cost_per_usable(120, 90, 10))
+
+    def test_the_winner_is_withheld_when_the_rule_withholds(self) -> None:
+        rows = [{"run": "A", "cost": "withheld"}, {"run": "B", "cost": "$1.60"}]
+        self.assertEqual("withheld", worksheet.winner_for(rows))
+        rows = [{"run": "A", "cost": "no usable clips"}, {"run": "B", "cost": "$1.60"}]
+        self.assertEqual("withheld", worksheet.winner_for(rows))
+        rows = [{"run": "A", "cost": "$1.33"}, {"run": "B", "cost": "$1.60"}]
+        self.assertEqual("A", worksheet.winner_for(rows))
+        rows = [{"run": "A", "cost": "$1.33"}, {"run": "B", "cost": "$1.33"}]
+        self.assertEqual("tie", worksheet.winner_for(rows))
+
+
+class TestThePage(unittest.TestCase):
+    def test_the_worksheet_passes(self) -> None:
+        self.assertEqual([], worksheet.check(PAGE))
+
+    def broken(self, old: str, new: str) -> list[str]:
+        """A copy of the real page with one exact change, checked."""
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "worksheet.md"
+            shutil.copyfile(PAGE, copy)
+            text = copy.read_text(encoding="utf-8")
+            self.assertIn(old, text)
+            copy.write_text(text.replace(old, new, 1), encoding="utf-8")
+            return worksheet.check(copy)
+
+    def test_negative_a_wrong_cost_fails(self) -> None:
+        problems = self.broken("<td>$1.33</td>", "<td>$1.30</td>")
+        self.assertTrue(any("states '$1.30'" in problem for problem in problems), problems)
+
+    def test_negative_a_zero_price_fails(self) -> None:
+        problems = self.broken("<td>no usable clips</td>", "<td>$0.00</td>")
+        self.assertTrue(any("zero price" in problem for problem in problems), problems)
+
+    def test_negative_a_winner_where_the_rule_withholds_fails(self) -> None:
+        problems = self.broken(
+            'data-claim="worksheet-zero-result" data-winner="withheld"',
+            'data-claim="worksheet-zero-result" data-winner="B"',
+        )
+        self.assertTrue(any("states winner 'B'" in problem for problem in problems), problems)
+
+    def test_negative_a_missing_result_paragraph_fails(self) -> None:
+        problems = self.broken(
+            'data-claim="worksheet-missing-result" data-winner="withheld"',
+            'data-claim="worksheet-missing-result"',
+        )
+        self.assertTrue(any("no result paragraph" in problem for problem in problems), problems)
+
+    def test_negative_more_clips_scored_than_produced_fails(self) -> None:
+        problems = self.broken("<td>150</td>", "<td>15</td>")
+        self.assertTrue(any("of" in problem and "produced" in problem for problem in problems),
+                        problems)
+
+    def test_negative_the_word_saved_fails(self) -> None:
+        problems = self.broken(
+            "nothing is sent anywhere, stored or remembered",
+            "your comparison is saved here",
+        )
+        self.assertTrue(any("nothing here saves anything" in problem for problem in problems), problems)
+
+    def test_negative_a_form_fails(self) -> None:
+        problems = self.broken("</textarea>", "</textarea>\n  <form></form>")
+        self.assertTrue(any("a form element" in problem for problem in problems), problems)
+
+    def test_negative_a_script_fails(self) -> None:
+        problems = self.broken("</textarea>", "</textarea>\n  <script></script>")
+        self.assertTrue(any("a script element" in problem for problem in problems), problems)
+
+    def test_negative_an_external_address_fails(self) -> None:
+        problems = self.broken(
+            "nothing is sent anywhere", 'nothing is sent to <a href="https://example.test/">x</a>'
+        )
+        self.assertTrue(any("external address" in problem for problem in problems), problems)
+
+    def test_negative_two_cases_are_not_enough(self) -> None:
+        problems = self.broken('data-case="missing"', 'data-x="missing"')
+        self.assertTrue(any("case(s)" in problem for problem in problems), problems)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -69,6 +69,9 @@ jobs:
       - name: Task-page contract
         run: python3 scripts/docs/lint_task_pages.py .
 
+      - name: Worksheet arithmetic (re-computed from the page's own figures)
+        run: python3 scripts/docs/check_worksheet.py
+
       - name: Forbidden-content scan (tree, corpus and built site)
         run: python3 scripts/docs/scan_forbidden.py --all
 

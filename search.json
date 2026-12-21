@@ -72,10 +72,10 @@
       "title": "index.md"
     },
     {
-      "digest": "sha256:7a4801d6bae2ca5179b34308f86a468ff1b2ca6397ea9a3dea17321279e9c732",
+      "digest": "sha256:7da2b440c2a7bf70d6161a9374db3720003eb6a2218edeade22b26fcf84421c8",
       "headings": [],
       "path": "worksheet.md",
-      "summary": "--- layout: default title: \"Framecheck worksheet\" description: \"A comparison of two invented video runs, with the arithmetic on the page and the rule you chose.\" ---",
+      "summary": "--- layout: default title: \"Framecheck worksheet\" description: \"Compare two invented video runs by cost per usable clip, with the arithmetic written out and a plain-text take-away you can keep.\" ---",
       "title": "worksheet.md"
     }
   ],

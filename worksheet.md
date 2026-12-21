@@ -1,17 +1,246 @@
 ---
 layout: default
 title: "Framecheck worksheet"
-description: "A comparison of two invented video runs, with the arithmetic on the page and the rule you chose."
+description: "Compare two invented video runs by cost per usable clip, with the arithmetic written out and a plain-text take-away you can keep."
 ---
 
 <section class="prose" aria-labelledby="worksheet-heading">
   <p class="eyebrow">Framecheck · invented data</p>
   <h1 id="worksheet-heading">Framecheck worksheet</h1>
 
-  <p class="claim" data-claim="worksheet-status">
-    <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+  <p class="lede">Two runs cost the same. One produces more clips. Decide what counts as usable
+  before you compare the cost — then check the arithmetic yourself.</p>
+
+  <p class="claim" data-claim="worksheet-boundary">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
     <span class="badge" data-evidence="local">Evidence: local</span>
-    This page is being written in the current change set and holds no comparison yet. Owner of
-    the next step: the steward of this repository, <code>theorycloud-docs</code>.
+    This worksheet is a static page. There is no account, nothing to upload, nothing sent to a
+    server and no persistence: what you read here is what every visitor reads, and the numbers
+    are invented sample data. The arithmetic on this page is re-computed from the page's own
+    figures by a control in this repository.
   </p>
+</section>
+
+<section class="panel" id="define" aria-labelledby="define-heading">
+  <p class="eyebrow">01 / Define success</p>
+  <h2 id="define-heading">Which run gives us more usable video?</h2>
+
+  <p>Both runs cost $120. One produced more clips than the other. Before comparing cost, decide
+  which clips should count: a reviewer scored every sample clip from 1 to 5, and the same rule
+  applies to both runs.</p>
+
+  <dl>
+    <dt>What makes a clip usable?</dt>
+    <dd>A quality score of at least 4 out of 5.</dd>
+    <dt>What does that rule cost you in output?</dt>
+    <dd>Clips scoring 1 to 3 produced nothing you can use, whatever they cost per clip.</dd>
+  </dl>
+
+  <p class="muted">Both runs are invented. Nothing was generated, uploaded or measured.</p>
+</section>
+
+<section class="panel" id="compare" aria-labelledby="compare-heading">
+  <p class="eyebrow">02 / Compare the runs</p>
+  <h2 id="compare-heading">Split into two cases: the sample, and what happens when the rule
+  leaves no usable clip</h2>
+
+  <h3>Case A · the sample worksheet</h3>
+  <p class="muted">Invented data. Set the rule: a quality score of 4 out of 5 or better.</p>
+
+  <div class="table-wrap">
+    <table data-case="sample">
+      <caption>Case A · sample run summary, rounded at the end</caption>
+      <thead>
+        <tr>
+          <th scope="col">Run</th>
+          <th scope="col">Spend (USD)</th>
+          <th scope="col">Clips produced</th>
+          <th scope="col">Scored 4 or 5</th>
+          <th scope="col">Not scored</th>
+          <th scope="col">Cost per usable clip</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">A</th>
+          <td>120</td>
+          <td>100</td>
+          <td>90</td>
+          <td>0</td>
+          <td>$1.33</td>
+        </tr>
+        <tr>
+          <th scope="row">B</th>
+          <td>120</td>
+          <td>150</td>
+          <td>75</td>
+          <td>0</td>
+          <td>$1.60</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="claim" data-claim="worksheet-sample-result" data-winner="A">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Evidence: local</span>
+    At a quality score of 4 or 5 or better, <strong>run A costs $1.33 per usable clip and run B
+    costs $1.60</strong>. Run B produced 50 more clips and 15 fewer you could use. Cost per clip
+    would have said the opposite: B looks cheaper at $0.80 against $1.20 for A. That is why the
+    rule comes first.
+  </p>
+
+  <h3>Case B · no qualifying clips</h3>
+  <p class="muted">The same rule, and one run has nothing that meets it.</p>
+
+  <div class="table-wrap">
+    <table data-case="zero">
+      <caption>Case B · one run has no clip scoring 4 or 5</caption>
+      <thead>
+        <tr>
+          <th scope="col">Run</th>
+          <th scope="col">Spend (USD)</th>
+          <th scope="col">Clips produced</th>
+          <th scope="col">Scored 4 or 5</th>
+          <th scope="col">Not scored</th>
+          <th scope="col">Cost per usable clip</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">A</th>
+          <td>120</td>
+          <td>100</td>
+          <td>0</td>
+          <td>0</td>
+          <td>no usable clips</td>
+        </tr>
+        <tr>
+          <th scope="row">B</th>
+          <td>120</td>
+          <td>150</td>
+          <td>75</td>
+          <td>0</td>
+          <td>$1.60</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="claim" data-claim="worksheet-zero-result" data-winner="withheld">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Evidence: local</span>
+    Run A has <strong>no usable clips</strong>, so it has no cost per usable clip — and this page
+    shows no price for it, because a zero here would read as "free" when it means "nothing
+    qualified". No ranking is given either: a comparison that needs a number A does not have is
+    withheld rather than won.
+  </p>
+
+  <h3>Case C · a missing score</h3>
+  <p class="muted">One run has clips nobody scored. The ranking is withheld.</p>
+
+  <div class="table-wrap">
+    <table data-case="missing">
+      <caption>Case C · one run has clips with no score</caption>
+      <thead>
+        <tr>
+          <th scope="col">Run</th>
+          <th scope="col">Spend (USD)</th>
+          <th scope="col">Clips produced</th>
+          <th scope="col">Scored 4 or 5</th>
+          <th scope="col">Not scored</th>
+          <th scope="col">Cost per usable clip</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">A</th>
+          <td>120</td>
+          <td>100</td>
+          <td>90</td>
+          <td>10</td>
+          <td>withheld</td>
+        </tr>
+        <tr>
+          <th scope="row">B</th>
+          <td>120</td>
+          <td>150</td>
+          <td>75</td>
+          <td>0</td>
+          <td>$1.60</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="claim" data-claim="worksheet-missing-result" data-winner="withheld">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Evidence: local</span>
+    Run B has a complete score and its own price is $1.60. Run A has ten clips nobody scored, so how
+    many of them would have qualified is not known and A has <strong>no price</strong> — the
+    comparison is <strong>withheld</strong>: no winner, because a ranking built on a count nobody
+    has is a guess. A missing score is not a failed clip.
+  </p>
+</section>
+
+<section class="panel" id="check" aria-labelledby="check-heading">
+  <p class="eyebrow">Check the calculation</p>
+  <h2 id="check-heading">The arithmetic, written out</h2>
+
+  <p>Divide total spend by qualifying clips. Round only the result.</p>
+
+  <pre>Case A · rule: score 4 or 5 or better
+  A: $120 / 90 usable clips = $1.33
+  B: $120 / 75 usable clips = $1.60
+
+Case B · rule: score 4 or 5 or better
+  A: $120 / 0 usable clips  = no usable clips, and no unit price
+  B: $120 / 75 usable clips = $1.60
+
+Case C · rule: score 4 or 5 or better
+  A: 10 of 100 clips carry no score = no price for A, ranking withheld, no winner
+  B: $120 / 75 usable clips = $1.60 on its own, and no winner</pre>
+
+  <p class="muted">A pocket calculator gives the same two numbers. If yours does not, the page
+  is wrong and the steward of this repository wants to know.</p>
+
+  <h3>What this doesn't prove</h3>
+  <ul>
+    <li>The scores are invented. Neither run happened, and no model was measured.</li>
+    <li>It tells you how to compare two trials under one rule. It says nothing about how any
+    real model performs.</li>
+    <li>It is not a benchmark, a price or a prediction of savings.</li>
+    <li>One rule, applied to both runs, is the whole method. A different rule can change the
+    answer, which is the next page's subject, not this one's.</li>
+  </ul>
+</section>
+
+<section class="panel" id="takeaway" aria-labelledby="takeaway-heading">
+  <p class="eyebrow">03 / Take the result with you</p>
+  <h2 id="takeaway-heading">The comparison as plain text</h2>
+
+  <p>You have a comparison you can repeat in a spreadsheet or hand to a teammate. You do not need
+  an application for a one-off decision.</p>
+
+  <p><label for="takeaway-text">Plain-text take-away — select it and copy it</label></p>
+  <textarea id="takeaway-text" rows="12" readonly>Framecheck worksheet / Example only · Not a benchmark
+Rule: quality score 4 or 5 or better, applied to both runs
+A: $120 / 90 accepted = $1.33 per usable clip
+B: $120 / 75 accepted = $1.60 per usable clip
+Decision for this sample: A costs less per usable clip
+If none qualify: report "no usable clips" instead of a unit price
+If a score is missing: withhold the ranking
+No customer data or credentials are included.
+Inventory scores invented. Nothing was uploaded, generated or measured.</textarea>
+
+  <p class="hint">The box is read-only text on a static page: selecting it copies text, and
+  nothing is sent anywhere, stored or remembered — not by this page, not by this site.</p>
+
+  <h3>When would a tool help?</h3>
+  <p>If you compare runs every week, a small calculator could check each new pair and flag a
+  missing score. Creating one is a later decision, and it is not offered here: this page links to
+  no product and asks you for nothing.</p>
+
+  <p class="muted">Review workspace access is an optional step described on the
+  <a href="/">homepage</a> and is not offered by this page.</p>
 </section>

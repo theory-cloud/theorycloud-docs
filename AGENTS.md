@@ -101,6 +101,7 @@ comes before the link check.
 | `python3 scripts/docs/check_workflow_posture.py` | what the reader judges: the only Pages deploy job is guarded to main; no workflow names the page-enabling action in its literal spelling without `enablement: false`, sets `enablement: true`, references the alternate Pages branch or creates a Pages site through the API; no live publish path in P1 |
 | `python3 scripts/docs/check_links.py _site` | internal links and root paths resolve |
 | `python3 scripts/docs/lint_task_pages.py .` | guide pages meet the task-page contract |
+| `python3 scripts/docs/check_worksheet.py` | the worksheet's arithmetic is re-computed from the page's own figures: cost per usable clip, no usable clips at zero qualifying, ranking withheld on a missing score, and no form, script, storage or external address |
 | `python3 scripts/docs/scan_forbidden.py --all` | no deny class reaches the built site, the corpus or the tree, and the skipped-file count is reported |
 | `python3 scripts/docs/generate.py --check` | the committed machine-readable outputs match their sources |
 | `python3 scripts/docs/verify_manifests.py` | the freshness manifests match their recorded sources |

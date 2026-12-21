@@ -28,6 +28,8 @@ What is checked:
     written from: the same cases, the same runs in each, the same spend and divisor, and the
     same result — a change to one without the other fails, because a reader who follows the
     written-out division must arrive at the number the table prints;
+  * no two case tables carry the same caption letter: the panel is matched to a table by its
+    letter, so a repeated letter would leave the earlier table unchecked;
   * the page offers nothing to save and nothing to send: no form, no script, no storage call
     and no external address.
 
@@ -334,7 +336,15 @@ def check(page: Path) -> list[str]:
         if len(rows) < 2:
             problems.append(f"case {name}: a comparison needs two runs, found {len(rows)}")
             continue
-        case_rows[caption_letter(body)] = rows
+        letter = caption_letter(body)
+        if letter and letter in case_rows:
+            problems.append(
+                f"case {name}: the caption already names case {letter} on an earlier table of "
+                "this page; the written-out arithmetic panel is matched to a table by its "
+                "caption letter, so a repeated letter leaves one of the two tables unchecked"
+            )
+        else:
+            case_rows[letter] = rows
 
         stated_winner = None
         # the result paragraph for a case is the one that carries data-winner, after the table

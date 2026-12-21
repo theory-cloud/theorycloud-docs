@@ -225,6 +225,16 @@ class TestTheWrittenOutArithmetic(unittest.TestCase):
             problems,
         )
 
+    def test_negative_a_duplicate_caption_letter_fails(self) -> None:
+        """ADV-TD13-R1-F5 — two tables under one caption letter shadow the earlier one."""
+        problems = self.broken(
+            "<caption>Case B · one run has no clip scoring 4 or 5</caption>",
+            "<caption>Case A · one run has no clip scoring 4 or 5</caption>",
+        )
+        self.assertTrue(
+            any("already names case A" in problem for problem in problems), problems
+        )
+
     def test_negative_a_panel_line_that_is_not_arithmetic_fails(self) -> None:
         problems = self.broken(
             "A: $120 / 90 usable clips = $1.33", "A: run A is the better run"

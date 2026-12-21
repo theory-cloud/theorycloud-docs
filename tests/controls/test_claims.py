@@ -579,6 +579,55 @@ class TestThePlainestPhrasings(Harness, unittest.TestCase):
                 self.assertEqual([], lint_claims.asserted_hits("availability", phrase), phrase)
 
 
+class TestHonestDenials(Harness, unittest.TestCase):
+    """ADV-TD13-R1-F2 — a denial that governs the clause admits the sentence that carries it.
+
+    The reviewer's two reproductions were refused in both positions: the cost attribution
+    pattern's match opens at the attribution, so the denial cue sat inside the match and the
+    clause in front of it denied nothing. A denial that governs the assertion is not a claim.
+    """
+
+    DENIALS = (
+        "Theory Cloud does not cost $5 per month.",
+        "We do not charge for this.",
+    )
+
+    def test_the_two_honest_denials_are_admitted_at_lint_level(self) -> None:
+        for phrase in self.DENIALS:
+            with self.subTest(phrase=phrase):
+                self.assertEqual([], lint_claims.unlabelled_hits(phrase), phrase)
+
+    def test_the_two_honest_denials_are_admitted_inside_a_region(self) -> None:
+        for phrase in self.DENIALS:
+            with self.subTest(phrase=phrase):
+                problems = self.claim_with_text("home-honest-denial", phrase)
+                self.assertEqual(
+                    [], [problem for problem in problems if "home-honest-denial" in problem],
+                    problems,
+                )
+
+    def test_the_two_honest_denials_are_admitted_outside_every_region(self) -> None:
+        for phrase in self.DENIALS:
+            with self.subTest(phrase=phrase):
+                self.assertEqual([], self.in_prose("developers.md", f"<p>{phrase}</p>"), phrase)
+
+    def test_negative_a_denial_that_does_not_govern_the_assertion_is_still_refused(self) -> None:
+        """A negation that trails the price, or belongs to another sentence, denies nothing."""
+        for phrase in (
+            "It costs $5 per month, not $10.",
+            "Theory Cloud costs $5 per month, not $10.",
+            "There is no free tier. It costs $5 per month.",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertTrue(lint_claims.asserted_hits("cost", phrase), phrase)
+
+    def test_negative_a_denial_inside_the_match_still_has_to_govern_the_assertion(self) -> None:
+        """The window ends at the operative phrase: words after it cannot deny it."""
+        self.assertTrue(
+            lint_claims.asserted_hits("cost", "Theory Cloud costs $5 per month and no less.")
+        )
+
+
 class TestThePagesTheCheckReads(Harness, unittest.TestCase):
     """The pages read are the pages the site serves: the contract's out_of_scope is the list."""
 

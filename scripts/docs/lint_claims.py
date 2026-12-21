@@ -33,13 +33,18 @@ The same pattern sets are also applied outside every claim region, so a restrict
 written outside one is refused as an unlabelled claim rather than passing because the words
 happened not to be in ``CLAIM_PATTERNS``.
 
-A match counts as an assertion only when the clause in front of it carries no denial cue
-(``not``, ``no``, ``never``, ``none``, ``neither``, ``nothing``, ``without``, ``cannot``,
-``n't``, ``unknown``). "The pages here carry no price" is a denial and is not an assertion;
-"Theory Cloud costs $5 per month" has nothing denying it and is. The window is the text
-between the match and the previous sentence or clause break (``.``, ``;``, ``:``, ``!``,
-``?``), so a denial has to sit with the phrase it denies: "Theory Cloud is not cheap: it
-costs $5 a month" still matches the price.
+A match counts as an assertion only when the clause in front of its operative phrase carries
+no denial cue (``not``, ``no``, ``never``, ``none``, ``neither``, ``nothing``, ``without``,
+``cannot``, ``n't``, ``unknown``). The operative phrase is the part of the match that asserts
+— the cost verb, the invitation, the price noun — so a pattern whose match opens at the
+subject of the sentence reads the denial in front of the verb: "Theory Cloud does not cost $5
+per month" and "We do not charge for this" are denials and are not assertions, and so is "The
+pages here carry no price", while "Theory Cloud costs $5 per month" has nothing denying it
+and is. The window is the text between the operative phrase and the previous sentence or
+clause break (``.``, ``;``, ``:``, ``!``, ``?``), so a denial has to sit with the phrase it
+denies: "Theory Cloud is not cheap: it costs $5 a month" still matches the price, and "It
+costs $5 per month, not $10" is refused because the negation trails the price it does not
+deny.
 
 The reach of each pattern set is stated with the set, because a pattern catches what it is
 written to catch and nothing else. Where a shape cannot be caught by pattern without failing
@@ -190,7 +195,8 @@ SHAPE_PATTERNS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
             re.compile(
                 r"\b(?:theory cloud|we|our (?:product|service|platform|plan|offering|pricing)"
                 r"|the (?:product|service|platform|plan|offering))\b[^.;\n]{0,60}?"
-                r"\b(?:costs?|charges?|priced|prices?|pricing|bills?|billing|subscription)\b",
+                r"(?P<op>\b(?:costs?|charges?|priced|prices?|pricing|bills?|billing"
+                r"|subscription)\b)",
                 re.IGNORECASE,
             ),
         ),
@@ -471,11 +477,26 @@ def clause_before(text: str, start: int) -> str:
     return window
 
 
-def is_denied(text: str, start: int, end: int) -> bool:
-    """True when the clause around a match denies it rather than asserts it."""
-    if DENIAL.search(clause_before(text, start)):
+def operative_start(match: re.Match[str]) -> int:
+    """Where the operative phrase — the words that assert — begins inside a match.
+
+    A pattern whose match opens at the subject of the sentence ("Theory Cloud does not cost"
+    matches from "Theory Cloud") marks the words that assert with the group ``op``, so a denial
+    cue is read in the text in front of *them*. Where a pattern's match opens at its operative
+    phrase, the match start is the operative start.
+    """
+    if "op" in match.re.groupindex:
+        start = match.start("op")
+        if start >= 0:
+            return start
+    return match.start()
+
+
+def is_denied(text: str, match: re.Match[str]) -> bool:
+    """True when the clause in front of a match's operative phrase denies it."""
+    if DENIAL.search(clause_before(text, operative_start(match))):
         return True
-    return bool(POST_DENIAL.match(text[end : end + DENIAL_WINDOW]))
+    return bool(POST_DENIAL.match(text[match.end() : match.end() + DENIAL_WINDOW]))
 
 
 def asserted_hits(shape: str, text: str) -> list[tuple[str, str, int]]:
@@ -483,7 +504,7 @@ def asserted_hits(shape: str, text: str) -> list[tuple[str, str, int]]:
     hits = []
     for reason, pattern in SHAPE_PATTERNS[shape]:
         for match in pattern.finditer(text):
-            if is_denied(text, match.start(), match.end()):
+            if is_denied(text, match):
                 continue
             hits.append((reason, " ".join(match.group(0).split()), match.start()))
     return hits
@@ -494,7 +515,7 @@ def unlabelled_hits(text: str) -> list[tuple[str, str, int]]:
     hits = []
     for reason, pattern in CLAIM_PATTERNS:
         for match in pattern.finditer(text):
-            if is_denied(text, match.start(), match.end()):
+            if is_denied(text, match):
                 continue
             hits.append(("an unlabelled capability claim", f"{reason}: {match.group(0)!r}", match.start()))
     for shape in RESTRICTED_SHAPES:

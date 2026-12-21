@@ -76,21 +76,33 @@ question, not a scan target, and compiled bytecode is ignored rather than tracke
 
 ## Validation commands
 
+Each command below is written exactly as the workflow that runs it runs it, in the order that
+workflow runs it, so a steward who copies a row gets the same exit code CI gets. Run them from
+the repository root through the toolchain wrapper:
+`scripts/tc-toolchain exec theorycloud-docs -- <command>`. `bundle install --quiet` precedes
+the build in every job that builds the site, and `check_links.py` reads `_site`, so the build
+comes before the link check.
+
 | Command | What it proves |
 | --- | --- |
+| `bundle install --quiet` | the site's gems install from the pinned `Gemfile` |
+| `bundle exec jekyll build --trace` | the site builds |
 | `python3 scripts/docs/check_contract_scope.py` | every tracked path has exactly one contract class |
 | `python3 scripts/docs/sync_exclusions.py --check` | the exclusion lists are mechanically in sync |
-| `python3 scripts/docs/check_workflow_posture.py` | no Pages deploy path outside main, and no live publish path in P1 |
-| `python3 scripts/docs/scan_forbidden.py --all` | no deny class reaches the built site, the corpus or the tree |
+| `python3 scripts/docs/check_workflow_posture.py` | no Pages deploy path outside main, no workflow enables Pages, and no live publish path in P1 |
+| `python3 scripts/docs/check_links.py _site` | internal links and root paths resolve |
+| `python3 scripts/docs/lint_task_pages.py .` | guide pages meet the task-page contract |
+| `python3 scripts/docs/scan_forbidden.py --all` | no deny class reaches the built site, the corpus or the tree, and the skipped-file count is reported |
 | `python3 scripts/docs/generate.py --check` | the committed machine-readable outputs match their sources |
 | `python3 scripts/docs/verify_manifests.py` | the freshness manifests match their recorded sources |
-| `python3 scripts/docs/compare_freshness.py --fixtures tests/freshness/fixtures` | a documented surface change is caught |
-| `python3 scripts/docs/lint_task_pages.py .` | guide pages meet the task-page contract |
-| `bundle exec jekyll build` | the site builds |
-| `python3 scripts/docs/check_links.py _site` | internal links and root paths resolve |
-| `python3 -m unittest discover -s tests -t .` | the controls hold, including their negative cases |
+| `python3 scripts/docs/compare_freshness.py --fixtures tests/freshness/fixtures --expect-change` | the release-time comparison catches a real two-head surface change (`--expect-change` is what makes the command pass on a healthy tree; without it the run is the diagnostic, and exits 1) |
+| `python3 scripts/docs/check_install_markers.py` | no materialized host surface is tracked, every one is ignored, and the install markers agree |
+| `python3 -m unittest discover -s tests -t . -v` | the controls hold, including their negative cases |
+| `python3 scripts/evidence/evidence_record.py verify --gate rubric --profile default` | the committed evidence record binds this tree: digest, report, control logs, and the collection base it was computed against |
 | `bash gov-infra/verifiers/gov-verify-rubric.sh` | the repository rubric, with its report |
-| `python3 scripts/evidence/evidence_record.py collect --gate rubric --profile default` | re-collects the evidence record after a change to the tree |
-| `python3 scripts/evidence/evidence_record.py verify --gate rubric --profile default` | the committed evidence record still binds this tree |
+| `python3 scripts/evidence/evidence_record.py collect --gate rubric --profile default` | re-collects the evidence record after a change to the tree, and is the command CI names when the record is stale |
 
-The rubric, its control matrix and its evidence model live in `gov-infra/`.
+The rubric, its control matrix and its evidence model live in `gov-infra/`. A `partial` rubric
+(exit 3) is a recorded state, not a pass: CI accepts it and the report names the blocked control
+and the probe that failed. `collect` is not a CI step — it runs on the producing host, and the
+record it writes is committed by hand.

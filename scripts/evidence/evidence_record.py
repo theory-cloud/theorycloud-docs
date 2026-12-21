@@ -8,6 +8,17 @@ report carries, so continuous integration can decide whether the committed evide
 describes the candidate tree — without installing a toolchain, starting a container or running
 a suite.
 
+A record cannot contain its own commit hash: it is written before the commit that carries it,
+and a commit hash names the tree that includes the record. So the record names what it can and
+the verifier checks the relation between the two:
+
+  * `treeDigest` binds the digested tree by content — that is the binding claim;
+  * `collectionBase.sha` is the commit HEAD stood at while the digest was computed, and
+    `collectionBase.dirtyPaths` names every digested path in which the recorded tree differed
+    from that commit. Verify requires that commit to exist and requires the paths that differ
+    between it and the tree on disk to be exactly those recorded paths, so a record whose base
+    and tree did not belong together fails.
+
 A tree that has changed stales the record: verify fails and names the command that produces a
 matching one. Writing inside `gov-infra/evidence/` does not stale the record it just wrote,
 because the evidence directory is outside the digested surface.
@@ -90,6 +101,27 @@ def tree_digest(root: Path) -> tuple[str, int]:
     return "sha256:" + digest.hexdigest(), len(paths)
 
 
+def changed_digested_paths(root: Path, base: str) -> list[str]:
+    """Digested paths whose content on disk differs from the commit `base`.
+
+    `git diff <commit>` compares the commit with the working tree, so the paths it lists are
+    exactly the ones the recorded tree changed relative to its collection base.
+    """
+    listed = git(root, "diff", "--name-only", "-z", "--no-renames", base, "--")
+    digested = set(digested_paths(root))
+    return sorted(item for item in listed.split("\0") if item and item in digested)
+
+
+def commit_exists(root: Path, sha: str) -> bool:
+    completed = subprocess.run(
+        ["git", "-C", str(root), "cat-file", "-e", f"{sha}^{{commit}}"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return completed.returncode == 0
+
+
 def record_path(root: Path, gate: str, profile: str) -> Path:
     return root / EVIDENCE / "record" / gate / f"{profile}.json"
 
@@ -106,14 +138,19 @@ def collect(root: Path, gate: str, profile: str) -> int:
         print(f"evidence-record: FAIL (the verifier wrote no report at {REPORT})", file=sys.stderr)
         return 1
     document = json.loads(report.read_text(encoding="utf-8"))
+    base = git(root, "rev-parse", "HEAD").strip()
+    dirty = changed_digested_paths(root, base)
     record = {
         "schema": "gov_evidence_record.v1",
         "gate": gate,
         "profile": profile,
         "repository": "theory-cloud/theorycloud-docs",
         "collectedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "head": git(root, "rev-parse", "HEAD").strip(),
-        "branch": git(root, "rev-parse", "--abbrev-ref", "HEAD").strip(),
+        "collectionBase": {
+            "sha": base,
+            "branch": git(root, "rev-parse", "--abbrev-ref", "HEAD").strip(),
+            "dirtyPaths": dirty,
+        },
         "treeDigest": digest,
         "treeFileCount": count,
         "reportPath": REPORT,
@@ -129,6 +166,7 @@ def collect(root: Path, gate: str, profile: str) -> int:
         "nonClaims": [
             "The record binds the tree, not a deployment: it says the repository's own commands produced this report on the producing host at the recorded tree.",
             "A partial report is not a pass: a control blocked on a missing toolchain selector is recorded as blocked.",
+            "A record cannot contain its own commit hash: it is written before the commit that carries it, so collectionBase.sha names the commit the digest was computed against and collectionBase.dirtyPaths the digested paths by which that tree differed from it. The digest, not the base, is what binds the tree.",
         ],
     }
     target = record_path(root, gate, profile)
@@ -155,6 +193,30 @@ def verify(root: Path, gate: str, profile: str) -> int:
             f"the tree has changed since the record: recorded {str(record.get('treeDigest'))[:19]}, "
             f"now {digest[:19]} ({count} files)"
         )
+
+    # The relation between the recorded collection base and the recorded tree digest. A record
+    # cannot name its own commit, so it names the base it was collected against and the paths
+    # by which the recorded tree differed from it; both are checked against git here.
+    base = record.get("collectionBase")
+    if not isinstance(base, dict) or not base.get("sha") or "dirtyPaths" not in base:
+        problems.append(
+            "the record carries no collectionBase (sha and dirtyPaths): it does not say which "
+            "commit its tree digest was computed against, so that relation cannot be checked"
+        )
+    else:
+        sha = str(base["sha"])
+        if not commit_exists(root, sha):
+            problems.append(f"the recorded collection base {sha} is not a commit in this repository")
+        else:
+            recorded_dirty = sorted(base.get("dirtyPaths") or [])
+            differing = changed_digested_paths(root, sha)
+            if recorded_dirty != differing:
+                problems.append(
+                    f"the recorded tree does not stand on its collection base {sha[:12]}: the record "
+                    f"names {len(recorded_dirty)} differing path(s) {recorded_dirty}, git reports "
+                    f"{len(differing)} {differing}"
+                )
+
     report = root / REPORT
     if not report.is_file():
         problems.append(f"the report {REPORT} is missing")
@@ -176,7 +238,9 @@ def verify(root: Path, gate: str, profile: str) -> int:
         return 1
     print(
         f"evidence-record: PASS (tree {digest[:19]}, {count} files, "
-        f"{len(record.get('controlLogs', []))} control log(s) verified)"
+        f"{len(record.get('controlLogs', []))} control log(s) verified, "
+        f"collection base {str(record.get('collectionBase', {}).get('sha'))[:12]} "
+        f"with {len(record.get('collectionBase', {}).get('dirtyPaths') or [])} differing path(s))"
     )
     return 0
 

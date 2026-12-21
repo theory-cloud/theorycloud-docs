@@ -465,6 +465,15 @@ th {
   font-weight: 600;
 }
 
+/* At 320 px a six-column sample table scrolls sideways inside its own container; the row's
+   own heading stays in view so the reader never has to scroll back to see which run a price
+   belongs to. The cell's ground is already opaque (the container colour on `th`). */
+.table-wrap th[scope="row"] {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
 label {
   display: block;
   font-weight: 600;

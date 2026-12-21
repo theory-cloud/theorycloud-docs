@@ -38,6 +38,7 @@ On the stylesheet (`assets/css/site.css`):
 | reflow | any rule whose `width` or `min-width` in pixels is wider than 320 CSS px |
 | motion | a stylesheet with no `@media (prefers-reduced-motion: reduce)` block |
 | wrapping | a stylesheet with no `white-space: pre-wrap`, so a quoted block would truncate or scroll instead of reflowing |
+| row identity | a stylesheet with no `position: sticky`, so at 320 px a wide table scrolls sideways and the row's own heading leaves view before the last column |
 
 The contrast rule holds because the stylesheet keeps one invariant: every rule that sets a text
 colour also sets its background, so no pair has to be read against a guessed inherited ground.

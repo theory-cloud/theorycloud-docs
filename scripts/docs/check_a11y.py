@@ -151,6 +151,12 @@ def check_stylesheet(css: str) -> tuple[list[str], dict]:
             "stylesheets: no `@media (prefers-reduced-motion: reduce)` block; a reader who "
             "asks for less motion is not answered"
         )
+    if "position: sticky" not in css:
+        problems.append(
+            "stylesheets: no `position: sticky`; at 320 px a wide table scrolls sideways and "
+            "the row's own heading leaves view, so a reader reaches the last column without "
+            "knowing which run it belongs to"
+        )
     if "white-space: pre-wrap" not in css:
         problems.append(
             "stylesheets: no `white-space: pre-wrap`; a quoted block would truncate or scroll "
@@ -344,7 +350,8 @@ def main(argv: list[str] | None = None) -> int:
         "positive tabindex, no autofocus, no meta refresh; "
         f"{summary['pairs']} colour pair(s) across {summary['rules']} rule(s) at or above "
         f"{CONTRAST_FLOOR}:1, lowest {lowest[2]:.2f}:1 in `{lowest[0]}` ({lowest[1]}); "
-        "the reduced-motion block is present)"
+        "a table's row heading stays in view as it scrolls, and the reduced-motion block is "
+        "present)"
     )
     return 0
 

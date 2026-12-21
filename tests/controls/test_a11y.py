@@ -252,6 +252,13 @@ class TestTheStylesheetRules(unittest.TestCase):
         )
         self.assertTrue(any("wider than 320 CSS px" in problem for problem in problems), problems)
 
+    def test_negative_a_scrolling_table_with_no_sticky_row_heading_fails(self) -> None:
+        """Product's W4: at 320 px the run's name left view before the last column."""
+        problems = self.problems(
+            lambda css: css.replace("position: sticky;", "position: static;", 1)
+        )
+        self.assertTrue(any("position: sticky" in problem for problem in problems), problems)
+
     def test_negative_no_reduced_motion_block_fails(self) -> None:
         problems = self.problems(
             lambda css: css.replace("@media (prefers-reduced-motion: reduce)", "@media screen", 1)

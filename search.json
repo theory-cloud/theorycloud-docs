@@ -1,0 +1,43 @@
+{
+  "contractVersion": 1,
+  "documents": [
+    {
+      "digest": "sha256:d406d03bb6294604f2f5ce06c912d52cbdfe2644b01fca4a2e473ba7594b167d",
+      "headings": [
+        "What is in the repository",
+        "Posture",
+        "Contributing"
+      ],
+      "path": "README.md",
+      "summary": "The public documentation and public presence of Theory Cloud: what the platform offers, what a reader can do next, what changed, and what remains unproven.",
+      "title": "Theory Cloud documentation"
+    },
+    {
+      "digest": "sha256:6da6a585817d806060e7948712ad793ffe4e409698d2cb8c16eb443d34b07b1d",
+      "headings": [
+        "The scope contract",
+        "The guide and the task-page contract",
+        "The generated outputs",
+        "What is public",
+        "The freshness manifests",
+        "The governance pack"
+      ],
+      "path": "docs/README.md",
+      "summary": "The public documentation of Theory Cloud is built from this repository by a pipeline, and the pipeline's rules are written down here rather than remembered.",
+      "title": "How this documentation set is organised"
+    },
+    {
+      "digest": "sha256:0b35ef94a49fe1b3456dd8e95b790e8e7cb2afa52b42f7608597673ec674698d",
+      "headings": [
+        "The fields",
+        "The four evidence classes",
+        "One valid forward action per step",
+        "What the linter enforces"
+      ],
+      "path": "docs/task-page-contract.md",
+      "summary": "A guide page is written for one reader who is trying to finish one task, and it earns its place by moving that reader one step forward. Every field below is required front matter on every page under `guide/`. `scripts/docs/lint_task_pages.py` fails the build when one is missing or wrong, and the linter's own negative cases live in `tests/controls/test_task_page_contract.py`, so a contract that only ever passes is not possible here.",
+      "title": "The task-page contract"
+    }
+  ],
+  "schema": "theorycloud_docs_machine_readable.v1"
+}

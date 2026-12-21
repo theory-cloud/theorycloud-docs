@@ -1,0 +1,169 @@
+# Theory Cloud documentation — full corpus
+
+The complete text of every ingestible document, in path order. Generated from the
+same corpus as llms.txt; do not edit by hand.
+
+## README.md
+
+# Theory Cloud documentation
+
+The public documentation and public presence of Theory Cloud: what the platform offers, what a
+reader can do next, what changed, and what remains unproven.
+
+This repository is being built in stages. In its current stage it carries the *pipeline* — the
+build, the guide contract, the machine-readable outputs, the forbidden-content scan and the
+freshness manifests — and no reader-facing pages yet. A page appears here only once it passes
+every check the pipeline runs, and every capability statement a page makes carries a maturity
+label and an evidence class.
+
+## What is in the repository
+
+| Path | What it holds |
+| --- | --- |
+| `docs/_contract.yaml` | The scope contract: what is ingestible, what is contract only, what is out of scope. |
+| `docs/task-page-contract.md` | The fields a guide page must carry, and what each one is for. |
+| `docs/forbidden-content-policy.md` | The classes of material that must never reach a public artifact. |
+| `docs/freshness/` | Docs-side surface manifests, their pinned sources, and the release-time comparison. |
+| `docs/README.md` | How the documentation set is organised. |
+| `llms.txt`, `llms-full.txt`, `search.json`, `faq.json` | Generated from the contract's ingestible set; never edited by hand. |
+| `scripts/docs/` | The checks the pipeline runs. |
+| `gov-infra/` | The repository governance pack: rubric, control matrix, evidence. |
+
+## Posture
+
+The site is built but not served. GitHub Pages is disabled on this repository, no preview is
+published, and nothing here is deployed. A preview is a local build or a CI artifact.
+
+## Contributing
+
+Change arrives as a pull request against `staging` that names the check it satisfies, and it
+merges only after the required checks are green on the exact head commit. The repository
+instructions — branch and profile contract, write scope, deploy posture, validation commands —
+are in [`AGENTS.md`](AGENTS.md).
+
+## docs/README.md
+
+# How this documentation set is organised
+
+The public documentation of Theory Cloud is built from this repository by a pipeline, and the
+pipeline's rules are written down here rather than remembered.
+
+## The scope contract
+
+`docs/_contract.yaml` is the boundary. Every tracked path has exactly one class:
+
+| Class | Present? | Rendered as a page? | Ingested into the corpus? |
+| --- | --- | --- | --- |
+| `fixed_ingestible` | must exist | yes | yes |
+| `sanctioned_optional_ingestible` | when a file matches the pattern | yes | yes |
+| `generated_outputs` | written by the generator | served as a static file | no — it is derived from the corpus |
+| `fixed_contract_only` | must exist | no | no |
+| `out_of_scope` | may exist | no | no |
+
+`out_of_scope` is the only exclusion list anybody edits. `scripts/docs/sync_exclusions.py
+--write` copies it into `_config.yml` (`exclude`) and into `scripts/docs/corpus.json`
+(`excluded`), and `--check` fails when the three lists differ by even one entry. That is what
+"an entry in one is an entry in all" means mechanically.
+
+## The guide and the task-page contract
+
+Reader-facing tasks live under `guide/`, one page per task. Each page carries the front matter
+that `docs/task-page-contract.md` states, and `scripts/docs/lint_task_pages.py` checks it. A
+page that cannot state its evidence class, its observable result or what it does not prove does
+not ship.
+
+## The generated outputs
+
+`llms.txt`, `llms-full.txt`, `search.json` and `faq.json` are written by
+`scripts/docs/generate.py` from the contract's ingestible set. They are committed, so a reader
+can fetch them, and the build fails when the committed bytes do not match what the generator
+produces from the current sources. Nobody edits them by hand.
+
+## What is public
+
+Everything in this repository is public and permanent. `docs/forbidden-content-policy.md`
+describes what must never reach an artifact, and `scripts/docs/scan_forbidden.py` reads the
+built site, the ingestible corpus and the whole tracked tree for it.
+
+## The freshness manifests
+
+`docs/freshness/` holds the docs-side manifests of the application surfaces this
+documentation describes, derived from named pinned heads by a documented command. What they
+are, how they are extracted and how they are compared at release time is in
+`docs/freshness/README.md`.
+
+## The governance pack
+
+`gov-infra/` holds the repository rubric, the control matrix and the evidence the checks
+produce. Its own README states what it proves and what it does not.
+
+## docs/task-page-contract.md
+
+# The task-page contract
+
+A guide page is written for one reader who is trying to finish one task, and it earns its
+place by moving that reader one step forward. Every field below is required front matter on
+every page under `guide/`. `scripts/docs/lint_task_pages.py` fails the build when one is
+missing or wrong, and the linter's own negative cases live in
+`tests/controls/test_task_page_contract.py`, so a contract that only ever passes is not
+possible here.
+
+The reader's next action is the product. A page that cannot offer a real next action states
+the status in words and names the owner of that action. It never renders a control that
+cannot act.
+
+## The fields
+
+| Field | What it holds | What makes it wrong |
+| --- | --- | --- |
+| `task_id` | The page's stable identifier; it matches the file name and never changes once published. | A value that differs from the file's stem, or a second page with the same id. |
+| `audience` | Who the page is written for, as a role a reader recognises. | A vague audience ("users", "everyone"), or a claim about who may sign up. |
+| `eligibility` | What the reader must already be or hold to start — or the word `none`, with the reason. | Silence. Silence hides a gate. |
+| `prerequisites` | What must already exist: an account, a host, a tool, a previous task. | A prerequisite the page never tells the reader how to satisfy. |
+| `effects` | What changes for the reader and for anyone else. A step that changes nothing says so. | An effect left to be discovered after the step. |
+| `cost` | What it costs, with its evidence class — or `unknown`, with the sentence that says why. | A zero that no evidence supports. |
+| `time` | How long it takes, with its evidence class — or `unknown`. | A number nobody measured, stated as measured. |
+| `steps` | The ordered steps. **One action per step.** Each step has one `action` sentence and at most one link or command. | Two actions in one step, or a step whose only outcome is a control that does not act. |
+| `host_variants` | The assistant hosts the steps were written against, and what changes in each. | A single undifferentiated procedure when the steps differ by host. |
+| `observable_result` | What the reader can see when the task is done. | "It works", or an outcome only the operator can see. |
+| `does_not_prove` | What finishing the task does not establish. This list is never empty. | An empty list: nothing in prose is that complete. |
+| `safe_retry` | Whether a failed step can be repeated, and the stop rule when it cannot. | Encouraging a retry that spends money or repeats a destructive step. |
+| `undo` | How to reverse the effect, or `not reversible` with that said plainly. | Silence about an effect that cannot be reversed. |
+| `return` | Where the reader goes when the task is done, and how to get back to a known state. | A dead end. |
+| `help_route` | Where the reader gets help when the page does not work, and who owns that route. | A route that does not exist yet, given as if it did. |
+| `owner` | The accountable owner of the page's accuracy. | An owner who cannot be named. |
+| `versions` | The versions and pinned heads the page was written against. | A page with no version, or one whose versions are older than the pinned heads. |
+| `evidence_class` | One of `discovery`, `local`, `lab`, `live` — the class of the strongest claim the page makes. | Any other value, or a class above what was actually verified. |
+| `last_verified` | The date the page's steps were last checked against the versions above. | A date that predates the versions listed. |
+| `review_date` | The date the page must be re-checked by, after which it is stale and fails. | A date in the past. |
+
+## The four evidence classes
+
+The classes stay distinct, and a page states the class of each claim it makes rather than the
+class of its best day.
+
+- **discovery** — what we read: a manifest, a pinned head, a public page.
+- **local** — what was built and checked in a local build or a CI artifact.
+- **lab** — what ran in the lab environment.
+- **live** — what a customer can reach today.
+
+A lab proof is not a live capability, an authorization is not an outcome, and a proposal is not
+a plan. Where the operator's dated claim inventory is silent about a capability, the page says
+so and routes the question to the operator instead of answering it.
+
+## One valid forward action per step
+
+A step carries exactly one `action`. If a control cannot act — because the role is not
+registered, the site is not served, the feature has not shipped — the step does not render the
+control. The page states the status in words and names the owner of the next real action.
+
+## What the linter enforces
+
+- every field in the table above is present and of the right shape;
+- `evidence_class` is one of the four classes named in `docs/_contract.yaml`;
+- `task_id` matches the page's file name, and no two pages share an id;
+- `steps` is a non-empty list; every step has exactly one `action`;
+- no step carries a disabled control (`disabled: true` is refused outright);
+- `does_not_prove`, `host_variants` and `observable_result` are not empty;
+- `last_verified` and `review_date` are dates; `review_date` is not in the past, and
+  `last_verified` is not after `review_date`.

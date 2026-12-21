@@ -5,6 +5,11 @@ The contract is docs/_contract.yaml. This check is what makes it a boundary rath
 description: a tracked path that no class covers, a path that two classes claim, or an entry
 the contract names that is not there, fails the build.
 
+Five classes are classified per path — ingestible (the fixed list, or a sanctioned glob),
+site scaffolding (what the build reads and serves without rendering a page of its own),
+generated output, contract only (which is also out of scope) and out of scope. A scaffolding
+entry covers a directory's whole subtree, exactly as an out_of_scope entry does.
+
 Usage:
     python3 scripts/docs/check_contract_scope.py [--root DIR]
 Exit codes:
@@ -50,14 +55,22 @@ def check(root: Path) -> tuple[list[str], dict]:
     optional = list(contract.get("sanctioned_optional_ingestible") or [])
     generated = list(contract.get("generated_outputs") or [])
     out_of_scope = list(contract.get("out_of_scope") or [])
+    scaffolding = list(contract.get("site_scaffolding") or [])
 
     overlap = sorted(set(fixed_ingestible) & set(contract_only))
     if overlap:
         problems.append(f"entries in both fixed_ingestible and fixed_contract_only: {overlap}")
 
-    for entry in fixed_ingestible + contract_only:
+    for entry in fixed_ingestible + contract_only + scaffolding:
         if not (root / entry).exists():
             problems.append(f"{entry}: named in the contract and not present")
+
+    for entry in scaffolding:
+        if any(covers(item, entry) for item in out_of_scope):
+            problems.append(
+                f"{entry}: named as site scaffolding and excluded from the build by out_of_scope; "
+                "a file the build needs cannot also be a file the build excludes"
+            )
     for entry in generated:
         if not (root / entry).is_file():
             problems.append(f"{entry}: generated output named in the contract and not present")
@@ -65,11 +78,12 @@ def check(root: Path) -> tuple[list[str], dict]:
         if not any(covers(item, entry) for item in out_of_scope):
             problems.append(f"{entry}: contract only, and no out_of_scope entry excludes it")
 
-    counts = {"ingestible": 0, "generated": 0, "out_of_scope": 0}
+    counts = {"ingestible": 0, "generated": 0, "out_of_scope": 0, "scaffolding": 0}
     for path in tracked_files(root):
         ingestible = path in fixed_ingestible or any(matches(p, path) for p in optional)
         is_generated = path in generated
         excluded = any(covers(entry, path) for entry in out_of_scope)
+        scaffolded = any(covers(entry, path) for entry in scaffolding)
 
         classes = [
             name
@@ -77,6 +91,7 @@ def check(root: Path) -> tuple[list[str], dict]:
                 ("ingestible", ingestible),
                 ("generated", is_generated),
                 ("out_of_scope", excluded),
+                ("scaffolding", scaffolded),
             )
             if present
         ]
@@ -96,6 +111,7 @@ def check(root: Path) -> tuple[list[str], dict]:
             "sanctioned_optional_ingestible": len(optional),
             "generated_outputs": len(generated),
             "out_of_scope": len(out_of_scope),
+            "site_scaffolding": len(scaffolding),
         },
     }
     return problems, summary
@@ -115,6 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         "contract-scope: PASS "
         f"({summary['tracked']} tracked paths: {summary['counts']['ingestible']} ingestible, "
+        f"{summary['counts']['scaffolding']} site scaffolding, "
         f"{summary['counts']['generated']} generated, {summary['counts']['out_of_scope']} out of scope)"
     )
     return 0

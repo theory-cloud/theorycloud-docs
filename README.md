@@ -3,16 +3,18 @@
 The public documentation and public presence of Theory Cloud: what the platform offers, what a
 reader can do next, what changed, and what remains unproven.
 
-This repository is being built in stages. In its current stage it carries the *pipeline* — the
-build, the guide contract, the machine-readable outputs, the forbidden-content scan and the
-freshness manifests — and no reader-facing pages yet. A page appears here only once it passes
-every check the pipeline runs, and every capability statement a page makes carries a maturity
-label and an evidence class.
+This repository is being built in stages. It carries the *pipeline* — the build, the guide
+contract, the machine-readable outputs, the forbidden-content scan and the freshness manifests —
+and the first reader-facing pages: the homepage and the Framecheck worksheet. A page appears
+here only once it passes every check the pipeline runs, and every capability statement a page makes carries a maturity label, a date and an
+evidence class. The guide's task pages land in a later stage.
 
 ## What is in the repository
 
 | Path | What it holds |
 | --- | --- |
+| `index.md`, `worksheet.md` | Reader-facing pages: the homepage and the Framecheck worksheet. |
+| `_layouts/`, `assets/` | The page shell, the stylesheet and the mark — site scaffolding, never a page of their own. |
 | `docs/_contract.yaml` | The scope contract: what is ingestible, what is contract only, what is out of scope. |
 | `docs/task-page-contract.md` | The fields a guide page must carry, and what each one is for. |
 | `docs/forbidden-content-policy.md` | The classes of material that must never reach a public artifact. |

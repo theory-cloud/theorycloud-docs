@@ -81,6 +81,76 @@ class TestContractScope(unittest.TestCase):
             problems, _ = scope.check(root)
             self.assertTrue(any("AGENTS.md" in problem for problem in problems), problems)
 
+    def scaffolded_contract(self, extra_out_of_scope: str = "") -> str:
+        """The fixture contract with a site_scaffolding class, optionally excluding it too."""
+        lines = CONTRACT.splitlines()
+        for index, line in enumerate(lines):
+            if line.strip() == "out_of_scope:":
+                insert = index + 1
+                break
+        lines.insert(insert, '  - "docs/_contract.yaml"')
+        if extra_out_of_scope:
+            lines.insert(insert, f'  - "{extra_out_of_scope}"')
+        text = "\n".join(lines) + "\n"
+        return text.replace(
+            "sanctioned_optional_ingestible:",
+            'site_scaffolding:\n  - "_layouts"\n  - "assets"\nsanctioned_optional_ingestible:',
+        )
+
+    def test_scaffolding_paths_are_classified_and_counted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(
+                root,
+                {
+                    "docs/_contract.yaml": self.scaffolded_contract(),
+                    "README.md": "# Readme\n",
+                    "AGENTS.md": "# Agents\n",
+                    "_layouts/default.html": "<html></html>\n",
+                    "assets/css/site.css": "body {}\n",
+                },
+            )
+            problems, summary = scope.check(root)
+            self.assertEqual([], problems)
+            self.assertEqual(2, summary["counts"]["scaffolding"])
+
+    def test_negative_a_scaffolding_entry_named_and_absent_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(
+                root,
+                {
+                    "docs/_contract.yaml": self.scaffolded_contract(),
+                    "README.md": "# Readme\n",
+                    "AGENTS.md": "# Agents\n",
+                },
+            )
+            problems, _ = scope.check(root)
+            self.assertTrue(
+                any("_layouts" in problem and "not present" in problem for problem in problems),
+                problems,
+            )
+
+    def test_negative_scaffolding_also_excluded_from_the_build_fails(self) -> None:
+        """A file the build needs cannot also be a file the build excludes."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(
+                root,
+                {
+                    "docs/_contract.yaml": self.scaffolded_contract(extra_out_of_scope="_layouts"),
+                    "README.md": "# Readme\n",
+                    "AGENTS.md": "# Agents\n",
+                    "_layouts/default.html": "<html></html>\n",
+                    "assets/css/site.css": "body {}\n",
+                },
+            )
+            problems, _ = scope.check(root)
+            self.assertTrue(
+                any("excluded from the build by out_of_scope" in problem for problem in problems),
+                problems,
+            )
+
 
 class TestLinks(unittest.TestCase):
     def run_check(self, files: dict[str, str]) -> int:

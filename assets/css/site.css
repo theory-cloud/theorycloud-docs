@@ -1,0 +1,556 @@
+/*
+ * Theory Cloud documentation — the site stylesheet.
+ *
+ * Values come from the released design pack (theory-cloud-design 2.2.0-rc.8), base token
+ * family: Midnight, Ice White, Mist, Core Blue, Steel and Graphite, plus the Midnight
+ * container tint and the fixed violet. They are not sampled or adjusted here.
+ *
+ * Two rules make the contrast claim checkable rather than asserted:
+ *
+ *   1. every rule that sets `color` also sets `background-color`, so a text colour is never
+ *      read against an inherited background the checker would have to guess;
+ *   2. Steel is a boundary colour only — it measures 4.48:1 on Midnight, under the 4.5:1
+ *      floor for normal text, so no rule sets `color` to it.
+ *
+ * `scripts/docs/check_a11y.py` reads this file and the built pages, and fails the build when
+ * a pair falls below the floor, when a rule sets a colour without a background, or when a
+ * page loses one of the structural rules the checker names.
+ *
+ * Ordering before shrinking: the phone composition is the base, a tablet composition follows
+ * at 720 CSS px and a desktop composition at 1120 CSS px. Nothing is hidden at a narrow width
+ * and nothing is truncated: content reflows, and a table may scroll inside its own container
+ * rather than making the whole page scroll sideways.
+ */
+
+:root {
+  --midnight: #081226;        /* page canvas */
+  --container: #111E38;       /* grouped surface */
+  --graphite: #1C2433;        /* badge and quiet panel ground */
+  --ice-white: #F4F8FF;       /* primary text */
+  --mist: #DCE6F5;            /* supporting copy */
+  --core-blue: #2EA7FF;       /* the one next action, and links */
+  --violet-fixed: #B6A4FF;    /* brand detail, text-safe on Midnight */
+  --steel: #6F7D95;           /* boundaries only */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  --radius-control: 8px;
+  --radius-surface: 14px;
+
+  --font-reading: "Inter", "Geist", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-technical: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+}
+
+html {
+  box-sizing: border-box;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--midnight);
+  color: var(--ice-white);
+  font-family: var(--font-reading);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+/* One reading column, 55 to 72 characters where the text is prose. */
+.wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: 20px;
+  padding-right: 20px;
+  background-color: var(--midnight);
+  color: var(--ice-white);
+}
+
+.prose {
+  max-width: 68ch;
+  background-color: var(--midnight);
+  color: var(--ice-white);
+}
+
+/* --- links, buttons and focus ------------------------------------------------------- */
+
+a {
+  background-color: var(--midnight);
+  color: var(--core-blue);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.panel a,
+.table-wrap a,
+pre a {
+  background-color: var(--container);
+  color: var(--core-blue);
+}
+
+.badge a {
+  background-color: var(--graphite);
+  color: var(--core-blue);
+}
+
+:focus-visible {
+  outline: 3px solid var(--core-blue);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--core-blue);
+  color: var(--midnight);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+/* --- structure ---------------------------------------------------------------------- */
+
+.site-header {
+  border-bottom: 1px solid var(--steel);
+  background-color: var(--midnight);
+  color: var(--ice-white);
+}
+
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background-color: var(--midnight);
+  color: var(--ice-white);
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.brand-mark {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  background-color: var(--midnight);
+  color: var(--ice-white);
+  text-decoration: none;
+  border-bottom: 1px solid var(--steel);
+  padding-bottom: 2px;
+}
+
+.site-nav a[aria-current="page"] {
+  background-color: var(--midnight);
+  color: var(--ice-white);
+  border-bottom-color: var(--core-blue);
+}
+
+main {
+  display: block;
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-6);
+}
+
+.site-footer {
+  border-top: 1px solid var(--steel);
+  background-color: var(--midnight);
+  color: var(--mist);
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-5);
+}
+
+.site-footer p {
+  margin: 0 0 var(--space-2);
+  background-color: var(--midnight);
+  color: var(--mist);
+}
+
+.site-footer a {
+  background-color: var(--midnight);
+  color: var(--core-blue);
+}
+
+/* --- type --------------------------------------------------------------------------- */
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 var(--space-3);
+  background-color: var(--midnight);
+  color: var(--ice-white);
+}
+
+h1 {
+  font-size: 2.25rem;        /* 36 px at the phone composition */
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.75rem;        /* 28 px section */
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+p {
+  margin: 0 0 var(--space-3);
+  background-color: var(--midnight);
+  color: var(--ice-white);
+}
+
+.lede {
+  font-size: 1.25rem;
+  background-color: var(--midnight);
+  color: var(--mist);
+}
+
+.muted {
+  background-color: var(--midnight);
+  color: var(--mist);
+}
+
+.eyebrow {
+  font-family: var(--font-technical);
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background-color: var(--midnight);
+  color: var(--mist);
+  margin-bottom: var(--space-2);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-technical);
+  font-size: 0.9375rem;
+}
+
+code {
+  background-color: var(--graphite);
+  color: var(--ice-white);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+pre {
+  background-color: var(--container);
+  color: var(--ice-white);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--steel);
+  white-space: pre-wrap;      /* reflow rather than truncate */
+  overflow-wrap: anywhere;
+  margin: 0 0 var(--space-3);
+}
+
+/* --- surfaces ----------------------------------------------------------------------- */
+
+.panel {
+  background-color: var(--container);
+  color: var(--ice-white);
+  border: 1px solid var(--steel);
+  border-radius: var(--radius-surface);
+  padding: var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+
+.panel h2,
+.panel h3,
+.panel p,
+.panel li {
+  background-color: var(--container);
+  color: var(--ice-white);
+}
+
+.panel .muted {
+  background-color: var(--container);
+  color: var(--mist);
+}
+
+.panel .eyebrow {
+  background-color: var(--container);
+  color: var(--mist);
+}
+
+.panel pre {
+  background-color: var(--container);
+  color: var(--ice-white);
+}
+
+.panel code {
+  background-color: var(--graphite);
+  color: var(--ice-white);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.action-primary {
+  display: inline-block;
+  background-color: var(--core-blue);
+  color: var(--midnight);
+  font-weight: 600;
+  text-decoration: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--core-blue);
+}
+
+.action-secondary {
+  display: inline-block;
+  background-color: var(--midnight);
+  color: var(--core-blue);
+  font-weight: 600;
+  text-decoration: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--steel);
+}
+
+.action-tertiary {
+  display: inline-block;
+  background-color: var(--container);
+  color: var(--core-blue);
+  font-weight: 600;
+  text-decoration: underline;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+}
+
+/* --- maturity labels ---------------------------------------------------------------- */
+
+.claim {
+  background-color: var(--midnight);
+  color: var(--ice-white);
+}
+
+.panel .claim {
+  background-color: var(--container);
+  color: var(--ice-white);
+}
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-technical);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background-color: var(--graphite);
+  color: var(--ice-white);
+  border: 1px solid var(--steel);
+  border-radius: 4px;
+  padding: 1px var(--space-2);
+  margin-right: var(--space-2);
+  vertical-align: baseline;
+}
+
+/* --- definition lists and tables ---------------------------------------------------- */
+
+dl {
+  margin: 0 0 var(--space-4);
+  background-color: var(--midnight);
+  color: var(--ice-white);
+}
+
+dt {
+  font-weight: 600;
+  background-color: var(--midnight);
+  color: var(--ice-white);
+  margin-top: var(--space-3);
+}
+
+dd {
+  margin: 0 0 var(--space-2);
+  background-color: var(--midnight);
+  color: var(--mist);
+}
+
+.panel dt {
+  background-color: var(--container);
+  color: var(--ice-white);
+}
+
+.panel dd {
+  background-color: var(--container);
+  color: var(--mist);
+}
+
+.table-wrap {
+  background-color: var(--midnight);
+  color: var(--ice-white);
+  overflow-x: auto;
+  margin: 0 0 var(--space-4);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--container);
+  color: var(--ice-white);
+  font-size: 1rem;
+}
+
+caption {
+  text-align: left;
+  padding-bottom: var(--space-2);
+  background-color: var(--container);
+  color: var(--mist);
+  font-weight: 600;
+}
+
+th,
+td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--steel);
+  background-color: var(--container);
+  color: var(--ice-white);
+  vertical-align: top;
+}
+
+th {
+  font-weight: 600;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+  background-color: var(--midnight);
+  color: var(--ice-white);
+}
+
+.panel label {
+  background-color: var(--container);
+  color: var(--ice-white);
+}
+
+textarea,
+input,
+select {
+  font-family: var(--font-technical);
+  font-size: 1rem;
+  width: 100%;
+  max-width: 100%;
+  background-color: var(--graphite);
+  color: var(--ice-white);
+  border: 1px solid var(--steel);
+  border-radius: var(--radius-control);
+  padding: var(--space-2);
+}
+
+textarea {
+  min-height: 12rem;
+}
+
+.hint {
+  font-size: 0.9375rem;
+  background-color: var(--midnight);
+  color: var(--mist);
+}
+
+.panel .hint {
+  background-color: var(--container);
+  color: var(--mist);
+}
+
+/* --- tablet composition: 720 to 1119 CSS px ----------------------------------------- */
+
+@media (min-width: 720px) {
+  .wrap {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  h1 {
+    font-size: 2.75rem;
+  }
+
+  .panel {
+    padding: var(--space-5);
+  }
+}
+
+/* --- desktop composition: 1120 CSS px and up ---------------------------------------- */
+
+@media (min-width: 1120px) {
+  h1 {
+    font-size: 4rem;         /* 64 px display */
+    line-height: 1.1;
+  }
+
+  /* the task stays on the left and its evidence on the right */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+    background-color: var(--midnight);
+    color: var(--ice-white);
+  }
+}
+
+/* --- motion ------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

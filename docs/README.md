@@ -11,9 +11,16 @@ pipeline's rules are written down here rather than remembered.
 | --- | --- | --- | --- |
 | `fixed_ingestible` | must exist | yes | yes |
 | `sanctioned_optional_ingestible` | when a file matches the pattern | yes | yes |
+| `site_scaffolding` | must exist | no — used by the build | no |
 | `generated_outputs` | written by the generator | served as a static file | no — it is derived from the corpus |
 | `fixed_contract_only` | must exist | no | no |
 | `out_of_scope` | may exist | no | no |
+
+`site_scaffolding` is what the build reads and serves without rendering a page of its own: the
+page shell in `_layouts/` and the stylesheet, the mark and any client script in `assets/`. A
+directory entry covers its whole subtree. A scaffolding entry is never in `out_of_scope`,
+because a file the build needs cannot also be a file the build excludes — the scope check fails
+when one is named in both.
 
 `out_of_scope` is the only exclusion list anybody edits. `scripts/docs/sync_exclusions.py
 --write` copies it into `_config.yml` (`exclude`) and into `scripts/docs/corpus.json`

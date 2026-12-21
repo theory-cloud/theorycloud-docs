@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "documents": [
     {
-      "digest": "sha256:d406d03bb6294604f2f5ce06c912d52cbdfe2644b01fca4a2e473ba7594b167d",
+      "digest": "sha256:eb2409ab24bb3c0162b477a3fe132633354a544f616253521513b032bb21596a",
       "headings": [
         "What is in the repository",
         "Posture",
@@ -13,7 +13,7 @@
       "title": "Theory Cloud documentation"
     },
     {
-      "digest": "sha256:6da6a585817d806060e7948712ad793ffe4e409698d2cb8c16eb443d34b07b1d",
+      "digest": "sha256:924d567ab212d6120c8be0d36dbf476b2379bf94779712c1efa74e0951df3358",
       "headings": [
         "The scope contract",
         "The guide and the task-page contract",
@@ -63,6 +63,20 @@
       "path": "docs/task-page-contract.md",
       "summary": "A guide page is written for one reader who is trying to finish one task, and it earns its place by moving that reader one step forward. Every field below is required front matter on every page under `guide/`. `scripts/docs/lint_task_pages.py` fails the build when one is missing or wrong, and the linter's own negative cases live in `tests/controls/test_task_page_contract.py`, so a contract that only ever passes is not possible here.",
       "title": "The task-page contract"
+    },
+    {
+      "digest": "sha256:38cdf2169fa2722ac885002184412f41228055695b3d28e88d5901f0291a3f4d",
+      "headings": [],
+      "path": "index.md",
+      "summary": "--- layout: default title: \"Build more than software\" description: \"What Theory Cloud offers today, a worked example you can check yourself, the direct route for an existing application, and what is still unknown.\" ---",
+      "title": "index.md"
+    },
+    {
+      "digest": "sha256:7a4801d6bae2ca5179b34308f86a468ff1b2ca6397ea9a3dea17321279e9c732",
+      "headings": [],
+      "path": "worksheet.md",
+      "summary": "--- layout: default title: \"Framecheck worksheet\" description: \"A comparison of two invented video runs, with the arithmetic on the page and the rule you chose.\" ---",
+      "title": "worksheet.md"
     }
   ],
   "schema": "theorycloud_docs_machine_readable.v1"

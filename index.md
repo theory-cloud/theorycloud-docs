@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Build more than software"
-description: "Which video run gives you better value? Compare two sample runs, take the calculation with you, and read what this preview offers and what is not settled yet."
+description: "Theory Cloud is building infrastructure that helps people channel intelligence, exercise judgment and sustain what they create. See how that thinking works in one worked example, and what this early preview offers today."
 ---
 
 <section class="split" aria-labelledby="offer-heading">
@@ -9,10 +9,20 @@ description: "Which video run gives you better value? Compare two sample runs, t
     <p class="eyebrow">Theory Cloud · For builders and teams</p>
     <h1 id="offer-heading">Build more than software</h1>
 
-    <p class="lede">Our goal is to help you build something useful, and to leave your team able
-    to change it later.</p>
+    <p class="lede">Work with specialized AI agents to turn ideas into useful software, improve
+    what you already have, and keep your team capable of changing it as the world changes.</p>
 
-    <h2 id="question-heading">Which video run gives you better value?</h2>
+    <p>The aim is bigger than a better first draft. Theory Cloud is building infrastructure that
+    helps people channel intelligence, exercise judgment and sustain what they create — a
+    specialist agent working beside a person, on the idea, on the software it turns into, and on
+    the reasoning a team needs to change it a year later.</p>
+
+    <p><strong>Framecheck is a worked example</strong> of that approach: two claims weighed
+    against the evidence behind them and the trade-off between them. It is a demonstration of
+    the thinking, not the definition of Theory Cloud, and this site is not a video
+    cost-analysis service.</p>
+
+    <h2 id="example-question">The example, in one sentence: which video run gives you better value?</h2>
 
     <nav class="actions" aria-label="Ways to start">
       <a class="action-primary" href="/worksheet/">Try an example</a>
@@ -28,8 +38,8 @@ description: "Which video run gives you better value? Compare two sample runs, t
   </div>
 
   <section class="panel" id="example" aria-labelledby="example-heading">
-    <p class="eyebrow">Worked example · invented data</p>
-    <h2 id="example-heading">The example, in one table</h2>
+    <p class="eyebrow">Worked example · Framecheck · invented data</p>
+    <h2 id="example-heading">Framecheck, in one table</h2>
 
     <p class="claim" data-claim="home-worked-example">
       The outcome first: at a quality score of at least 4 out of 5, <strong>run A costs $1.33
@@ -37,7 +47,7 @@ description: "Which video run gives you better value? Compare two sample runs, t
       produced more clips — 150 against 100 — and fewer you could use. More output is not the
       same as better value.
       <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-      <span class="badge" data-evidence="local">Evidence: local</span>
+      <span class="badge" data-evidence="local">Checked locally</span>
     </p>
 
     <div class="table-wrap">
@@ -88,12 +98,16 @@ description: "Which video run gives you better value? Compare two sample runs, t
   <p class="eyebrow">The preview, in plain terms</p>
   <h2 id="what-heading">What this preview offers, and what is not settled</h2>
 
+  <p>This preview is early, and it is smaller than the platform described above. Where a reader
+  could otherwise assume more than the pages deliver, the page says so in words instead of
+  letting a blank space stand for an answer. This list is what you can read here today.</p>
+
   <p class="claim" data-claim="home-offer">
     This preview offers two things: a worksheet you can check with a pocket calculator, and a
     developer guide you can reproduce in your own tool. Nothing here asks for an account, an
     upload or a description of your idea.
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
   </p>
 
   <p class="claim" data-claim="home-account-path">
@@ -101,14 +115,15 @@ description: "Which video run gives you better value? Compare two sample runs, t
     nothing on this site asks you to make an account. Whether Theory Cloud will offer accounts
     at all is not confirmed.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-    <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
   </p>
 
   <p class="claim" data-claim="home-cost-availability">
     <strong>Cost is unknown, and so is availability.</strong> This page carries no price and
-    no launch date, and no launch has been announced. Who owns those facts: the operator.
+    no launch date, and no launch has been announced. Who owns those facts: the people who run
+    Theory Cloud.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-    <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
   </p>
 
   <p class="claim" data-claim="home-assistant-intent">
@@ -117,14 +132,14 @@ description: "Which video run gives you better value? Compare two sample runs, t
     your team needs for the next change. Which assistant hosts are supported is
     <strong>unknown</strong>: no host is named here, and no support route is offered.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-    <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
   </p>
 
   <p class="claim" data-claim="home-learning-path">
     The step-by-step guide is not written yet: its pages arrive in a later stage. Until they do,
     the worked example above is the way in, and nothing here links to a page that is not there.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
   </p>
 </section>
 
@@ -132,21 +147,21 @@ description: "Which video run gives you better value? Compare two sample runs, t
   <h2 id="limits-heading">Trust and limits</h2>
 
   <p class="claim" data-claim="home-ethos">
-    What Theory Cloud says it is for is written down by the operator, in
-    <a href="/ethos/">the Aspiring Ethos</a>. It is hosted verbatim — not summarised here, not
-    paraphrased — and a check in this repository fails the build on a one-byte difference
-    between the page and the copy it vendors.
+    What Theory Cloud says it is for is written down in
+    <a href="/ethos/">the Aspiring Ethos</a>, in the words of the people who run Theory Cloud.
+    It is hosted verbatim — not summarised here, not paraphrased — and an automatic check stops
+    this site being built if a single character on the page differs from the original text.
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
   </p>
 
   <p class="claim" data-claim="home-trust-limits">
-    This build is a preview: it is built and checked in this repository, and no public address
-    serves it. These are static pages — nothing of ours runs behind them, and the page itself
+    This is a preview: a local build, checked before you see it, that no public address serves
+    yet. These are static pages — nothing of ours runs behind them, and the page itself
     sends nothing anywhere. The pages load no analytics, no third-party script and no font from
     another site.
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
   </p>
 
   <ul class="muted">
@@ -174,6 +189,14 @@ description: "Which video run gives you better value? Compare two sample runs, t
     says which, and names who owns the next step.</dd>
   </dl>
 
-  <p class="muted">Who keeps this page true: the operator, who is the one who can change what
-  Theory Cloud says it offers. Where this page cannot answer, it says so.</p>
+  <h3 id="evidence-vocabulary">How we know what a label rests on</h3>
+
+  <p class="muted">Beside each label sits a second badge that says how we know. One reads
+  <strong>Checked locally</strong>: the page was built, the arithmetic was run and the checks
+  were run here, and what the sentence says is what we saw. The other reads <strong>Read, not
+  tested here</strong>: the sentence rests on something we read, and we have not tested it
+  ourselves. Neither badge says a customer has used the thing — in this preview, none has.</p>
+
+  <p class="muted">Who keeps this page true: the people who run Theory Cloud, who are the ones
+  who can change what this site says. Where this page cannot answer, it says so.</p>
 </section>

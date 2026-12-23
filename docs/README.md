@@ -42,10 +42,16 @@ maturity label with its date and an evidence class:
 ```html
 <p class="claim" data-claim="home-cost-availability">
   <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-  <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
   Cost: unknown. …
 </p>
 ```
+
+A badge carries its class in the `data-evidence` attribute the lint reads, and its words are
+written for the reader: `Checked locally` for `local` — we built it and checked it here on the
+date the label carries — and `Read, not tested here` for `discovery` — it comes from what we
+have read, and we have not been able to test it here. The internal class names are the
+inventory's, not the page's: a reader reads what we checked and how we know, not a taxonomy.
 
 The five labels are `live-self-service`, `assisted`, `limited`, `lab-only` and `unavailable`;
 the four evidence classes are the same as everywhere else in this repository. `docs/claims.yaml`

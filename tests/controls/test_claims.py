@@ -225,7 +225,7 @@ class TestTheCheck(Harness, unittest.TestCase):
             self.edit(
                 root,
                 "ethos.md",
-                '<span class="badge" data-evidence="local">Evidence: local</span>',
+                '<span class="badge" data-evidence="local">Checked locally</span>',
                 "",
             )
 
@@ -1056,6 +1056,56 @@ class TestTheReachAtTheEdges(Harness, unittest.TestCase):
         for phrase in ("It will not cost $5 per month.", "It would not cost $5."):
             with self.subTest(phrase=phrase):
                 self.assertEqual([], lint_claims.unlabelled_hits(phrase), phrase)
+
+
+# What a reader meets, and what belongs to the inventory. The evidence class is the
+# inventory's word for how we know; the badge a reader sees says it in words — "Checked
+# locally", "Read, not tested here" — and the internal class name, the repository and the
+# operator are not the reader's vocabulary. Product's round-4 review of the served pages is
+# where this list comes from: internal review material in a reader-facing sentence.
+INTERNAL_WORDS = (
+    "Evidence: local",
+    "Evidence: discovery",
+    "Evidence: lab",
+    "Evidence: live",
+    "this repository",
+    "the operator",
+    "fails the build",
+    "build check",
+)
+
+
+class TestTheWordsAReaderMeets(unittest.TestCase):
+    """The evidence class stays in the inventory, and the reader reads plain words.
+
+    The Ethos is exempt and only the Ethos: its text is the operator's, hosted verbatim, and a
+    word in it is the author's, not ours to reword.
+    """
+
+    def stripped(self, name: str) -> str:
+        text = (REPO_ROOT / name).read_text(encoding="utf-8")
+        return re.sub(
+            r'<pre\b[^>]*\bdata-quoted="[^"]+"[^>]*>.*?</pre>', "", text, flags=re.DOTALL
+        )
+
+    def test_no_reader_facing_page_carries_internal_review_words(self) -> None:
+        for name in PAGES:
+            text = self.stripped(name)
+            for phrase in INTERNAL_WORDS:
+                with self.subTest(page=name, phrase=phrase):
+                    self.assertNotIn(phrase, text)
+
+    def test_negative_the_quotation_strip_is_what_exempts_the_ethos(self) -> None:
+        """The operator's own text carries the words; the strip is what makes that not a fail."""
+        raw = (REPO_ROOT / "ethos.md").read_text(encoding="utf-8")
+        self.assertIn("the operator", raw)
+        self.assertNotIn("the operator", self.stripped("ethos.md"))
+
+    def test_the_homepage_layout_carries_none_either(self) -> None:
+        layout = (REPO_ROOT / "_layouts" / "default.html").read_text(encoding="utf-8")
+        for phrase in INTERNAL_WORDS:
+            with self.subTest(phrase=phrase):
+                self.assertNotIn(phrase, layout)
 
 
 class TestTheMarkedQuotationCount(Harness, unittest.TestCase):

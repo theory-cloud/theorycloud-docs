@@ -14,6 +14,10 @@
 # embedded data URI. The words, their order and their punctuation are left exactly as
 # authored, and anything the converter does not recognise is emitted as the text it is.
 #
+# One heading is placed rather than printed: the document's own title. The page carries that
+# title as its single first-level heading, so the article does not print it a second time
+# underneath, and its sub-title is rendered at h2 one level below it.
+#
 # Nothing here reads the clock, the environment or the network, and nothing here writes to
 # the repository: the build reads one file and renders it. `scripts/docs/check_ethos_fidelity.py`
 # is what proves the bytes on the page are the bytes of the vendored copy.
@@ -60,7 +64,8 @@ module TheoryCloudDocs
           flush.call
         elsif (heading = line.match(/\A(\#{1,6})\s+(.*)\z/))
           flush.call
-          html << heading_tag(heading[1].length, heading[2].strip)
+          tag = heading_tag(heading[1].length, heading[2].strip)
+          html << tag unless tag.nil?
         else
           paragraph << inline(line)
         end
@@ -71,11 +76,26 @@ module TheoryCloudDocs
 
     private
 
-    # The document's own # is a section under the page's one first-level heading, so its
-    # headings sit one level down and the page keeps exactly one h1.
+    # The page introduces the document with its own title as the page's one first-level
+    # heading, so the document's own title heading is not printed a second time: a reader
+    # would meet "The Aspiring Ethos" twice, once as the page's heading and once again
+    # immediately beneath it. The heading that follows the title is the document's sub-title
+    # and sits directly under the title the page carries, so it is rendered at h2; every other
+    # heading renders one level below the document's own, so the document's own sections are h2
+    # and its own sub-sections are h3, and the outline never skips a level.
     def heading_tag(level, title)
-      level = [level + 1, 6].min
-      "<h#{level} id=\"#{slug(title)}\">#{inline(title)}</h#{level}>"
+      if !@title_printed && level == 1
+        @title_printed = true
+        @sub_title = true
+        return nil
+      end
+      depth = level + 1
+      if @sub_title
+        @sub_title = false
+        depth = 2 if level == 2
+      end
+      depth = [depth, 6].min
+      "<h#{depth} id=\"#{slug(title)}\">#{inline(title)}</h#{depth}>"
     end
 
     def slug(title)

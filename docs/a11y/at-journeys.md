@@ -123,8 +123,9 @@ statements in a sensible order.
    column and row header; then read the three case results and confirm the "withheld" cases say
    so in words.
 6. On the developer diagnostic, read the fixture and the two metric tables.
-7. On the Ethos page, confirm the canonical text is read as text in one region, and that the
-   page's own chrome comes before it.
+7. On the Ethos page, confirm the article is read as a document, that its title is announced
+   once as the page's heading, and that the canonical text is reached through the "Original text
+   and verification" disclosure rather than read out in the middle of the article.
 
 **Pass:** landmarks are announced with their names; one first-level heading; headings in order;
 both actions are announced as links with their names; the claim labels are read with their

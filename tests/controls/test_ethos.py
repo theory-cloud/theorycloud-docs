@@ -7,6 +7,7 @@ region, a missing built page and a missing vendored copy must all fail.
 
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 import tempfile
@@ -151,11 +152,16 @@ class TestTheRenderedArticle(unittest.TestCase):
         ]
         self.assertEqual(1, len([level for level, _ in headings if level == 1]))
         vendor = VENDOR.read_text(encoding="utf-8")
-        sections = [
+        titles = [
             line[2:].replace("**", "").strip()
             for line in vendor.splitlines()
             if line.startswith("# ")
         ]
+        # The document's own title is the page's one first-level heading, so the article does
+        # not print it again underneath; the document's sub-title sits directly under that
+        # title at h2, and the rest of its headings are one level below its own.
+        self.assertEqual(titles[0], headings[0][1], "the page's first-level heading is the title")
+        sections = titles[1:]
         rendered = [label for level, label in headings if level == 2]
         for section in sections:
             self.assertIn(section, rendered)
@@ -164,13 +170,14 @@ class TestTheRenderedArticle(unittest.TestCase):
             ["The original file", "Where this text comes from"],
             rendered[-2:],
         )
-        subsections = [
+        subtitles = [
             line[3:].replace("**", "").replace("*", "").strip()
             for line in vendor.splitlines()
             if line.startswith("## ")
         ]
+        self.assertEqual(subtitles[0], rendered[0], "the document's sub-title sits under the title")
         rendered_h3 = [label for level, label in headings if level == 3]
-        self.assertEqual(subsections, rendered_h3)
+        self.assertEqual(subtitles[1:], rendered_h3)
 
     def test_the_reading_flow_is_a_document_and_not_markdown_source(self) -> None:
         built = self.text()
@@ -191,6 +198,50 @@ class TestTheRenderedArticle(unittest.TestCase):
             VENDOR.read_text(encoding="utf-8"),
             self.SERVED.read_text(encoding="utf-8"),
             "the served original must be the vendored copy, byte for byte",
+        )
+
+    def test_the_title_is_printed_once_and_the_verification_sits_behind_a_disclosure(self) -> None:
+        """Product's round-4 Ethos finding: the title was printed twice, and the explanation of
+        how the site proves the text unedited interrupted the reading."""
+        built = self.text()
+        headings = [
+            (int(level), self.plain(body)) for level, body in self.HEADING.findall(built)
+        ]
+        self.assertEqual(
+            [(1, "The Aspiring Ethos")],
+            [entry for entry in headings if entry[1] == "The Aspiring Ethos"],
+            "the document's title is the page's one first-level heading and is not printed again",
+        )
+        article = built[built.index('<div class="ethos-article"') : built.index('id="canonical"')]
+        for phrase in (
+            "character by character",
+            "A copy of the authoring source",
+            "Where this text comes from",
+        ):
+            self.assertNotIn(
+                phrase, article, "the verification note does not interrupt the reading flow"
+            )
+        summary = "<summary>Original text and verification</summary>"
+        self.assertIn(summary, built)
+        self.assertGreater(
+            built.index(summary), built.index('<div class="ethos-article"'),
+            "the disclosure sits after the article, not in front of it",
+        )
+        disclosure = built[built.index(summary) :]
+        self.assertIn("character by character", disclosure)
+        self.assertIn("Where this text comes from", disclosure)
+        self.assertIn('id="ethos-canonical"', disclosure)
+        self.assertLess(
+            built.index("Download the original file"), built.index("<details>"),
+            "the original download stays in the page's own action area, outside the disclosure",
+        )
+
+    def test_the_served_original_is_the_vendored_copy_byte_for_byte(self) -> None:
+        self.assertTrue(self.SERVED.is_file(), f"{self.SERVED} is not built; build the site first")
+        self.assertEqual(
+            hashlib.sha256(VENDOR.read_bytes()).hexdigest(),
+            hashlib.sha256(self.SERVED.read_bytes()).hexdigest(),
+            "the file a reader downloads is the operator-authored source, byte for byte",
         )
 
     def test_the_canonical_source_still_abides_on_the_page_for_the_fidelity_check(self) -> None:

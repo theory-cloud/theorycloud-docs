@@ -259,6 +259,61 @@ class TestTheStylesheetRules(unittest.TestCase):
         )
         self.assertTrue(any("position: sticky" in problem for problem in problems), problems)
 
+    def test_the_sticky_column_owns_its_ground_and_its_dividers(self) -> None:
+        """Product's round-4 320 px finding, held without a browser.
+
+        A browser sweep found that at 320 px the sticky run column lost both of its borders the
+        moment the table scrolled: a collapsed border belongs to the table, so it travelled away
+        with the scrolled cells and the run's name was left touching a half-scrolled number.
+        The stylesheet now separates the borders and gives the sticky cell its own, and these
+        controls hold that so the regression cannot come back unnoticed.
+        """
+        css = CSS.read_text(encoding="utf-8")
+        problems, _ = check_a11y.check_stylesheet(css)
+        self.assertEqual([], problems)
+        self.assertIn("border-collapse: separate;", css)
+        self.assertNotIn("border-collapse: collapse;", css)
+        sticky = css[css.index('.table-wrap th[scope="row"]') :]
+        self.assertIn("position: sticky;", sticky)
+        self.assertIn("background-color: var(--container);", sticky)
+        self.assertIn("border-right: 1px solid var(--steel);", sticky)
+
+    def test_negative_a_collapsed_border_on_the_sticky_table_fails(self) -> None:
+        problems = self.problems(
+            lambda css: css.replace("border-collapse: separate;", "border-collapse: collapse;", 1)
+        )
+        self.assertTrue(
+            any(
+                "a collapsed border belongs to the table" in problem for problem in problems
+            ),
+            problems,
+        )
+
+    def test_negative_a_sticky_heading_with_no_border_of_its_own_fails(self) -> None:
+        problems = self.problems(
+            lambda css: css.replace(
+                '  z-index: 2;\n  background-color: var(--container);\n'
+                "  border-right: 1px solid var(--steel);\n}",
+                "  z-index: 2;\n  background-color: var(--container);\n}",
+                1,
+            )
+        )
+        self.assertTrue(
+            any("sets no border of its own" in problem for problem in problems), problems
+        )
+
+    def test_negative_a_see_through_sticky_ground_fails(self) -> None:
+        problems = self.problems(
+            lambda css: css.replace(
+                '  z-index: 2;\n  background-color: var(--container);',
+                "  z-index: 2;\n  background-color: rgba(17, 30, 56, 0.5);",
+                1,
+            )
+        )
+        self.assertTrue(
+            any("sets no opaque background-color" in problem for problem in problems), problems
+        )
+
     def test_negative_no_reduced_motion_block_fails(self) -> None:
         problems = self.problems(
             lambda css: css.replace("@media (prefers-reduced-motion: reduce)", "@media screen", 1)

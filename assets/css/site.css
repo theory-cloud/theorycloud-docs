@@ -435,9 +435,15 @@ dd {
   margin: 0 0 var(--space-4);
 }
 
+/* Each cell owns its own border and the table does not collapse them. A collapsed border
+   belongs to the table rather than to the cell that carries it, so at 320 px — where a wide
+   table scrolls inside its own container — the sticky run column's dividers travel away with
+   the scrolled cells and the run's name is left touching a half-scrolled number. With separate
+   borders the sticky cell keeps its own edge at every scroll position. */
 table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   background-color: var(--container);
   color: var(--ice-white);
   font-size: 1rem;
@@ -455,10 +461,20 @@ th,
 td {
   text-align: left;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--steel);
+  border-right: 1px solid var(--steel);
+  border-bottom: 1px solid var(--steel);
   background-color: var(--container);
   color: var(--ice-white);
   vertical-align: top;
+}
+
+/* The table's own outer edge: the top of the header row and the left of the first column. */
+thead th {
+  border-top: 1px solid var(--steel);
+}
+
+tr > :first-child {
+  border-left: 1px solid var(--steel);
 }
 
 th {
@@ -467,11 +483,15 @@ th {
 
 /* At 320 px a six-column sample table scrolls sideways inside its own container; the row's
    own heading stays in view so the reader never has to scroll back to see which run a price
-   belongs to. The cell's ground is already opaque (the container colour on `th`). */
+   belongs to. The cell paints an opaque ground above the cells that scroll under it, and it
+   carries its own right-hand border, so the run's name and the number beside it never run
+   together at any scroll position. */
 .table-wrap th[scope="row"] {
   position: sticky;
   left: 0;
-  z-index: 1;
+  z-index: 2;
+  background-color: var(--container);
+  border-right: 1px solid var(--steel);
 }
 
 label {

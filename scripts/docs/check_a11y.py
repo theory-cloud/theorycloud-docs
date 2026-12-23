@@ -86,6 +86,75 @@ def resolve(value: str, colours: dict[str, str]) -> str | None:
     return None
 
 
+def check_sticky_column(css: str, colours: dict[str, str], problems: list[str]) -> None:
+    """The sticky run-identifier column keeps its own ground and owns its own dividers.
+
+    At 320 CSS px a six-column sample table scrolls sideways inside its own container and the
+    row's own heading stays in view, so a reader never has to scroll back to see which run a
+    price belongs to. Two properties make that readable and neither is visible to a check of the
+    markup:
+
+      * the sticky cell paints an opaque ground (an unresolvable or see-through background lets
+        the cells that scroll under it show through the run's name);
+      * the sticky cell owns its border and the table does not collapse borders, because a
+        collapsed border belongs to the table: as soon as the container scrolls it travels away
+        with the scrolled cells and the run's name is left touching a half-scrolled number.
+    """
+    sticky: dict[str, str] | None = None
+    collapse = ""
+    # The comments in this stylesheet sit directly above the rule they explain, so they ride
+    # along in the selector text a rule match carries; they are read as prose here, not as part
+    # of a selector.
+    uncommented = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+    for match in RULE.finditer(uncommented):
+        selector = " ".join(match.group(1).split())
+        if selector.startswith("@"):
+            continue
+        declarations = {
+            name.strip().lower(): value.strip()
+            for name, value in DECLARATION.findall(match.group(2))
+        }
+        if selector == "table":
+            collapse = declarations.get("border-collapse", "").strip()
+        if 'th[scope="row"]' in selector and declarations.get("position", "").strip() == "sticky":
+            sticky = declarations
+    if sticky is None:
+        problems.append(
+            "stylesheets: no rule makes `th[scope=\"row\"]` sticky, so the row's own heading "
+            "leaves view as its table scrolls sideways"
+        )
+        return
+    if resolve(sticky.get("background-color", ""), colours) is None:
+        problems.append(
+            "stylesheets: the sticky `th[scope=\"row\"]` rule sets no opaque background-color "
+            f"({sticky.get('background-color', 'none')!r}); the cells that scroll under it would "
+            "show through the run's own heading"
+        )
+    zindex = sticky.get("z-index", "").strip()
+    try:
+        if int(zindex) < 1:
+            raise ValueError(zindex)
+    except ValueError:
+        problems.append(
+            f"stylesheets: the sticky `th[scope=\"row\"]` rule sets z-index {zindex!r}; the run's "
+            "own heading has to paint above the cells that scroll under it"
+        )
+    if not any(name in sticky for name in ("border", "border-right")):
+        problems.append(
+            "stylesheets: the sticky `th[scope=\"row\"]` rule sets no border of its own; the "
+            "divider between the run's name and the column beside it has to belong to the sticky "
+            "cell, not to the table"
+        )
+    if collapse != "separate":
+        problems.append(
+            "stylesheets: the table sets border-collapse: "
+            f"{collapse or 'auto'!r}; a collapsed border belongs to the table, so it travels "
+            "away with the scrolled cells and the sticky column loses its dividers as soon as "
+            "the container scrolls — border-collapse: separate with the border on the cell "
+            "keeps them"
+        )
+
+
 def check_stylesheet(css: str) -> tuple[list[str], dict]:
     problems: list[str] = []
     colours = palette(css)
@@ -146,6 +215,7 @@ def check_stylesheet(css: str) -> tuple[list[str], dict]:
                     f"stylesheets: the rule `{selector}` sets {name}: {value}, wider than "
                     f"{REFLOW_FLOOR_PX} CSS px; the page would scroll sideways at 320 px"
                 )
+    check_sticky_column(css, colours, problems)
     if "prefers-reduced-motion: reduce" not in css:
         problems.append(
             "stylesheets: no `@media (prefers-reduced-motion: reduce)` block; a reader who "

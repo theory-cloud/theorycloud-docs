@@ -121,7 +121,7 @@ jobs:
       # the presentation check — need it built first, so this job builds it the way the checks
       # job does. Nothing here deploys or publishes: the build is a local artifact.
       - name: Set up Ruby and Bundler
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.3.12"
           bundler: "2.5.22"

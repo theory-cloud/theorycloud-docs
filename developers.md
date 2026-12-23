@@ -13,7 +13,7 @@ description: "Reproduce both cost rankings from a synthetic CSV fixture in your 
 
   <p class="claim" data-claim="developers-boundary">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     This page asks for nothing: no intake form, no account to create in this preview, no upload
     and no connection to your repository. Everything it needs is a CSV of two rows you can type
     or paste, and a tool you already have. The fixture is synthetic, and the numbers below are
@@ -76,7 +76,7 @@ B,120,150,75</textarea>
 
   <p class="claim" data-claim="developers-per-generated" data-winner="B">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     Per generated clip, <strong>B wins at $0.80</strong> against $1.20 for A.
   </p>
 
@@ -111,12 +111,14 @@ B,120,150,75</textarea>
 
   <p class="claim" data-claim="developers-per-accepted" data-winner="A">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     Per accepted clip, <strong>A wins at $1.33</strong> against $1.60 for B.
   </p>
 
-  <p class="muted">Both numbers are correct. They answer different questions, and a report that
-  shows one of them has told you which metric it counts.</p>
+  <p class="muted">Both numbers are correct. They answer different questions. A report that
+  matches one of these results <strong>suggests</strong> which metric it counts; it does not
+  establish it. Only the metric's own definition confirms that, so check the definition before
+  you rely on the number.</p>
 </section>
 
 <section class="panel" id="before-code" aria-labelledby="before-heading">
@@ -129,8 +131,8 @@ B,120,150,75</textarea>
   <ol>
     <li>Read the metric's own definition in your report: is the denominator every clip produced,
     or only the clips that were accepted?</li>
-    <li>Reproduce both numbers above in your tool. If the amounts match, check the report's
-    metric definition before changing code.</li>
+    <li>Reproduce both numbers above in your tool. If the amounts match, that suggests the
+    metric; check the report's metric definition before changing any code.</li>
     <li>Check what happens in your report when a clip has no score, or none are accepted. A
     different ranking may reflect a different metric, not a defect.</li>
   </ol>
@@ -146,17 +148,17 @@ B,120,150,75</textarea>
 
   <p class="claim" data-claim="developers-workspace-access">
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-    <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
     The next step after this diagnostic would be an optional workspace connection, so that a
     specialist could look at your workflow with you. <strong>Workspace connection is not offered
     in this preview.</strong> Signing in is not offered in this preview either, so this page
     carries no link, no form and no address for it, and no support path is published. Owner of
-    that step: the operator.
+    that step: the people who run Theory Cloud.
   </p>
 
   <p class="claim" data-claim="developers-does-not-prove">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     What this diagnostic does not prove: the fixture is synthetic, so it says nothing about your
     workloads, your costs or any model's quality; it does not check your report against live data;
     and matching these two numbers does not establish that your report is correct in any other

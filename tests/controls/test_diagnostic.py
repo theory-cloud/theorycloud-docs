@@ -98,5 +98,69 @@ class TestThePage(unittest.TestCase):
         )
 
 
+class TestWhatAMatchEstablishes(unittest.TestCase):
+    """Product's round-4 finding: the page contradicted its own next instruction.
+
+    Two rankings are both correct on the same two rows. A report that matches one of them points
+    at a metric; only the metric's own definition confirms it. The page said a report showing one
+    of them "has told you which metric it counts", and then told the reader to check the
+    definition. A match suggests; it does not establish.
+    """
+
+    OVERCLAIM = "has told you which metric it counts"
+
+    def broken(self, old, new: str = "") -> list[str]:
+        pairs = old if isinstance(old, list) else [(old, new)]
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "developers.md"
+            shutil.copyfile(PAGE, copy)
+            text = copy.read_text(encoding="utf-8")
+            for before, after in pairs:
+                self.assertIn(before, text)
+                text = text.replace(before, after, 1)
+            copy.write_text(text, encoding="utf-8")
+            return diagnostic.check(copy, FIXTURE)
+
+    def test_the_page_says_a_match_suggests_the_metric(self) -> None:
+        text = PAGE.read_text(encoding="utf-8")
+        self.assertNotIn(self.OVERCLAIM, text)
+        self.assertIn("suggests</strong> which metric it counts; it does not", text)
+        self.assertIn("check the definition before", text)
+        self.assertEqual([], diagnostic.check(PAGE, FIXTURE))
+
+    def test_negative_the_overclaim_sentence_fails(self) -> None:
+        problems = self.broken(
+            "it does not\n  establish it.",
+            f"and a report that shows one of them {self.OVERCLAIM}.",
+        )
+        self.assertTrue(
+            any("a matching result settles the metric" in problem for problem in problems),
+            problems,
+        )
+
+    def test_negative_a_page_that_does_not_say_a_match_suggests_fails(self) -> None:
+        problems = self.broken(
+            "suggests</strong> which metric it counts", "confirms</strong> which metric it counts"
+        )
+        self.assertTrue(
+            any("no paragraph says a matching result suggests" in problem for problem in problems),
+            problems,
+        )
+
+    def test_negative_a_page_that_does_not_send_the_reader_to_the_definition_fails(self) -> None:
+        problems = self.broken([
+            ("so check the definition before\n  you rely on the number.", "so the number is all you need."),
+            ("check the report's metric definition before changing any code.",
+             "change the code straight away."),
+            ("Read the metric's own definition in your report:",
+             "Look at the numbers in your report:"),
+        ])
+        self.assertTrue(
+            any("does not send the reader to the metric's own definition" in problem
+                for problem in problems),
+            problems,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

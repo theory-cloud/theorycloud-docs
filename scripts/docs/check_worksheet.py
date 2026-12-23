@@ -33,6 +33,12 @@ What is checked:
     — the price if every unscored clip qualifies to the price if none of them do — and a
     claim that the range falls on both sides of the other run's price is checked against the
     other run's price, because that is the reason the page gives for withholding the ranking;
+  * the one sentence that says how many of the unscored clips would have to qualify for the two
+    runs to tie — and how many for the cheaper run to change — is re-derived from the page's own
+    figures: the count the sentence names is the count the table's spend, the table's
+    qualifying clips and the other run's price give, the price at that count equals the other
+    run's price, one more qualifying clip is cheaper than it, and the page says the same thing
+    in the written-out panel and in the take-away text a reader copies;
   * no two case tables carry the same case name in their caption: the panel is matched to a
     table by that name, so a repeated name would leave the earlier table unchecked;
   * the page offers nothing to save and nothing to send: no form, no script, no storage call
@@ -111,6 +117,30 @@ RANGE = re.compile(r"\blies between \$(?P<high>\d+\.\d\d) and \$(?P<low>\d+\.\d\
 STRADDLE = re.compile(
     r"\bon both sides of (?P<run>[A-Za-z0-9]+)'s \$(?P<price>\d+\.\d\d)"
 )
+
+# The one sentence that says where the withheld comparison turns: how many of the unscored clips
+# would have to qualify for the two runs to cost the same, and how many for the run with the
+# missing scores to become the cheaper one. It is the sentence a reader asks for after reading
+# the range, so its numbers are re-derived from the page's own figures rather than trusted, and
+# the count it names in words is compared with the count the arithmetic gives.
+TIE_SENTENCE = (
+    "If five of the ten unscored clips qualify, the runs tie. "
+    "If six or more qualify, A becomes cheaper."
+)
+TIE_SENTENCE_PARTS = re.compile(
+    r"If (?P<tie>[a-z]+) of the ten unscored clips qualify, the runs tie\. "
+    r"If (?P<cheaper>[a-z]+) or more qualify, (?P<run>[A-Za-z0-9]+) becomes cheaper\."
+)
+NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+}
+# The written-out panel and the take-away box a reader copies have to carry the same turning
+# point as the sentence above, in their own words, or a reader who copies the page copies a
+# comparison that stops one step short of its answer.
+PANEL_TIE = re.compile(r"(?i)\bthe runs tie\b[^.]*|\bso the runs tie\b")
+PANEL_CHEAPER = re.compile(r"(?i)\bA is cheaper\b|\bA becomes cheaper\b|\bmakes A cheaper\b")
+TAKEAWAY = re.compile(r"<textarea\b[^>]*\bid=\"takeaway-text\"[^>]*>(?P<body>.*?)</textarea>", re.S)
 
 
 def text_of(fragment: str) -> str:
@@ -395,6 +425,131 @@ def check_panel(text: str, cases: dict[str, list[dict]], problems: list[str]) ->
         problems.append(f"the panel writes out the case {name!r} and no table carries it")
 
 
+def squeezed(fragment: str) -> str:
+    return re.sub(r"\s+", " ", fragment)
+
+
+def check_tie_threshold(text: str, cases: dict[str, list[dict]], problems: list[str]) -> None:
+    """The turning point the page states after the range, re-derived from its own figures.
+
+    The missing-score case withholds the ranking, and the reader's next question is the fair
+    one: how many of the unscored clips would have to qualify for the comparison to turn? The
+    page answers it in one sentence. That sentence is copy, so the numbers in it are re-derived
+    here — from the table's spend, the table's qualifying clips and the other run's price — and
+    the words are compared with the numbers. The written-out panel and the take-away text a
+    reader copies have to carry the same turning point, or the page a reader copies stops one
+    step short of the page they read.
+    """
+    normal = squeezed(text)
+    found = normal.count(squeezed(TIE_SENTENCE))
+    if found != 1:
+        problems.append(
+            f"the page carries the sentence about how many unscored clips would have to qualify "
+            f"{found} time(s); it states the turning point once and needs to carry it exactly once"
+        )
+
+    rows = cases.get("Some scores missing") or []
+    incomplete = [row for row in rows if row["unscored"]]
+    complete = [
+        row for row in rows if not row["unscored"] and str(row["cost"]).startswith("$")
+    ]
+    if not incomplete or not complete:
+        problems.append(
+            "the missing-score case has no run with a missing score beside a run that states a "
+            "price, so the turning point has no figures to be checked against"
+        )
+        return
+    row, other = incomplete[0], complete[0]
+    run = row["run"]
+    spend = Decimal(row["spend"])
+    qualifying = Decimal(row["scored"])
+    unscored = Decimal(row["unscored"])
+    other_price = Decimal(str(other["cost"]).lstrip("$"))
+
+    tie = spend / other_price - qualifying
+    if tie != tie.to_integral_value() or tie <= 0:
+        problems.append(
+            f"case Some scores missing: run {run}'s {row['spend']} over {other_price} less its "
+            f"{row['scored']} qualifying clips is {tie}, which is not a count of the "
+            f"{row['unscored']} unscored clips, so the runs cannot be made to tie"
+        )
+        return
+    tie_at = int(tie)
+    cheaper_at = tie_at + 1
+    if tie_at > unscored:
+        problems.append(
+            f"case Some scores missing: run {run} would need {tie_at} qualifying unscored clips "
+            f"to tie and it has {unscored}"
+        )
+        return
+    if cheaper_at > unscored:
+        problems.append(
+            f"case Some scores missing: run {run} needs {cheaper_at} qualifying unscored clips "
+            f"to be cheaper and it has {unscored}, so the page cannot promise a cheaper price"
+        )
+        return
+
+    tied = (spend / (qualifying + tie_at)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    cheaper = (spend / (qualifying + cheaper_at)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if tied != other_price:
+        problems.append(
+            f"case Some scores missing: run {run} with {tie_at} of the {unscored} unscored clips "
+            f"qualifying costs ${tied} and run {other['run']} costs ${other_price}, so the runs "
+            "do not tie there"
+        )
+    if not cheaper < other_price:
+        problems.append(
+            f"case Some scores missing: run {run} with {cheaper_at} of the {unscored} unscored "
+            f"clips qualifying costs ${cheaper} and run {other['run']} costs ${other_price}, so "
+            f"{cheaper_at} qualifying does not make run {run} cheaper"
+        )
+    if not (spend / qualifying) > other_price:
+        problems.append(
+            f"case Some scores missing: run {run} with none of its unscored clips qualifying "
+            f"costs ${(spend / qualifying).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)}, "
+            f"which is not above run {other['run']}'s ${other_price}; the range the page prints "
+            "would not straddle it"
+        )
+
+    parts = TIE_SENTENCE_PARTS.search(normal)
+    if parts:
+        named_tie = NUMBER_WORDS.get(parts.group("tie"))
+        named_cheaper = NUMBER_WORDS.get(parts.group("cheaper"))
+        if named_tie != tie_at:
+            problems.append(
+                f"the sentence says {parts.group('tie')!r} of the unscored clips make the runs "
+                f"tie and the page's own figures say {tie_at}"
+            )
+        if named_cheaper != cheaper_at:
+            problems.append(
+                f"the sentence says {parts.group('cheaper')!r} qualifying makes a run cheaper "
+                f"and the page's own figures say {cheaper_at}"
+            )
+        if parts.group("run") != run:
+            problems.append(
+                f"the sentence says run {parts.group('run')!r} becomes cheaper and the run with "
+                f"the missing score is {run!r}"
+            )
+    elif found:
+        problems.append(
+            "the sentence about the turning point is on the page in words this check cannot "
+            "read, so its counts cannot be compared with the page's figures"
+        )
+
+    panels = PANEL.findall(text)
+    panel = squeezed(text_of(panels[0])) if panels else ""
+    box = TAKEAWAY.search(text)
+    taken = squeezed(text_of(box.group("body"))) if box else ""
+    for where, body in (("the written-out arithmetic panel", panel),
+                        ("the take-away text a reader copies", taken)):
+        if not re.search(r"(?i)\bthe runs tie\b|\bties the runs\b|\bruns tie\b", body):
+            problems.append(f"{where} does not carry the count at which the two runs tie")
+        if not re.search(r"(?i)\bA (?:is|becomes) cheaper\b|\bmakes A cheaper\b", body):
+            problems.append(
+                f"{where} does not carry the count at which run {run} becomes the cheaper run"
+            )
+
+
 def check(page: Path) -> list[str]:
     problems: list[str] = []
     text = page.read_text(encoding="utf-8")
@@ -478,6 +633,7 @@ def check(page: Path) -> list[str]:
         case_rows.pop(empty)
     else:
         check_panel(text, case_rows, problems)
+    check_tie_threshold(text, case_rows, problems)
     return problems
 
 
@@ -500,9 +656,11 @@ def main(argv: list[str] | None = None) -> int:
     print(
         "worksheet: PASS (every case re-computed from the page's own figures: cost per usable "
         "clip, no usable clips at zero qualifying, ranking withheld on a missing score and the "
-        "range the price lies between printed and checked; the written-out arithmetic panel "
-        "agrees with the tables it is written from; no form, no script, no storage and no "
-        "external address)"
+        "range the price lies between printed and checked; the count of unscored clips that "
+        "would tie the runs, and the count that would change the cheaper run, re-derived from "
+        "the same figures and carried in the panel and the take-away text; the written-out "
+        "arithmetic panel agrees with the tables it is written from; no form, no script, no "
+        "storage and no external address)"
     )
     return 0
 

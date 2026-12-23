@@ -13,11 +13,11 @@ description: "Compare two invented video runs by cost per usable clip, with the 
 
   <p class="claim" data-claim="worksheet-boundary">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     This worksheet is a static page. In this preview there is no account to create, nothing to
     upload and no persistence: what you read here is what every visitor reads, and the numbers
     are invented sample data. The arithmetic on this page is re-computed from the page's own
-    figures by a control in this repository.
+    figures by an automatic check, so the numbers you read are the numbers it shows.
   </p>
 </section>
 
@@ -83,7 +83,7 @@ description: "Compare two invented video runs by cost per usable clip, with the 
 
   <p class="claim" data-claim="worksheet-sample-result" data-winner="A">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     At a quality score of at least 4 out of 5, <strong>run A costs $1.33 per usable clip and
     run B costs $1.60</strong>. Run B produced 50 more clips and 15 fewer you could use. Cost per clip
     would have said the opposite: B looks cheaper at $0.80 against $1.20 for A. That is why the
@@ -129,7 +129,7 @@ description: "Compare two invented video runs by cost per usable clip, with the 
 
   <p class="claim" data-claim="worksheet-zero-result" data-winner="withheld">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     Run A has <strong>no usable clips</strong>, so it has no cost per usable clip — and this page
     shows no price for it, because a zero here would read as "free" when it means "nothing
     qualified". No ranking is given either: a comparison that needs a number A does not have is
@@ -175,7 +175,7 @@ description: "Compare two invented video runs by cost per usable clip, with the 
 
   <p class="claim" data-claim="worksheet-missing-result" data-winner="withheld">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     Run B has a complete score, so its cost per usable clip is $1.60. Run A has 70 clips that
     qualified and ten nobody scored, so A's price lies between $1.71 and $1.50 — $1.71 if none
     of the ten qualify, $1.50 if all of them do — and that range falls on both sides of B's
@@ -183,6 +183,8 @@ description: "Compare two invented video runs by cost per usable clip, with the 
     <strong>no price</strong> here and the comparison is <strong>withheld</strong>: no winner.
     A missing score is not a failed clip.
   </p>
+
+  <p>If five of the ten unscored clips qualify, the runs tie. If six or more qualify, A becomes cheaper.</p>
 </section>
 
 <section class="panel" id="check" aria-labelledby="check-heading">
@@ -201,10 +203,11 @@ None qualify · rule: at least 4 out of 5
 
 Some scores missing · rule: at least 4 out of 5
   A: 10 of 100 clips carry no score = A's price lies between $1.71 and $1.50, on both sides of B's $1.60; no price for A, ranking withheld, no winner
-  B: $120 / 75 usable clips = $1.60 on its own, and no winner</pre>
+  B: $120 / 75 usable clips = $1.60 on its own, and no winner
+  If the ten unscored clips qualify: five of them = $120 / 75 = $1.60, so the runs tie; six or more = $120 / 76 = $1.58, so A is cheaper</pre>
 
   <p class="muted">A pocket calculator gives the same numbers. If yours does not, the page is
-  wrong and the operator wants to know.</p>
+  wrong and the people who run Theory Cloud want to know.</p>
 
   <h3>What this doesn't prove</h3>
   <ul>
@@ -232,6 +235,7 @@ B: $120 / 75 accepted = $1.60 per usable clip
 Decision for this sample: A costs less per usable clip
 If none qualify: report "no usable clips" instead of a unit price
 If a score is missing: withhold the ranking
+If the ten unscored were filled in: five qualifying ties the runs, six or more makes A cheaper
 No customer data or credentials are included.
 Sample scores are fictional. Nothing was uploaded, generated or measured.</textarea>
 

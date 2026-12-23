@@ -295,5 +295,89 @@ class TestTheWrittenOutArithmetic(unittest.TestCase):
         )
 
 
+class TestTheTurningPoint(unittest.TestCase):
+    """Product's round-4 question: how many of the unscored clips would have to qualify?
+
+    The missing-score case withholds the ranking and prints the range; the reader's next
+    question is the fair one. The page answers it in one sentence, and the sentence is copy, so
+    the counts in it are re-derived here from the page's own figures.
+    """
+
+    SENTENCE = (
+        "If five of the ten unscored clips qualify, the runs tie. "
+        "If six or more qualify, A becomes cheaper."
+    )
+
+    def test_the_arithmetic_behind_the_sentence(self) -> None:
+        """The three divisions the sentence rests on, at the page's own figures."""
+        self.assertEqual("$1.60", worksheet.cost_per_usable(120, 75, 0))
+        self.assertLess(
+            worksheet.cost_per_usable(120, 76, 0), "$1.60",
+            "six qualifying unscored clips must make run A cheaper",
+        )
+        self.assertGreater(
+            worksheet.cost_per_usable(120, 70, 0), "$1.60",
+            "with none of the ten qualifying, run A is dearer than run B",
+        )
+
+    def test_the_sentence_is_on_the_page_once_and_its_counts_are_re_derived(self) -> None:
+        text = re.sub(r"\s+", " ", PAGE.read_text(encoding="utf-8"))
+        self.assertEqual(1, text.count(self.SENTENCE))
+        problems = worksheet.check(PAGE)
+        self.assertEqual([], problems)
+
+    def broken(self, old: str, new: str) -> list[str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "worksheet.md"
+            shutil.copyfile(PAGE, copy)
+            text = copy.read_text(encoding="utf-8")
+            self.assertIn(old, text)
+            copy.write_text(text.replace(old, new, 1), encoding="utf-8")
+            return worksheet.check(copy)
+
+    def test_negative_a_wrong_tie_count_fails(self) -> None:
+        problems = self.broken("five of the ten unscored clips qualify", "four of the ten unscored clips qualify")
+        self.assertTrue(
+            any("the page's own figures say 5" in problem for problem in problems), problems
+        )
+
+    def test_negative_a_wrong_cheaper_count_fails(self) -> None:
+        problems = self.broken("If six or more qualify", "If seven or more qualify")
+        self.assertTrue(
+            any("the page's own figures say 6" in problem for problem in problems), problems
+        )
+
+    def test_negative_the_sentence_missing_fails(self) -> None:
+        problems = self.broken(
+            "qualify, the runs tie.", "qualify, the two runs are level."
+        )
+        self.assertTrue(
+            any("time(s); it states the turning point once" in problem for problem in problems),
+            problems,
+        )
+
+    def test_negative_the_panel_without_the_turning_point_fails(self) -> None:
+        problems = self.broken(
+            "\n  If the ten unscored clips qualify: five of them = $120 / 75 = $1.60, so the runs tie; six or more = $120 / 76 = $1.58, so A is cheaper",
+            "",
+        )
+        self.assertTrue(
+            any("arithmetic panel does not carry the count at which the two runs tie" in problem
+                for problem in problems),
+            problems,
+        )
+
+    def test_negative_the_take_away_without_the_turning_point_fails(self) -> None:
+        problems = self.broken(
+            "If the ten unscored were filled in: five qualifying ties the runs, six or more makes A cheaper\n",
+            "",
+        )
+        self.assertTrue(
+            any("take-away text a reader copies does not carry the count" in problem
+                for problem in problems),
+            problems,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

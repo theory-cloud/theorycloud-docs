@@ -65,7 +65,7 @@ description: "Reproduce both cost rankings from a synthetic CSV fixture in your 
 
   <p class="claim" data-claim="developers-boundary">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     This page asks for nothing: no intake form, no account to create in this preview, no upload
     and no connection to your repository. Everything it needs is a CSV of two rows you can type
     or paste, and a tool you already have. The fixture is synthetic, and the numbers below are
@@ -128,7 +128,7 @@ B,120,150,75</textarea>
 
   <p class="claim" data-claim="developers-per-generated" data-winner="B">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     Per generated clip, <strong>B wins at $0.80</strong> against $1.20 for A.
   </p>
 
@@ -163,12 +163,14 @@ B,120,150,75</textarea>
 
   <p class="claim" data-claim="developers-per-accepted" data-winner="A">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     Per accepted clip, <strong>A wins at $1.33</strong> against $1.60 for B.
   </p>
 
-  <p class="muted">Both numbers are correct. They answer different questions, and a report that
-  shows one of them has told you which metric it counts.</p>
+  <p class="muted">Both numbers are correct. They answer different questions. A report that
+  matches one of these results <strong>suggests</strong> which metric it counts; it does not
+  establish it. Only the metric's own definition confirms that, so check the definition before
+  you rely on the number.</p>
 </section>
 
 <section class="panel" id="before-code" aria-labelledby="before-heading">
@@ -181,8 +183,8 @@ B,120,150,75</textarea>
   <ol>
     <li>Read the metric's own definition in your report: is the denominator every clip produced,
     or only the clips that were accepted?</li>
-    <li>Reproduce both numbers above in your tool. If the amounts match, check the report's
-    metric definition before changing code.</li>
+    <li>Reproduce both numbers above in your tool. If the amounts match, that suggests the
+    metric; check the report's metric definition before changing any code.</li>
     <li>Check what happens in your report when a clip has no score, or none are accepted. A
     different ranking may reflect a different metric, not a defect.</li>
   </ol>
@@ -198,17 +200,17 @@ B,120,150,75</textarea>
 
   <p class="claim" data-claim="developers-workspace-access">
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-    <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
     The next step after this diagnostic would be an optional workspace connection, so that a
     specialist could look at your workflow with you. <strong>Workspace connection is not offered
     in this preview.</strong> Signing in is not offered in this preview either, so this page
     carries no link, no form and no address for it, and no support path is published. Owner of
-    that step: the operator.
+    that step: the people who run Theory Cloud.
   </p>
 
   <p class="claim" data-claim="developers-does-not-prove">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     What this diagnostic does not prove: the fixture is synthetic, so it says nothing about your
     workloads, your costs or any model's quality; it does not check your report against live data;
     and matching these two numbers does not establish that your report is correct in any other
@@ -265,10 +267,16 @@ maturity label with its date and an evidence class:
 ```html
 <p class="claim" data-claim="home-cost-availability">
   <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-  <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
   Cost: unknown. …
 </p>
 ```
+
+A badge carries its class in the `data-evidence` attribute the lint reads, and its words are
+written for the reader: `Checked locally` for `local` — we built it and checked it here on the
+date the label carries — and `Read, not tested here` for `discovery` — it comes from what we
+have read, and we have not been able to test it here. The internal class names are the
+inventory's, not the page's: a reader reads what we checked and how we know, not a taxonomy.
 
 The five labels are `live-self-service`, `assisted`, `limited`, `lab-only` and `unavailable`;
 the four evidence classes are the same as everywhere else in this repository. `docs/claims.yaml`
@@ -556,27 +564,23 @@ control. The page states the status in words and names the owner of the next rea
 ---
 layout: default
 title: "The Aspiring Ethos"
-description: "Theory Cloud's foundational text in the operator's own words: the canonical Aspiring Ethos, rendered as a document, with the original file and a mechanical fidelity check."
+description: "Theory Cloud's foundational text in its author's own words: the canonical Aspiring Ethos, rendered as a document, with the original file and a mechanical fidelity check."
 ---
 
 <section class="prose" aria-labelledby="ethos-heading">
   <p class="eyebrow">Foundational principles / the agentic layer</p>
   <h1 id="ethos-heading">The Aspiring Ethos</h1>
 
-  <p class="lede">Theory Cloud's foundational text, in the operator's own words, presented
-  here as a document you can read.</p>
+  <p class="lede">Theory Cloud's foundational text, in the words of the people who wrote it,
+  presented here as a document you can read.</p>
 
   <p class="claim" data-claim="ethos-verbatim">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
-    The article below is operator-authored and is reproduced exactly as authored: not edited,
-    not paraphrased and not reordered. A committed control in this repository compares the
-    canonical source printed on this page with the vendored copy of the written text, and
-    fails the build on a one-byte difference.
+    <span class="badge" data-evidence="local">Checked locally</span>
+    The article below is reproduced exactly as it was written: not edited, not paraphrased and
+    not reordered. Its section headings are the document's own, and the file it was written in
+    is offered as authored at the end of the page.
   </p>
-
-  <p class="muted">The section headings are the document's own. The original file is offered
-  as authored, separately, at the end of the page.</p>
 </section>
 
 {% ethos_article %}
@@ -585,12 +589,23 @@ description: "Theory Cloud's foundational text in the operator's own words: the 
   <h2 id="canonical-heading">The original file</h2>
 
   <p>The document is served twice on purpose, and neither copy is edited: as the article
-  above, and as the file it was authored in.</p>
+  above, and as the file it was written in.</p>
 
   <p><a class="action-tertiary" href="/ethos/THE_ASPIRING_ETHOS.md">Download the original file</a></p>
 
   <details>
-    <summary>The original file as authored, with the document's own markup</summary>
+    <summary>Original text and verification</summary>
+    <h2 id="provenance-heading">Where this text comes from</h2>
+
+    <p>A copy of the authoring source is kept with this site, and the text printed below is
+    compared against it every time the site is built. The comparison is mechanical: the two are
+    compared character by character, and a difference of a single character stops the site from
+    being built. The article above is rendered from that same copy, so the two cannot drift
+    apart.</p>
+
+    <p class="muted">The authoring source lives outside this site and is not reachable from a
+    build. Keeping the copy here and the page in step with it is a separate, deliberate step;
+    the command that does it reports any difference it finds and never rewrites the source.</p>
 <pre id="ethos-canonical" markdown="0" data-quoted="operator-authored">
 **![Theory Cloud brand icon][image1]  THEORY CLOUD**
 
@@ -820,21 +835,6 @@ We will build agents that help people take the next responsible step. We will ma
 
 [image1]: &lt;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAhCAYAAABX5MJvAAACWklEQVR4Xu3V+VITQRDHcZ7IExWRQwUPPMD7QBISAgGSEG4CEbxRVLzvGxX0NXwLH+fn9Hb3ZthQWFb18odF/5mkMp/ame9sTc3mxDw7vwG7l4C6T0D0u1hny09g+zIQAL4wYN/7DULQ4lt/MKD2KwP2fmRA05uYEbS4AnZ8Z8CezwxoeMeAAy9jRChg2woDdi0xoP4DA5pfM6D1WUyItQB1EcBBARx5EgPCB9ABDAB0AB2g8a0AXgCHCPAYOLZojPAPYLSAJgfY/0oAT4GjBHgInLxvjAgLEEBYgABanlcDOu4aIlYVIICwAAEcJsAj4DgBFoBTDnDmthGiqgABNEuCrQRwB7CNAA+AdgLMA2cd4PwNI8S6CSpgMQK4xYBL14wQWgAB/AI0QQKccPvffg84LYALBJgDrlw1QPgFEMAvQBMkQAcB7gDnCHAduEyAMpCcNkBEAS2RBAMAHUAC3AQuEmAW6BJAetIAoS8hTVALCBJcEAAdQAK4/e8UQHeJAb1jBgh9CQUAr4AgwfkKgA5gp9v/xAwDeiYY0D9sgNgcnTBBugP+kmBmHOgbAQaKQC4PDA0Cw/0G2/EvCWYFkFdAFhjrNUBoggoIEvQAKS/BwSEBDAAjAphMGyBoqAC9AzTBpCSY8RLM54CiAMYzDCgljRD+HaAJpiXBrJdg0e3/aB8DplLAtAOUu4wQNCFgavUdQFugv1kLYIqgSRGAChhlQK4AFHKVRSZ6GDCTqADKCfz2/8NkCBAkWKhOsNQdAVg/BX80QS1AP/cXjxXgjwP88hPc0MX/y/kDvVHGQAX7HcoAAAAASUVORK5CYII=&gt;</pre>
   </details>
-</section>
-
-<section class="prose" id="provenance" aria-labelledby="provenance-heading">
-  <h2 id="provenance-heading">Where this text comes from</h2>
-
-  <p>A vendored copy of the authoring source is committed in this repository, and the
-  canonical source printed on this page is compared against it on every build. The comparison
-  is mechanical: the bytes of that block are compared with the copy in the repository, and a
-  difference of a single byte fails the build. The article above is rendered from that same
-  copy, so it cannot drift from it.</p>
-
-  <p class="muted">The authoring source lives outside this repository and is not reachable
-  from a build. Keeping the vendored copy and the page in step with it is a local step on the
-  host that holds the source, documented in the repository's own instructions; the command
-  reports any drift it finds and never rewrites the source.</p>
 
   <p class="muted">Back to the <a href="/">homepage</a>.</p>
 </section>
@@ -844,7 +844,7 @@ We will build agents that help people take the next responsible step. We will ma
 ---
 layout: default
 title: "Build more than software"
-description: "Which video run gives you better value? Compare two sample runs, take the calculation with you, and read what this preview offers and what is not settled yet."
+description: "Theory Cloud is building infrastructure that helps people channel intelligence, exercise judgment and sustain what they create. See how that thinking works in one worked example, and what this early preview offers today."
 ---
 
 <section class="split" aria-labelledby="offer-heading">
@@ -852,10 +852,20 @@ description: "Which video run gives you better value? Compare two sample runs, t
     <p class="eyebrow">Theory Cloud · For builders and teams</p>
     <h1 id="offer-heading">Build more than software</h1>
 
-    <p class="lede">Our goal is to help you build something useful, and to leave your team able
-    to change it later.</p>
+    <p class="lede">Work with specialized AI agents to turn ideas into useful software, improve
+    what you already have, and keep your team capable of changing it as the world changes.</p>
 
-    <h2 id="question-heading">Which video run gives you better value?</h2>
+    <p>The aim is bigger than a better first draft. Theory Cloud is building infrastructure that
+    helps people channel intelligence, exercise judgment and sustain what they create — a
+    specialist agent working beside a person, on the idea, on the software it turns into, and on
+    the reasoning a team needs to change it a year later.</p>
+
+    <p><strong>Framecheck is a worked example</strong> of that approach: two claims weighed
+    against the evidence behind them and the trade-off between them. It is a demonstration of
+    the thinking, not the definition of Theory Cloud, and this site is not a video
+    cost-analysis service.</p>
+
+    <h2 id="example-question">The example, in one sentence: which video run gives you better value?</h2>
 
     <nav class="actions" aria-label="Ways to start">
       <a class="action-primary" href="/worksheet/">Try an example</a>
@@ -871,8 +881,8 @@ description: "Which video run gives you better value? Compare two sample runs, t
   </div>
 
   <section class="panel" id="example" aria-labelledby="example-heading">
-    <p class="eyebrow">Worked example · invented data</p>
-    <h2 id="example-heading">The example, in one table</h2>
+    <p class="eyebrow">Worked example · Framecheck · invented data</p>
+    <h2 id="example-heading">Framecheck, in one table</h2>
 
     <p class="claim" data-claim="home-worked-example">
       The outcome first: at a quality score of at least 4 out of 5, <strong>run A costs $1.33
@@ -880,7 +890,7 @@ description: "Which video run gives you better value? Compare two sample runs, t
       produced more clips — 150 against 100 — and fewer you could use. More output is not the
       same as better value.
       <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-      <span class="badge" data-evidence="local">Evidence: local</span>
+      <span class="badge" data-evidence="local">Checked locally</span>
     </p>
 
     <div class="table-wrap">
@@ -931,12 +941,16 @@ description: "Which video run gives you better value? Compare two sample runs, t
   <p class="eyebrow">The preview, in plain terms</p>
   <h2 id="what-heading">What this preview offers, and what is not settled</h2>
 
+  <p>This preview is early, and it is smaller than the platform described above. Where a reader
+  could otherwise assume more than the pages deliver, the page says so in words instead of
+  letting a blank space stand for an answer. This list is what you can read here today.</p>
+
   <p class="claim" data-claim="home-offer">
     This preview offers two things: a worksheet you can check with a pocket calculator, and a
     developer guide you can reproduce in your own tool. Nothing here asks for an account, an
     upload or a description of your idea.
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
   </p>
 
   <p class="claim" data-claim="home-account-path">
@@ -944,14 +958,15 @@ description: "Which video run gives you better value? Compare two sample runs, t
     nothing on this site asks you to make an account. Whether Theory Cloud will offer accounts
     at all is not confirmed.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-    <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
   </p>
 
   <p class="claim" data-claim="home-cost-availability">
     <strong>Cost is unknown, and so is availability.</strong> This page carries no price and
-    no launch date, and no launch has been announced. Who owns those facts: the operator.
+    no launch date, and no launch has been announced. Who owns those facts: the people who run
+    Theory Cloud.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-    <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
   </p>
 
   <p class="claim" data-claim="home-assistant-intent">
@@ -960,14 +975,14 @@ description: "Which video run gives you better value? Compare two sample runs, t
     your team needs for the next change. Which assistant hosts are supported is
     <strong>unknown</strong>: no host is named here, and no support route is offered.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-    <span class="badge" data-evidence="discovery">Evidence: discovery</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
   </p>
 
   <p class="claim" data-claim="home-learning-path">
     The step-by-step guide is not written yet: its pages arrive in a later stage. Until they do,
     the worked example above is the way in, and nothing here links to a page that is not there.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
   </p>
 </section>
 
@@ -975,21 +990,21 @@ description: "Which video run gives you better value? Compare two sample runs, t
   <h2 id="limits-heading">Trust and limits</h2>
 
   <p class="claim" data-claim="home-ethos">
-    What Theory Cloud says it is for is written down by the operator, in
-    <a href="/ethos/">the Aspiring Ethos</a>. It is hosted verbatim — not summarised here, not
-    paraphrased — and a check in this repository fails the build on a one-byte difference
-    between the page and the copy it vendors.
+    What Theory Cloud says it is for is written down in
+    <a href="/ethos/">the Aspiring Ethos</a>, in the words of the people who run Theory Cloud.
+    It is hosted verbatim — not summarised here, not paraphrased — and an automatic check stops
+    this site being built if a single character on the page differs from the original text.
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
   </p>
 
   <p class="claim" data-claim="home-trust-limits">
-    This build is a preview: it is built and checked in this repository, and no public address
-    serves it. These are static pages — nothing of ours runs behind them, and the page itself
+    This is a preview: a local build, checked before you see it, that no public address serves
+    yet. These are static pages — nothing of ours runs behind them, and the page itself
     sends nothing anywhere. The pages load no analytics, no third-party script and no font from
     another site.
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
   </p>
 
   <ul class="muted">
@@ -1017,8 +1032,16 @@ description: "Which video run gives you better value? Compare two sample runs, t
     says which, and names who owns the next step.</dd>
   </dl>
 
-  <p class="muted">Who keeps this page true: the operator, who is the one who can change what
-  Theory Cloud says it offers. Where this page cannot answer, it says so.</p>
+  <h3 id="evidence-vocabulary">How we know what a label rests on</h3>
+
+  <p class="muted">Beside each label sits a second badge that says how we know. One reads
+  <strong>Checked locally</strong>: the page was built, the arithmetic was run and the checks
+  were run here, and what the sentence says is what we saw. The other reads <strong>Read, not
+  tested here</strong>: the sentence rests on something we read, and we have not tested it
+  ourselves. Neither badge says a customer has used the thing — in this preview, none has.</p>
+
+  <p class="muted">Who keeps this page true: the people who run Theory Cloud, who are the ones
+  who can change what this site says. Where this page cannot answer, it says so.</p>
 </section>
 
 ## worksheet.md
@@ -1038,11 +1061,11 @@ description: "Compare two invented video runs by cost per usable clip, with the 
 
   <p class="claim" data-claim="worksheet-boundary">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     This worksheet is a static page. In this preview there is no account to create, nothing to
     upload and no persistence: what you read here is what every visitor reads, and the numbers
     are invented sample data. The arithmetic on this page is re-computed from the page's own
-    figures by a control in this repository.
+    figures by an automatic check, so the numbers you read are the numbers it shows.
   </p>
 </section>
 
@@ -1108,7 +1131,7 @@ description: "Compare two invented video runs by cost per usable clip, with the 
 
   <p class="claim" data-claim="worksheet-sample-result" data-winner="A">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     At a quality score of at least 4 out of 5, <strong>run A costs $1.33 per usable clip and
     run B costs $1.60</strong>. Run B produced 50 more clips and 15 fewer you could use. Cost per clip
     would have said the opposite: B looks cheaper at $0.80 against $1.20 for A. That is why the
@@ -1154,7 +1177,7 @@ description: "Compare two invented video runs by cost per usable clip, with the 
 
   <p class="claim" data-claim="worksheet-zero-result" data-winner="withheld">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     Run A has <strong>no usable clips</strong>, so it has no cost per usable clip — and this page
     shows no price for it, because a zero here would read as "free" when it means "nothing
     qualified". No ranking is given either: a comparison that needs a number A does not have is
@@ -1200,7 +1223,7 @@ description: "Compare two invented video runs by cost per usable clip, with the 
 
   <p class="claim" data-claim="worksheet-missing-result" data-winner="withheld">
     <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
-    <span class="badge" data-evidence="local">Evidence: local</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
     Run B has a complete score, so its cost per usable clip is $1.60. Run A has 70 clips that
     qualified and ten nobody scored, so A's price lies between $1.71 and $1.50 — $1.71 if none
     of the ten qualify, $1.50 if all of them do — and that range falls on both sides of B's
@@ -1208,6 +1231,8 @@ description: "Compare two invented video runs by cost per usable clip, with the 
     <strong>no price</strong> here and the comparison is <strong>withheld</strong>: no winner.
     A missing score is not a failed clip.
   </p>
+
+  <p>If five of the ten unscored clips qualify, the runs tie. If six or more qualify, A becomes cheaper.</p>
 </section>
 
 <section class="panel" id="check" aria-labelledby="check-heading">
@@ -1226,10 +1251,11 @@ None qualify · rule: at least 4 out of 5
 
 Some scores missing · rule: at least 4 out of 5
   A: 10 of 100 clips carry no score = A's price lies between $1.71 and $1.50, on both sides of B's $1.60; no price for A, ranking withheld, no winner
-  B: $120 / 75 usable clips = $1.60 on its own, and no winner</pre>
+  B: $120 / 75 usable clips = $1.60 on its own, and no winner
+  If the ten unscored clips qualify: five of them = $120 / 75 = $1.60, so the runs tie; six or more = $120 / 76 = $1.58, so A is cheaper</pre>
 
   <p class="muted">A pocket calculator gives the same numbers. If yours does not, the page is
-  wrong and the operator wants to know.</p>
+  wrong and the people who run Theory Cloud want to know.</p>
 
   <h3>What this doesn't prove</h3>
   <ul>
@@ -1257,6 +1283,7 @@ B: $120 / 75 accepted = $1.60 per usable clip
 Decision for this sample: A costs less per usable clip
 If none qualify: report "no usable clips" instead of a unit price
 If a score is missing: withhold the ranking
+If the ten unscored were filled in: five qualifying ties the runs, six or more makes A cheaper
 No customer data or credentials are included.
 Sample scores are fictional. Nothing was uploaded, generated or measured.</textarea>
 

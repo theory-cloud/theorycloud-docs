@@ -1,0 +1,9 @@
+<home>/toolchains/gems/3.3.12/meta-theorycloud-docs/gems/liquid-4.0.4/lib/liquid.rb:72: warning: bigdecimal was loaded from the standard library, but will no longer be part of the default gems starting from Ruby 3.4.0.
+You can add bigdecimal to your Gemfile or gemspec to silence this warning.
+Configuration file: <repo>/_config.yml
+            Source: <repo>
+       Destination: <repo>/_site
+ Incremental build: disabled. Enable with --incremental
+      Generating... 
+                    done in 0.013 seconds.
+ Auto-regeneration: disabled. Use --watch to enable.

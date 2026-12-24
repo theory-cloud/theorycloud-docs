@@ -1,0 +1,3 @@
+install-markers: PASS
+  - install manifest state is unpopulated: per-entry checksum verification is not available on this host, and the manifest records that fact itself
+  - 4 install marker(s) agree: .agents, .claude, .codex, .vibe

@@ -20,7 +20,7 @@
       "title": "developers.md"
     },
     {
-      "digest": "sha256:02c5f239f58951eee2a0df8caf869fbd3a27d32b9829f730fb3648a8a5d329b5",
+      "digest": "sha256:14e68139afa2983db074bf9fb6abdfd71469c3c7a927a353072df70445e221b7",
       "headings": [
         "The scope contract",
         "The guide and the task-page contract",
@@ -62,8 +62,9 @@
       "title": "Freshness manifests"
     },
     {
-      "digest": "sha256:0b35ef94a49fe1b3456dd8e95b790e8e7cb2afa52b42f7608597673ec674698d",
+      "digest": "sha256:daff8e2881e87208c473afaa0c5f71b1b6b3e0819abb39d4f3db2297ca3b1e9c",
       "headings": [
+        "The template",
         "The fields",
         "The four evidence classes",
         "One valid forward action per step",

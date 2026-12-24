@@ -32,7 +32,9 @@ when one is named in both.
 Reader-facing tasks live under `guide/`, one page per task. Each page carries the front matter
 that `docs/task-page-contract.md` states, and `scripts/docs/lint_task_pages.py` checks it. A
 page that cannot state its evidence class, its observable result or what it does not prove does
-not ship.
+not ship. `guide/_templates/task-page.md` is the page to copy: contract material, never a page
+— it sits on a private path and `docs/_contract.yaml` names it contract only and out of scope.
+Every page is named in the contract's `fixed_ingestible` list, in the commit that adds it.
 
 ## Claims and their labels
 

@@ -60,6 +60,7 @@ exclude:
   - "docs/freshness/sources.json"
   - "docs/old-links"
   - "gov-infra"
+  - "guide/_templates"
   - "scripts"
   - "tests"
 # --- end exclusion list ---

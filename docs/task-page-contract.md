@@ -7,6 +7,21 @@ missing or wrong, and the linter's own negative cases live in
 `tests/controls/test_task_page_contract.py`, so a contract that only ever passes is not
 possible here.
 
+## The template
+
+`guide/_templates/task-page.md` is the page to copy. It states every field below with a note
+on what makes the value wrong, and the control suite requires the template's field list and
+the linter's required-field list to be the same list: a field added to the linter and
+forgotten in the template fails the tests rather than shipping.
+
+The template is not a page. Its path starts with an underscore, which is private in a Jekyll
+site, and `docs/_contract.yaml` names it as contract only and out of scope, so it is never
+rendered and never ingested. `scripts/docs/lint_task_pages.py` lints the files under the guide
+root that are not on a private path, and `scripts/docs/check_contract_scope.py` is the other
+half of that: a file on a private path is still a tracked path, so it has to be named in the
+contract as contract only and excluded, or the build fails on a path no class covers. A page
+cannot hide under an underscore, and contract material cannot drift into the site.
+
 The reader's next action is the product. A page that cannot offer a real next action states
 the status in words and names the owner of that action. It never renders a control that
 cannot act.

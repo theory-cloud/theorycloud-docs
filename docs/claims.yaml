@@ -326,3 +326,57 @@ claims:
     evidence: discovery
     dated: "2026-12-24"
     shapes: []
+  - id: guide-event-reconciliation-status
+    page: guide/event-reconciliation.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-event-reconciliation-limits
+    page: guide/event-reconciliation.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-hosting-packaging-vetting-status
+    page: guide/hosting-packaging-and-vetting.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-hosting-packaging-vetting-limits
+    page: guide/hosting-packaging-and-vetting.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-hosting-leases-and-receipts-status
+    page: guide/hosting-leases-and-cost.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-hosting-receipts-limits
+    page: guide/hosting-leases-and-cost.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-hosting-cost-unknown
+    page: guide/hosting-leases-and-cost.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-self-help-status
+    page: guide/grounded-agent-self-help.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-self-help-abstention
+    page: guide/grounded-agent-self-help.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []

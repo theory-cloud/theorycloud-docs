@@ -21,6 +21,8 @@ steps:
     link: "/guide/bootstrap/"
   - action: "Then read how an agent definition is designed and published, and why published is not installed"
     link: "/guide/progenitor-design-and-publish/"
+  - action: "Finish with what a grounded agent answers, and why a decline is one of its answers"
+    link: "/guide/grounded-agent-self-help/"
 host_variants:
   - "No host-specific step: choosing a page asks no host for anything"
   - "The pages name no assistant host: which hosts are attested is recorded in the operator's dated claim inventory, which is not accepted yet"
@@ -107,6 +109,22 @@ instead, and does not render the control.</p>
   <li><a href="/guide/recovery/">Recovery when every owner has gone</a> — why recovery is
   staff-assisted and operator-gated, and why this page publishes no self-serve procedure for
   it.</li>
+</ul>
+
+<h2 id="set-c">Set C — event reconciliation, hosting and grounded self-help</h2>
+
+<ul>
+  <li><a href="/guide/event-reconciliation/">Reconcile events across sessions</a> — what an event
+  list is, why a session keeps a record of how far it read, and how a reader closes what
+  happened while nobody was looking.</li>
+  <li><a href="/guide/hosting-packaging-and-vetting/">Package an application to be hosted</a> —
+  what packaging fixes about an application, and what a vetting review is a statement
+  about.</li>
+  <li><a href="/guide/hosting-leases-and-cost/">Leases, receipts and what hosting would
+  cost</a> — what a lease would bound, what a receipt records, and why this page states no
+  figure.</li>
+  <li><a href="/guide/grounded-agent-self-help/">Get a grounded answer</a> — how an agent answers
+  from a corpus it was given, and why a refusal to answer is one too.</li>
 </ul>
 
 <h2 id="not-a-page">What the guide does not carry</h2>

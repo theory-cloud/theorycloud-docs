@@ -1033,6 +1033,192 @@ it is what happens to an account, a host connection or a first session, the next
 set records where each of those stands today: <a href="/guide/signup-and-identity/">an account
 and a Theory Cloud identity</a>.</p>
 
+## guide/event-reconciliation.md
+
+---
+layout: guide
+title: "Reconcile events across sessions"
+description: "What an event list is, why a session keeps a mark of how far it read, and how a reader closes what happened while nobody was looking."
+eyebrow: "Guide · Set C · Event reconciliation"
+task_id: "event-reconciliation"
+audience: "Someone running an agent that receives events on its own route, across sessions that start and stop"
+eligibility: "An agent with a route, and events that arrive on it. Neither exists in this preview"
+prerequisites: "The position the last session read to, and a handler for each event type you expect"
+effects: "Reconciliation closes what arrived while no session was reading. It reads state; it does not send anything back"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: nobody has timed a reconciliation with a customer, so this page states no figure"
+steps:
+  - action: "Record how far you read, per agent, before a session ends"
+    note: "A session that keeps no record of its place cannot say what it missed, and neither can the reader"
+  - action: "At the start of a new session, read the list from that place through every page"
+    note: "A list read only as far as its first page looks exactly like an empty one"
+  - action: "Dispatch each row you have not handled to the handler that names its type"
+    note: "A row whose handler did not run is a row still open, whatever the list says about it"
+  - action: "Stop on a type you have no handler for rather than skipping past it"
+    note: "An event you cannot name is one you have not understood; skipping it is how it stays that way"
+  - action: "Close a row only after its handler reports it finished, at the sequence you observed"
+    note: "Closing on the handler's behalf is how a reader loses the only record of what was left open"
+host_variants:
+  - "The list and the place you read to belong to the agent's own route, not to the host, so the steps read the same wherever the agent runs"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none"
+observable_result: "Every event that arrived while no session was reading has either been handled and closed, or is named as open with the reason it was not handled"
+does_not_prove:
+  - "That nothing happened in the gap: reconciliation reads what the route recorded, and a thing that never became an event left no row"
+  - "That a closed row was handled correctly: it says the handler finished, not that what the handler did was right"
+  - "That a session kept its place: if the last one did not, the next session can see only what the route still holds"
+safe_retry: "Safe to repeat: reading the list and reconciling writes nothing to the route until a handler acts. Re-run it after any handler that stopped partway"
+undo: "Nothing to undo: a reconciliation is a read, and the rows it closes are the rows a handler already finished"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">An agent that receives events is only as good as what it knows happened while nobody
+was reading. This page is the task of closing that gap, and it starts with the place you got to.</p>
+
+<p class="claim" data-claim="guide-event-reconciliation-status">
+  <strong>Event reconciliation is not offered in this preview.</strong> There is no agent route to
+  read and no event list to page through. This page records the task because the order it states
+  — your place in the list, every page, dispatch, then close — is the part a reader can check against whatever
+  they build afterwards. Who owns the next step: the operator of Theory Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="why-a-place">Why a place to start from, and why every page</h2>
+
+<p>Events do not wait for a reader. A session starts, handles what has arrived, and ends; what
+arrived after it ended is found by the next one. The place you read to is the only thing that lets the next
+session ask the right question: show me what came after this. Without it a session can read the
+first page and call the list empty — the failure that looks most like success.</p>
+
+<p>Read to the end. A list read partway and a list that ended are the same page to a reader who
+stopped early, and only one of them means nothing is waiting.</p>
+
+<h2 id="dispatch-by-type">Dispatch by type, and stop on what you cannot name</h2>
+
+<p>Each row is a thing of some kind, and a kind with a handler is a row the reader can act on.
+A kind with no handler is not a row to skip: it is a gap in what the reader understands, and the
+next session will meet it again with less context. Stop there and say so.</p>
+
+<h2 id="what-closing-means">What closing a row means</h2>
+
+<p class="claim" data-claim="guide-event-reconciliation-limits">
+  A closed row means a handler finished, at a sequence the reader watched. It does not mean the
+  handler was right, and it does not mean nothing happened in the gap: reconciliation reads what
+  the route recorded, and what never became an event left nothing to read. Two things therefore
+  stay unproven however tidy the reconciliation looks — that the gap held nothing else, and that a
+  handler's effect was the one intended. The operator of Theory Cloud owns the record of what the
+  route keeps and for how long.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="where-this-continues">Where this task continues</h2>
+
+<p>An event is usually a request to do something with an agent's own material, which is
+<a href="/guide/progenitor-memory-and-knowledge/">memory and knowledge</a>. A failure no handler
+can repair is <a href="/guide/progenitor-problem-reporting/">a problem report</a>.</p>
+
+## guide/grounded-agent-self-help.md
+
+---
+layout: guide
+title: "Get a grounded answer, and recognise an abstention"
+description: "How an agent answers from a corpus it was given, why the citation is the answer, and why a refusal to answer is one too."
+eyebrow: "Guide · Set C · Grounded self-help"
+task_id: "grounded-agent-self-help"
+audience: "Someone who would rather find the answer in what Theory Cloud published than ask a person, and wants to know when the agent is guessing"
+eligibility: "An agent grounded in a published corpus. No such agent is reachable from this preview"
+prerequisites: "A question, and the corpus the agent was given — without the second, an answer is a recollection rather than a quotation"
+effects: "Nothing changes: reading an answer and its citation writes nothing"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "under a minute to read one answer and its citation; finding what the corpus does not cover can take longer"
+steps:
+  - action: "Ask in your own words, and say which page you were reading when the question came up"
+    note: "A question with its page attached narrows what the agent should be reading from"
+  - action: "Read the citation before the answer"
+    note: "An answer with no citation is the agent's recollection; a citation is what you can go and check"
+  - action: "Open the citation and confirm it says what the answer says it says"
+    note: "The sentence a reader can check is the product; the summary beside it is a convenience"
+  - action: "When the agent declines to answer, take the decline as the answer and stop pushing"
+    note: "An agent that answers only from its corpus abstains where the corpus is silent; arguing with an abstention produces a guess"
+  - action: "If the question matters and the corpus is silent, say so where the record is kept"
+    note: "A gap a reader reports is a page somebody can write; a gap a reader argues past is one that stays"
+host_variants:
+  - "The corpus is the agent's, and the citation is the same wherever the agent runs"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none"
+observable_result: "You have an answer, the citation it rests on, and a clear statement when the corpus does not cover the question"
+does_not_prove:
+  - "That an answer is right because it was fluent: the citation is the evidence and the answer is a summary of it"
+  - "That the corpus is complete: an abstention says this corpus is silent, not that the fact does not exist"
+  - "That a cited page is current: a citation resolves to what the corpus holds, and its own date is on it"
+safe_retry: "Ask again as often as you like, in different words. A second phrasing is a second attempt, not a way past an abstention"
+undo: "Nothing to undo: reading an answer changes nothing"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">An agent grounded in a corpus is useful for exactly one reason: the answer comes
+with the place it came from. This page is about reading that place, and about what a decline
+means.</p>
+
+<p class="claim" data-claim="guide-self-help-status">
+  <strong>Grounded self-help is not offered in this preview.</strong> No agent answers questions
+  from this site's pages today, and this page names no place to ask one. What it records is the
+  method a reader would use once one exists — ask, then read the citation before the answer — and
+  the position that reading an answer writes nothing anywhere. Who owns the next step: the
+  operator of Theory Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="the-citation-is-the-answer">The citation is the answer</h2>
+
+<p>A fluent sentence with nothing behind it is a recollection, and a reader has no way to tell the
+two apart from the sentence alone. The citation is what makes the difference checkable: open it,
+read the sentence the answer was drawn from, and see whether the answer says what the sentence
+says. When it does not, the sentence wins.</p>
+
+<p>This is also why the date matters. A cited page carries the date its claims were last true,
+and an answer that quotes a page inherits that date rather than today's.</p>
+
+<h2 id="an-abstention-is-an-answer">An abstention is an answer</h2>
+
+<p class="claim" data-claim="guide-self-help-abstention">
+  An agent that answers only from its corpus will sometimes decline. That decline is the honest
+  result of the question meeting the corpus, and it says something specific: this corpus does not
+  cover this. It does not say the fact is unknowable, and it does not say the question was badly
+  put. Pushing past an abstention is how a reader gets a confident sentence with nothing behind
+  it; the operator of Theory Cloud owns which corpus an agent is given, and a reader who argues
+  with an abstention is arguing with that record rather than with the agent.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-an-abstention-is-not">What an abstention is not</h2>
+
+<p>It is not a verdict that no page will ever cover the question, and it is not a complaint about
+the reader. It is the boundary of a corpus, reported at the moment the question reached it. A
+reader who keeps the question and the page they were reading has turned an abstention into the
+most useful thing the agent produces: a place where a page is missing.</p>
+
+<h2 id="where-this-continues">Where this task continues</h2>
+
+<p>What an agent is allowed to keep between questions is
+<a href="/guide/progenitor-memory-and-knowledge/">memory and knowledge</a>. What to do when the
+answer is that something is broken is
+<a href="/guide/progenitor-problem-reporting/">a problem report</a>.</p>
+
 ## guide/host-selection-and-connection.md
 
 ---
@@ -1123,6 +1309,190 @@ host your work today, a connection is not the step to take.</p>
 session in a connected host</a>. Where a reader goes to end it: <a href="/guide/revocation/">revoke
 access</a>, which says what disconnecting a host stops and what it leaves standing.</p>
 
+## guide/hosting-leases-and-cost.md
+
+---
+layout: guide
+title: "Leases, receipts and what hosting would cost"
+description: "What a lease would bound, what a receipt records, and why this page states no figure for what hosting would cost."
+eyebrow: "Guide · Set C · Hosting: leases and receipts"
+task_id: "hosting-leases-and-cost"
+audience: "Someone who has packaged an application and wants to know how long it would run, what is recorded about it, and where the record of price stands"
+eligibility: "A packaged and vetted artifact, and a hosting offer. Neither exists in this preview"
+prerequisites: "A package that starts from a documented command, and a decision about what happens to the application when it stops running"
+effects: "A lease bounds a run: it starts, it ends, and the application stops with it. A receipt records what ran"
+cost: "unknown: no figure is published here, and the operator of Theory Cloud owns the record of what hosting would cost"
+time: "unknown: no lease has been granted to a customer, so this page states no duration"
+steps:
+  - action: "Read what bounds the run before the application starts: when it starts, when it ends, and what happens at the end"
+    note: "An application that stops when its lease ends stops without asking, so the end belongs in the plan"
+  - action: "Decide the ending deliberately — a lease that lapses takes the running application with it"
+    note: "Where the application's data goes at the end is a question to answer before the run, not after it"
+  - action: "Read the receipt as the record of what ran, and of what it touched"
+    note: "A receipt is the account of a run; it is not a verdict that the run was right"
+  - action: "Treat what hosting would cost as unknown until the operator records a figure"
+    note: "Nothing on this page names an amount, a period or a way to pay, because no figure has been recorded"
+host_variants:
+  - "A lease bounds the run wherever it is hosted; the host does not decide when the lease ends"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none"
+observable_result: "You know what would end the run, what the receipt would be read for, and that what hosting would cost is recorded as unknown rather than estimated"
+does_not_prove:
+  - "That anything is running: no lease is granted in this preview and no receipt is issued to anybody"
+  - "That a receipt shows a run was correct: it shows what ran and what it touched, and the reader judges the rest"
+  - "That the figure is zero, small or large: no figure is published, and an absent number is not a small one"
+safe_retry: "Reading this page again is safe. Do not act on an assumption about when a run ends: a leased run ends at the end the lease names"
+undo: "A run that ended with its lease stays ended. Restoring it is a new run with a new lease, which is a hosting decision the operator owns"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">A hosted application is a bounded thing. It runs under a lease that ends, it leaves
+a receipt that says what it did, and — on this site, today — nobody has written down what any of
+that would cost.</p>
+
+<p class="claim" data-claim="guide-hosting-leases-and-receipts-status">
+  <strong>Hosting is not offered in this preview and no lease is granted.</strong> There is no run
+  to bound, no receipt to read and no record of what a run touched. This page records the task
+  because the distinction it draws — a receipt is the account of a run, not a verdict on it — is
+  one a reader should hold before any run they are given. Who owns the next step: the operator of
+  Theory Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-a-lease-bounds">What a lease bounds</h2>
+
+<p>A lease is the right for a packaged application to run, for as long as the lease says. It has
+a start, an end and a consequence: at the end, the application is not running. That is the whole
+of it, and it is worth saying plainly because the alternative — an application that runs until
+somebody remembers to stop it — is how a reader loses track of what is still running.</p>
+
+<p>An ending that nobody decided is an ending that surprises somebody. Decide it when the run is
+planned, and say where the application's data goes when the run stops.</p>
+
+<h2 id="what-a-receipt-records">What a receipt records</h2>
+
+<p class="claim" data-claim="guide-hosting-receipts-limits">
+  A receipt records what ran and what it touched. It does not say the run was correct, that it did
+  what the reader intended, or that anything it touched is still in the state it left behind. A
+  page that let a receipt stand for a verdict would be selling certainty nobody has. What a
+  receipt holds, and for how long, is the operator's record: this preview issues none and states
+  none.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-it-would-cost">What it would cost is unknown</h2>
+
+<p class="claim" data-claim="guide-hosting-cost-unknown">
+  This site publishes no figure, no period and no way to pay for hosting. The position is not
+  that hosting would be cheap, or included, or settled by somebody else: it is that no figure has
+  been recorded, and the operator of Theory Cloud owns that record. A reader planning around an
+  amount should treat the amount as unknown until the operator writes one down, and should not
+  take an absent number for a small one.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="where-this-continues">Where this task continues</h2>
+
+<p>What is reviewed before a run is <a href="/guide/hosting-packaging-and-vetting/">packaging and
+vetting</a>. What an agent does with what it keeps afterwards is
+<a href="/guide/progenitor-memory-and-knowledge/">memory and knowledge</a>.</p>
+
+## guide/hosting-packaging-and-vetting.md
+
+---
+layout: guide
+title: "Package an application to be hosted, and have it vetted"
+description: "What packaging fixes about an application before anybody vouches for it, what vetting is a statement about, and why the two are one task."
+eyebrow: "Guide · Set C · Hosting: packaging and vetting"
+task_id: "hosting-packaging-and-vetting"
+audience: "Someone who has an application that works on their own machine and wants it to run somewhere they do not administer"
+eligibility: "An application you are entitled to run, and an account that could own it. Neither the host nor the account exists in this preview"
+prerequisites: "An application that starts from a documented command, and a written list of everything it reaches for"
+effects: "A package fixes the artifact that will run. Vetting records what was checked about that artifact, and what was not"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: no packaging or vetting has been run with a customer, so this page states no figure"
+steps:
+  - action: "Write down what the application reaches for before you package it"
+    note: "Data, other services and the machine it runs on: a package that assumes one of these is a package that fails where it is hosted"
+  - action: "Package the exact artifact you will run, from a documented command, with its configuration beside it"
+    note: "Vetting reads the artifact it is given; a package rebuilt afterwards is a different artifact"
+  - action: "Name who owns the application and what its failure would mean, in the package itself"
+    note: "An application nobody owns is one nobody can decide about when it misbehaves"
+  - action: "Treat vetting as one review of one artifact, and record what it did not cover"
+    note: "A vetting pass says the named artifact was reviewed; it never says the application is safe"
+host_variants:
+  - "A package is the artifact, not the machine: the same package starts the same way wherever it is hosted"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none"
+observable_result: "You have one artifact that starts from a documented command, and a written statement of what was checked about it and what was not"
+does_not_prove:
+  - "That a vetted application is safe to expose: vetting is a review of a named artifact, and the reader still decides what it may reach"
+  - "That packaging once is packaging for good: a changed artifact is an artifact nobody vetted"
+  - "That anything is hosted after this page: nothing is hosted in this preview, by anyone, at any address"
+safe_retry: "Packaging can be repeated as often as you like: each run produces an artifact, and the last one is the one you keep"
+undo: "Discard the package. Nothing leaves your machine until a hosting step is taken, and no hosting step exists in this preview"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">Packaging and vetting are one task, not two: vetting is a statement about an
+artifact, so the artifact has to stop moving before anybody can vouch for it.</p>
+
+<p class="claim" data-claim="guide-hosting-packaging-vetting-status">
+  <strong>Hosting is not offered in this preview.</strong> Nothing is packaged for a host, nothing
+  is vetted, and no application runs at an address served for a customer. This page records the
+  task because the order it states — decide what it reaches, fix the artifact, then have that
+  artifact reviewed — is what a reader can hold themselves to before a host exists. Who owns the
+  next step: the operator of Theory Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="decide-what-it-reaches">Decide what it reaches, first</h2>
+
+<p>An application that works on your machine has been quietly relying on your machine. Packaging
+turns those assumptions into requirements that fail somewhere else: a file that happened to be
+there, a service that answered without asking who was calling, a command the reader had installed
+months ago and forgotten. Writing the list first is what makes the package a package rather than
+a copy.</p>
+
+<h2 id="fix-the-artifact">Fix the artifact before anybody looks at it</h2>
+
+<p>What vetting reads is the artifact it is handed. So the artifact has to be the finished one,
+with its configuration beside it rather than inside somebody's shell history, and it has to start
+from a command that works with no reader present. A package changed after it is vetted is an
+artifact nobody vetted, whatever the record says.</p>
+
+<h2 id="what-vetting-is">What vetting is a statement about</h2>
+
+<p class="claim" data-claim="guide-hosting-packaging-vetting-limits">
+  One review of one artifact. It says the named artifact was looked at, that the review is
+  recorded, and where its coverage stops. It does not say the application is safe to expose, that
+  its dependencies will stay what they are, or that a later change inherited the review. A page
+  that let a vetting pass stand for any of those would be selling a guarantee nobody made; the
+  operator of Theory Cloud owns the record of what was checked and what was left open.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-is-still-missing">What is still missing after this page</h2>
+
+<p>Where the application would run, for how long and under what terms is
+<a href="/guide/hosting-leases-and-cost/">leases and what hosting would cost</a>: a lease is the
+thing that makes a vetted artifact a running one, and it ends.</p>
+
 ## guide/index.md
 
 ---
@@ -1148,6 +1518,8 @@ steps:
     link: "/guide/bootstrap/"
   - action: "Then read how an agent definition is designed and published, and why published is not installed"
     link: "/guide/progenitor-design-and-publish/"
+  - action: "Finish with what a grounded agent answers, and why a decline is one of its answers"
+    link: "/guide/grounded-agent-self-help/"
 host_variants:
   - "No host-specific step: choosing a page asks no host for anything"
   - "The pages name no assistant host: which hosts are attested is recorded in the operator's dated claim inventory, which is not accepted yet"
@@ -1234,6 +1606,22 @@ instead, and does not render the control.</p>
   <li><a href="/guide/recovery/">Recovery when every owner has gone</a> — why recovery is
   staff-assisted and operator-gated, and why this page publishes no self-serve procedure for
   it.</li>
+</ul>
+
+<h2 id="set-c">Set C — event reconciliation, hosting and grounded self-help</h2>
+
+<ul>
+  <li><a href="/guide/event-reconciliation/">Reconcile events across sessions</a> — what an event
+  list is, why a session keeps a record of how far it read, and how a reader closes what
+  happened while nobody was looking.</li>
+  <li><a href="/guide/hosting-packaging-and-vetting/">Package an application to be hosted</a> —
+  what packaging fixes about an application, and what a vetting review is a statement
+  about.</li>
+  <li><a href="/guide/hosting-leases-and-cost/">Leases, receipts and what hosting would
+  cost</a> — what a lease would bound, what a receipt records, and why this page states no
+  figure.</li>
+  <li><a href="/guide/grounded-agent-self-help/">Get a grounded answer</a> — how an agent answers
+  from a corpus it was given, and why a refusal to answer is one too.</li>
 </ul>
 
 <h2 id="not-a-page">What the guide does not carry</h2>

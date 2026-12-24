@@ -60,6 +60,10 @@ fixed_ingestible:
   - "guide/ownership-and-invitations.md"
   - "guide/revocation.md"
   - "guide/recovery.md"
+  - "guide/event-reconciliation.md"
+  - "guide/hosting-packaging-and-vetting.md"
+  - "guide/hosting-leases-and-cost.md"
+  - "guide/grounded-agent-self-help.md"
 
 # What the build reads and serves but never renders as a page of its own: `_layouts` is the
 # page shell, `_plugins` is the one build-time renderer this site needs (the Ethos article,

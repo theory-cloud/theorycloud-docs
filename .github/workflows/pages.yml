@@ -89,7 +89,7 @@ jobs:
           path: _site
 
       - name: Configure Pages (never enables Pages)
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
         with:
           # The action's `enablement` input defaults to true and would create the Pages site
           # on a Pages-disabled repository. The explicit false is the guard.

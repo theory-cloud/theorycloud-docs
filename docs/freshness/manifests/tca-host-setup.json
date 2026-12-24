@@ -1,0 +1,30 @@
+{
+  "description": "The host setup headings of the bootstrap instructions a reader pastes into a session.",
+  "entries": [
+    "Instructions for the assistant",
+    "Materialize your namespace's Progenitor",
+    "Reference (troubleshooting only — no action needed)",
+    "Verification (fresh session, after sign-in)",
+    "Working agreements"
+  ],
+  "entry_count": 5,
+  "entry_digest": "sha256:049a273fc7fbb23b88ba5be56b77fda486b8087e7e56f054190d043251cc6a39",
+  "extracted_with": "scripts/docs/extract_freshness.py",
+  "extractor": "markdown-headings",
+  "file_count": 1,
+  "files": [
+    {
+      "bytes": 7270,
+      "path": "portal/bootstrap-instructions/source.md",
+      "sha256": "f607587d208c5d988998103229e4c971e7a8fb441830ca49d14b0dc6ebed13f7"
+    }
+  ],
+  "files_digest": "sha256:579974f71917774bf178252a810d929879d602f67fcd143b0d0ac5bf82be7d01",
+  "paths": [
+    "portal/bootstrap-instructions/source.md"
+  ],
+  "repository": "theory-cloud/theorycloud-ai",
+  "schema": "theorycloud_docs_freshness_manifest.v1",
+  "source_sha": "216da4ee663ff7034774d6ffb2e80865db55b7c1",
+  "surface": "tca-host-setup"
+}

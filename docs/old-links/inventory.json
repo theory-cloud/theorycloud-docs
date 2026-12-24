@@ -1,0 +1,225 @@
+{
+  "schema": "theorycloud_docs_old_links.v1",
+  "inventoryDate": "2026-12-21",
+  "evidenceClass": "discovery",
+  "recordedBy": "theorycloud-docs",
+  "what": "The deep links and anchors that exist under theorycloud.ai today, and where each one goes when the new documentation is served there.",
+  "method": "Public DNS and public HTTP reads only, unauthenticated, from one host on 2026-12-21. No account was used, no repository or DNS setting was read or changed, and nothing was written anywhere but in this repository.",
+  "observations": {
+    "apex": {
+      "host": "theorycloud.ai",
+      "addresses": [
+        "185.199.108.153",
+        "185.199.109.153",
+        "185.199.110.153",
+        "185.199.111.153",
+        "2606:50c0:8000::153",
+        "2606:50c0:8001::153",
+        "2606:50c0:8002::153",
+        "2606:50c0:8003::153"
+      ],
+      "httpStatus": 301,
+      "location": "https://www.theorycloud.ai/",
+      "server": "GitHub.com"
+    },
+    "www": {
+      "host": "www.theorycloud.ai",
+      "addresses": "the same eight addresses as the apex",
+      "httpStatus": 200,
+      "robotsTxt": "Sitemap: https://theorycloud.ai/sitemap.xml",
+      "sitemap": "https://www.theorycloud.ai/sitemap.xml",
+      "sitemapStatus": 200,
+      "sitemapUrlCount": 20,
+      "titleObserved": "Welcome · TheoryMCP"
+    }
+  },
+  "links": [
+    {
+      "old": "/",
+      "page": true,
+      "observedStatus": 200,
+      "new": "/",
+      "disposition": "the apex root is the same path on the new site: the new homepage",
+      "owner": "operator (the cutover that makes it serve)"
+    },
+    {
+      "old": "/how-it-works/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage: the old page describes the agent platform's machinery, and the new documentation describes the entrance first. The guide's pages are a later stage.",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/how-it-works/#always-ground-first",
+      "page": true,
+      "fragment": "always-ground-first",
+      "referencedFrom": ["/connect/", "/integrate/"],
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "an anchor inside a page that has no successor yet; an anchor cannot outlive the page it sits on",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/getting-started/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/connect/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/connect/mcp-remote-bridge/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/use/agents/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/use/knowledge/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/use/mailbox/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/use/memory/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/author/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/author/compose/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/author/publish/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/author/replicate/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/integrate/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/integrate/materialize/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/integrate/verify-and-sync/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/reference/glossary/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/reference/prompts/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/reference/routes/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/reference/tools/",
+      "page": true,
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "no successor page in this stage",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    },
+    {
+      "old": "/reference/tools/#adl-v2-placeholders",
+      "page": true,
+      "fragment": "adl-v2-placeholders",
+      "referencedFrom": ["/reference/glossary/"],
+      "observedStatus": 200,
+      "new": null,
+      "disposition": "an anchor inside a page that has no successor yet; an anchor cannot outlive the page it sits on",
+      "owner": "theorycloud-docs (the guide's pages); operator (the cutover decision)"
+    }
+  ],
+  "limits": [
+    "The inventory is what public reads can see. Search terms that lead to the old pages and prompt text deployed inside other systems are not observable from a public read, so they are not inventoried.",
+    "The repository that serves the apex origin is not visible to the account that made these reads, so the list of links comes from the site's own sitemap and pages rather than from a source listing. A page the site does not link and the sitemap does not name would not be seen.",
+    "This file records what was observed and where each link should go. It changes no DNS record, no repository setting and no serving configuration: the apex origin, the redirects and the cutover are the operator's.",
+    "\"No stranded links at cutover\" is not claimed here and cannot be: it is a claim about the cutover, and it stays with the operator as a later-stage proof."
+  ],
+  "checkWith": "python3 scripts/docs/check_old_links.py"
+}

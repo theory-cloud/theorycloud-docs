@@ -1,0 +1,148 @@
+# The documentation pipeline's checks.
+#
+# Every check the pipeline introduces runs here, on every pull request and every push, and
+# each job is capped at ten minutes. Nothing in this workflow deploys, publishes or touches a
+# cloud resource: it builds a site, runs checks over it, and fails the pull request when one of
+# them does not hold.
+name: Docs checks
+
+on:
+  pull_request:
+    branches:
+      - staging
+      - premain
+      - main
+  push:
+    branches:
+      - staging
+      - premain
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-checks:
+    name: Docs checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Set up Ruby and Bundler
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.3.12"
+          bundler: "2.5.22"
+
+      - name: Install the site's gems
+        run: bundle install --quiet
+
+      - name: Build the site (Jekyll)
+        run: bundle exec jekyll build --trace
+
+      - name: Contract scope
+        run: python3 scripts/docs/check_contract_scope.py
+
+      - name: Exclusion-list sync
+        run: python3 scripts/docs/sync_exclusions.py --check
+
+      - name: Workflow posture (Pages main-only, no live publish in P1)
+        run: python3 scripts/docs/check_workflow_posture.py
+
+      - name: Links and root paths
+        run: python3 scripts/docs/check_links.py _site
+
+      - name: Task-page contract
+        run: python3 scripts/docs/lint_task_pages.py .
+
+      - name: Guide coverage (every enumerated task has a page, and every page has a row)
+        run: python3 scripts/docs/check_guide_coverage.py
+
+      - name: Claim labels (every capability statement labelled, dated, evidenced and recorded)
+        run: python3 scripts/docs/lint_claims.py
+
+      - name: Worksheet arithmetic (re-computed from the page's own figures)
+        run: python3 scripts/docs/check_worksheet.py
+
+      - name: Developer diagnostic fixture and expected results
+        run: python3 scripts/docs/check_diagnostic.py
+
+      - name: Ethos fidelity (the page carries the vendored copy byte for byte)
+        run: python3 scripts/docs/check_ethos_fidelity.py
+
+      - name: Old-link map resolves against the preview build
+        run: python3 scripts/docs/check_old_links.py
+
+      - name: Accessibility and presentation (structure, labels, contrast, reflow)
+        run: python3 scripts/docs/check_a11y.py
+
+      - name: Forbidden-content scan (tree, corpus and built site)
+        run: python3 scripts/docs/scan_forbidden.py --all
+
+      # The knowledge-base bundle is a build product of the built site, so it is built here in
+      # the job that has the site, and checked immediately: every built page has a staged
+      # corpus unit, and every staged document is named in the bundle's own contract. Nothing
+      # in this job syncs or publishes — the lab publish is its own workflow, from premain.
+      - name: Knowledge-base bundle (stage every built page as a corpus unit)
+        run: |
+          python3 scripts/docs/build_kt_bundle.py --site _site --out dist/kt-bundle
+          python3 scripts/docs/check_kt_coverage.py --site _site --bundle dist/kt-bundle
+
+      - name: Generation diff (llms.txt, llms-full.txt, search.json, faq.json)
+        run: python3 scripts/docs/generate.py --check
+
+      - name: Freshness manifest verification
+        run: python3 scripts/docs/verify_manifests.py
+
+      - name: Freshness comparison catches a real two-head change
+        run: python3 scripts/docs/compare_freshness.py --fixtures tests/freshness/fixtures --expect-change
+
+      - name: Install markers and ignore coverage
+        run: python3 scripts/docs/check_install_markers.py
+
+  control-tests:
+    name: Control tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      # The controls that read the built site — the old-link map, the Ethos fidelity check and
+      # the presentation check — need it built first, so this job builds it the way the checks
+      # job does. Nothing here deploys or publishes: the build is a local artifact.
+      - name: Set up Ruby and Bundler
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.3.12"
+          bundler: "2.5.22"
+
+      - name: Install the site's gems
+        run: bundle install --quiet
+
+      - name: Build the site (Jekyll)
+        run: bundle exec jekyll build --trace
+
+      - name: Run the control suite, including every negative case
+        run: python3 -m unittest discover -s tests -t . -v

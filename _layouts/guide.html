@@ -1,0 +1,82 @@
+---
+layout: default
+---
+<article class="prose guide-page">
+  <p class="eyebrow">{{ page.eyebrow | default: "Guide" }}</p>
+  <h1 id="task-heading">{{ page.title }}</h1>
+
+  {{ content }}
+
+  <h2 id="steps-heading">The steps this page records</h2>
+
+  <ol class="steps">
+    {% for step in page.steps %}
+    <li>{% if step.link %}<a href="{{ step.link }}">{{ step.action }}</a>{% else %}{{ step.action }}{% endif %}{% if step.command %} <code>{{ step.command }}</code>{% endif %}{% if step.note %} <span class="muted">{{ step.note }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+
+  <h2 id="contract-heading">The contract for this page</h2>
+
+  <p class="muted">Every guide page states the same fields. They are what makes the page
+  checkable rather than persuasive: <code>scripts/docs/lint_task_pages.py</code> fails the build
+  if one is missing, and the field list is in <code>docs/task-page-contract.md</code>.</p>
+
+  <dl class="contract">
+    <dt>Task</dt>
+    <dd>{{ page.task_id }}</dd>
+    <dt>Audience</dt>
+    <dd>{{ page.audience }}</dd>
+    <dt>Eligibility</dt>
+    <dd>{{ page.eligibility }}</dd>
+    <dt>Prerequisites</dt>
+    <dd>{{ page.prerequisites }}</dd>
+    <dt>Effects</dt>
+    <dd>{{ page.effects }}</dd>
+    <dt>Cost</dt>
+    <dd>{{ page.cost }}</dd>
+    <dt>Time</dt>
+    <dd>{{ page.time }}</dd>
+    <dt>What you see when it is done</dt>
+    <dd>{{ page.observable_result }}</dd>
+    <dt>What it does not prove</dt>
+    <dd>
+      <ul>
+        {% for item in page.does_not_prove %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </dd>
+    <dt>If a step fails</dt>
+    <dd>{{ page.safe_retry }}</dd>
+    <dt>How to reverse it</dt>
+    <dd>{{ page.undo }}</dd>
+    <dt>Where you go next</dt>
+    <dd>{{ page["return"] }}</dd>
+    <dt>Help route</dt>
+    <dd>{{ page.help_route }}</dd>
+    <dt>Written against</dt>
+    <dd>
+      <ul>
+        {% for item in page.host_variants %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </dd>
+    <dt>Owner</dt>
+    <dd>{{ page.owner }}</dd>
+    <dt>Versions</dt>
+    <dd>{{ page.versions }}</dd>
+    <dt>Evidence class</dt>
+    <dd>{{ page.evidence_class }}</dd>
+    <dt>Last verified</dt>
+    <dd>{{ page.last_verified }}</dd>
+    <dt>Review by</dt>
+    <dd>{{ page.review_date }}</dd>
+  </dl>
+
+  <nav class="actions" aria-label="Guide navigation">
+    <a class="action-primary" href="/guide/">Every guide page</a>
+    <a class="action-secondary" href="/changes/">What changed</a>
+    <a class="action-secondary" href="/">The homepage</a>
+  </nav>
+</article>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page.title }} · Theory Cloud</title>
+    <meta name="description" content="{{ page.description | default: site.description }}">
+    <link rel="stylesheet" href="/assets/css/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">
+          <img class="brand-mark" src="/assets/img/theory-cloud-mark.svg" alt="" width="32" height="32">
+          <span class="brand-name">Theory Cloud</span>
+        </a>
+        <nav class="site-nav" aria-label="Pages in this site">
+          <ul>
+            <li><a href="/"{% if page.url == "/" %} aria-current="page"{% endif %}>Home</a></li>
+            <li><a href="/worksheet/"{% if page.url == "/worksheet/" %} aria-current="page"{% endif %}>Worksheet</a></li>
+            <li><a href="/developers/"{% if page.url == "/developers/" %} aria-current="page"{% endif %}>Developers</a></li>
+            <li><a href="/ethos/"{% if page.url == "/ethos/" %} aria-current="page"{% endif %}>Ethos</a></li>
+            <li><a href="/guide/"{% if page.url == "/guide/" %} aria-current="page"{% endif %}>Guide</a></li>
+            <li><a href="/changes/"{% if page.url == "/changes/" %} aria-current="page"{% endif %}>Changes</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" tabindex="-1">
+      {{ content }}
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Documentation in progress. Where a fact is not recorded, a page here says
+        <strong>unknown</strong> rather than guessing, and names who owns the next step.</p>
+        <p>These are static pages: nothing of ours runs behind them, and the page itself sends
+        nothing anywhere. In this preview there is no account to create and no upload. They are
+        a preview build — prepared and checked before they are shown, and served at no public
+        address.</p>
+      </div>
+    </footer>
+  </body>
+</html>

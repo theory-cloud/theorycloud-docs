@@ -1,0 +1,16 @@
+# Decisions: the documentation decisions that a reader of this repository needs to know,
+# with the date they were taken and what they cost.
+#
+# Scaffolding for the stage: the shape is fixed and the entries are empty. This file is
+# contract only — never rendered, never ingested.
+#
+# One entry, when it exists:
+#   id: a short stable key
+#   decided: the date, as YYYY-MM-DD
+#   decision: one sentence
+#   because: the reason, not the history
+#   owner: who owns the decision
+schema: theorycloud_docs_decisions.v1
+contract_version: 1
+updated: "2026-12-21"
+decisions: []

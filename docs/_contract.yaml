@@ -1,0 +1,157 @@
+# The scope contract for theorycloud-docs.
+#
+# This file is the boundary. It says which paths are part of the public documentation set,
+# which are contract only, and which are out of scope — and the last list is copied
+# mechanically into every other exclusion list by scripts/docs/sync_exclusions.py, so an entry
+# in one is an entry in all. `scripts/docs/check_contract_scope.py` fails the build when a
+# tracked path has no class, when a class overlaps another, or when an entry named here is not
+# there.
+#
+# A page is not in scope because somebody intended to write it. It is in scope when it is
+# named here and the check passes.
+schema: theorycloud_docs_contract.v1
+contract_version: 1
+updated: "2026-12-21"
+steward: theorycloud-docs
+stage: P1
+deploy_posture: non-deploying-until-P6
+
+# The classes, in one place so the contract and the check cannot drift apart.
+#
+#   fixed_ingestible             present, rendered as a site page, ingested into the corpus
+#   site_scaffolding             present, used by the build (layouts, stylesheets, images,
+#                                client scripts); never a page of its own and never ingested
+#   fixed_contract_only          present, never rendered, never ingested (also in out_of_scope)
+#   sanctioned_optional_ingestible   glob patterns; a matching file is rendered and ingested
+#   generated_outputs            written by scripts/docs/generate.py; served, never ingested
+#   out_of_scope                 excluded from the built site and from the corpus
+#
+# Every page is named. There is no glob over `guide/`: a guide page is listed here in the commit
+# that adds it, so the set of pages a machine reader is fed is a list a reviewer can read rather
+# than a pattern that grows by itself. The page template is not a page — it sits under
+# `guide/_templates/`, which is contract material: contract only, out of scope, never rendered
+# and never ingested.
+#
+# The entrance pages — the homepage, the Framecheck worksheet, the developer diagnostic and the
+# Ethos — are reader-facing pages and are ingestible, so a machine reader gets what a visitor
+# gets. The guide pages are listed beside them.
+fixed_ingestible:
+  - "README.md"
+  - "docs/README.md"
+  - "docs/forbidden-content-policy.md"
+  - "docs/freshness/README.md"
+  - "docs/task-page-contract.md"
+  - "index.md"
+  - "worksheet.md"
+  - "developers.md"
+  - "ethos.md"
+  - "changes.md"
+  # The guide. One page per task, listed in the commit that adds it.
+  - "guide/index.md"
+  - "guide/discovery.md"
+  - "guide/signup-and-identity.md"
+  - "guide/host-selection-and-connection.md"
+  - "guide/bootstrap.md"
+  - "guide/progenitor-design-and-publish.md"
+  - "guide/progenitor-install-and-update.md"
+  - "guide/progenitor-verification.md"
+  - "guide/progenitor-memory-and-knowledge.md"
+  - "guide/progenitor-integrations-and-mailbox.md"
+  - "guide/progenitor-problem-reporting.md"
+  - "guide/ownership-and-invitations.md"
+  - "guide/revocation.md"
+  - "guide/recovery.md"
+  - "guide/event-reconciliation.md"
+  - "guide/hosting-packaging-and-vetting.md"
+  - "guide/hosting-leases-and-cost.md"
+  - "guide/grounded-agent-self-help.md"
+
+# What the build reads and serves but never renders as a page of its own: `_layouts` is the
+# page shell, `_plugins` is the one build-time renderer this site needs (the Ethos article,
+# rendered from the vendored operator-authored copy), and `assets` is the stylesheet, the mark
+# and any client script. A directory entry covers everything under it. None of these is in
+# out_of_scope, because a file the build needs cannot also be a file the build excludes.
+site_scaffolding:
+  - "_layouts"
+  - "_plugins"
+  - "assets"
+
+fixed_contract_only:
+  - "AGENTS.md"
+  - "docs/_concepts.yaml"
+  - "docs/_contract.yaml"
+  - "docs/_decisions.yaml"
+  - "docs/_patterns.yaml"
+  - "docs/a11y"
+  - "docs/claims.yaml"
+  - "docs/ethos"
+  - "docs/freshness/coverage.json"
+  - "docs/freshness/manifests"
+  - "docs/freshness/sources.json"
+  - "docs/guide-coverage.yaml"
+  - "docs/old-links"
+  - "guide/_templates"
+
+# No optional glob: every page is named in fixed_ingestible, in the commit that adds it.
+sanctioned_optional_ingestible: []
+
+generated_outputs:
+  - "faq.json"
+  - "llms-full.txt"
+  - "llms.txt"
+  - "search.json"
+
+# The evidence classes a claim may carry. They stay distinct: discovery is what we read, local
+# is what we built and checked here, lab is what ran in the lab environment, live is what a
+# customer can reach today.
+evidence_classes:
+  - discovery
+  - local
+  - lab
+  - live
+
+# The task-page contract. The document states the fields and what each is for; the linter
+# enforces them on every page under the root.
+task_page_root: "guide"
+task_page_contract: "docs/task-page-contract.md"
+
+# --- exclusion list: copied to _config.yml exclude and to scripts/docs/corpus.json ---
+#
+# The materialized steward surfaces come first. They are agent-local: regenerated from the
+# published definition, git-ignored, never tracked and never published. On a producing host
+# they exist on disk, so excluding them by name is what keeps a local build from carrying one
+# into the built site — `GEMINI.md` is not a dot path, so the builder copies it otherwise.
+out_of_scope:
+  - ".agents"
+  - ".claude"
+  - ".codex"
+  - ".github"
+  - ".gitignore"
+  - ".kimi-code"
+  - ".mcp.json"
+  - ".theorymcp"
+  - ".vibe"
+  - "GEMINI.md"
+  - "AGENTS.md"
+  - "Gemfile"
+  - "Gemfile.lock"
+  - "LICENSE"
+  - "_config.yml"
+  - "docs/_concepts.yaml"
+  - "docs/_contract.yaml"
+  - "docs/_decisions.yaml"
+  - "docs/_patterns.yaml"
+  - "docs/a11y"
+  - "docs/claims.yaml"
+  - "docs/ethos"
+  - "docs/freshness/coverage.json"
+  - "docs/freshness/manifests"
+  - "docs/freshness/sources.json"
+  - "docs/old-links"
+  - "docs/guide-coverage.yaml"
+  - "dist"
+  - "gov-infra"
+  - "guide/_templates"
+  - "scripts"
+  - "tests"
+# --- end exclusion list ---

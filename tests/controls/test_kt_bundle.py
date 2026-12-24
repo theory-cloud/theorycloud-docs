@@ -85,7 +85,7 @@ class TestTheCorpusHygiene(unittest.TestCase):
     """What the knowledge base ingests is the page's words, not the site's presentation.
 
     Two shapes of noise reached the staged corpus from the built pages themselves. An inline
-    `data:` image URI put kilobytes of base64 into the markdown, right beside the page's own
+    `data:` image URI put a base64 image payload into the markdown, right beside the page's own
     sentences, where the corpus is chunked and embedded. And an emphasis marker inside a
     heading turned the heading's words into `**Our conviction**` and `*Agency...*` — in the
     chunk's own title as well as its text. Neither is language the page is saying.

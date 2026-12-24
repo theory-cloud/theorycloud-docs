@@ -16,8 +16,14 @@ manifest command and runs it from that member's tree, after a dry run that must
 print the lane id back (`cross_application.py`: `_substitute` and
 `_require_harness_accepts_lane`). This repository's `Makefile` is that harness:
 `make local-docs-up LANE=<lane>` and `make local-docs-down LANE=<lane>` expand
-the lane id into the command lines below, so a dry run (`make ... -n`) prints the
-lane id and executes nothing.
+the lane id into the command lines below. The Makefile checks that lane id while it
+is read — 6 to 41 characters of `a-z`, `0-9` and `-`, the first of them `a-z` or
+`0-9`, the grammar the lane harness issues its ids from — and refuses anything else
+at parse time, so a dry run (`make ... -n`) prints a lane id only when the value is
+one, and executes nothing either way. `check_lane_id` below is this script's own
+check on its own way in, and it is deliberately no narrower than that grammar: an id
+the harness issues reaches the serve, and the record and the state directory come
+from the lane id itself.
 
 Lane TLS: a lane is served over TLS with a leaf certificate its lane CA signed.
 This script takes the pair as `--tls-cert` and `--tls-key` (make: `TLS_CERT=` and
@@ -52,6 +58,9 @@ Usage:
     python3 scripts/docs/serve_local.py --lane LANE --down
     python3 scripts/docs/serve_local.py --lane LANE --status
     python3 scripts/docs/serve_local.py --lane LANE --serve [--port N]   # foreground
+One of `--up`, `--down`, `--status` or `--serve` is required: a bare `--lane <id>`
+asks for nothing and is refused by the argument parser (exit 2) rather than taken
+for an up, so no server is ever started by a command that named no action.
 Exit codes:
     0  the request was carried out (including: already up, already stopped)
     1  the server did not come up, did not stop, or the record is not ours
@@ -859,7 +868,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--lane", default=os.environ.get("LANE", DEFAULT_LANE),
                         help="the lane this serve belongs to (default: %(default)s)")
-    action = parser.add_mutually_exclusive_group()
+    # One of the four actions is required. A bare `--lane <id>` names a lane and asks for
+    # nothing: it is an argument error (exit 2) and never falls through to an up.
+    action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--up", action="store_true",
                         help="ensure this lane's server is up (idempotent)")
     action.add_argument("--down", action="store_true", help="stop this lane's server")
@@ -883,6 +894,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.port is not None and not str(args.port).strip():
         args.port = None
     try:
+        # `build_parser` requires exactly one of these four, so a command that named no
+        # action never reaches a server: the parser refused it before this point.
         if args.down:
             return command_down(args)
         if args.status:

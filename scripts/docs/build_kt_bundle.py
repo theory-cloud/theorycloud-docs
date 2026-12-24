@@ -100,6 +100,15 @@ class MarkdownRenderer(HTMLParser):
     passes everything else through as text, so a page that grows a new element does not lose
     its words from the corpus. It never emits raw HTML, never emits a link to a page that the
     build did not produce, and drops the site chrome the page already repeats on every route.
+
+    Two things the pages carry are presentation rather than language, and both are kept out of
+    the corpus:
+
+    * an inline `data:` image URI is the picture itself, not an address, so its base64 payload
+      is never staged — and neither is the alt text of a decorative brand mark;
+    * an emphasis marker inside a heading would turn the heading's own words into
+      `**Our conviction**` and `*Agency...*`, in the chunk's title as well as its text, so
+      `strong`/`b` and `em`/`i` emit their markers only outside a heading.
     """
 
     def __init__(self) -> None:
@@ -108,6 +117,7 @@ class MarkdownRenderer(HTMLParser):
         self.space = False
         self.skip = 0
         self.pre = 0
+        self.heading_level = 0
         self.hrefs: list[str] = []
         self.lists: list[str] = []
         self.table: list[list[str]] | None = None
@@ -170,6 +180,7 @@ class MarkdownRenderer(HTMLParser):
             self.blank()
             self.write("#" * int(tag[1]) + " ")
             self.space = False
+            self.heading_level = int(tag[1])
         elif tag == "p":
             self.blank()
         elif tag in {"ul", "ol"}:
@@ -187,9 +198,11 @@ class MarkdownRenderer(HTMLParser):
             self.hrefs.append(attributes.get("href", ""))
             self.inline("[")
         elif tag in {"strong", "b"}:
-            self.inline("**")
+            if not self.heading_level:
+                self.inline("**")
         elif tag in {"em", "i"}:
-            self.inline("*")
+            if not self.heading_level:
+                self.inline("*")
         elif tag == "code":
             self.inline("`")
         elif tag == "pre":
@@ -217,6 +230,16 @@ class MarkdownRenderer(HTMLParser):
         elif tag == "img":
             alt = attributes.get("alt", "")
             source = attributes.get("src", "")
+            # An inline `data:` URI is the picture itself, not an address to it: the pages carry
+            # their brand marks as base64 PNGs directly in the `src` attribute. Staged as
+            # markdown it becomes kilobytes of base64 sitting in the middle of the corpus text,
+            # beside the page's own sentences, where the knowledge base chunks and embeds it.
+            # The image's words are its alt text, and the alt text of a decorative brand mark is
+            # empty or a label for the picture rather than a sentence of the page, so nothing is
+            # staged for it. Every other source is an address a reader can follow and keeps the
+            # markdown image it already had.
+            if source.startswith("data:"):
+                return
             if alt and source:
                 self.write(f"![{alt}]({source})")
 
@@ -240,6 +263,8 @@ class MarkdownRenderer(HTMLParser):
             return
 
         if tag in {"h1", "h2", "h3", "h4", "h5", "h6", "p", "blockquote"}:
+            if tag.startswith("h"):
+                self.heading_level = 0
             self.blank()
         elif tag in {"ul", "ol"}:
             self.lists.pop()
@@ -252,11 +277,13 @@ class MarkdownRenderer(HTMLParser):
             self.space = False
             self.write(f"]({href})" if href else "]()")
         elif tag in {"strong", "b"}:
-            self.space = False
-            self.write("**")
+            if not self.heading_level:
+                self.space = False
+                self.write("**")
         elif tag in {"em", "i"}:
-            self.space = False
-            self.write("*")
+            if not self.heading_level:
+                self.space = False
+                self.write("*")
         elif tag == "code":
             self.space = False
             self.write("`")

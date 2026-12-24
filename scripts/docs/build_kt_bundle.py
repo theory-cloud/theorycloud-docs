@@ -25,6 +25,13 @@ triads are its own format and are contract-only; the knowledge base would read t
 `concepts`/`patterns`/`decisions` units of a shape they are not, so the bundle carries markdown
 and the contract and nothing else.
 
+One fenced exception is the operator's own text and is deliberately left as authored: the
+verbatim quotation of `THE_ASPIRING_ETHOS.md` on the Ethos page preserves its source reference
+line — including its `[image1]` reference definition, which carries an inline `data:` image — for
+byte and character fidelity with the authored document, which the `ethos-fidelity` controls pin.
+Every article element outside that quotation renders cleanly: no inline `data:` image, and no
+emphasis marker inside a heading.
+
 The route-to-path rule is fixed and stated once here, because the coverage check and the
 evaluation suite both depend on it:
 
@@ -80,6 +87,7 @@ contract:
 SKIP_TAGS = frozenset({"nav", "script", "style", "noscript", "svg", "form", "template"})
 
 MAIN = re.compile(r"<main\b[^>]*>(.*?)</main>", re.DOTALL)
+HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
 TITLE = re.compile(r"<h1\b[^>]*>(.*?)</h1>", re.DOTALL)
 TAG = re.compile(r"<[^>]+>")
 TEMPLATE_MARKERS = ("{%", "{{", "%}", "}}")
@@ -100,6 +108,15 @@ class MarkdownRenderer(HTMLParser):
     passes everything else through as text, so a page that grows a new element does not lose
     its words from the corpus. It never emits raw HTML, never emits a link to a page that the
     build did not produce, and drops the site chrome the page already repeats on every route.
+
+    Two things the pages carry are presentation rather than language, and both are kept out of
+    the corpus:
+
+    * an inline `data:` image URI is the picture itself, not an address, so its base64 payload
+      is never staged — and neither is the alt text of a decorative brand mark;
+    * an emphasis marker inside a heading would turn the heading's own words into
+      `**Our conviction**` and `*Agency...*`, in the chunk's title as well as its text, so
+      `strong`/`b`, `em`/`i` and `dt` emit their markers only outside a heading.
     """
 
     def __init__(self) -> None:
@@ -108,6 +125,7 @@ class MarkdownRenderer(HTMLParser):
         self.space = False
         self.skip = 0
         self.pre = 0
+        self.heading_level = 0
         self.hrefs: list[str] = []
         self.lists: list[str] = []
         self.table: list[list[str]] | None = None
@@ -166,10 +184,11 @@ class MarkdownRenderer(HTMLParser):
             self._table_start(tag, classes)
             return
 
-        if tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+        if tag in HEADING_TAGS:
             self.blank()
             self.write("#" * int(tag[1]) + " ")
             self.space = False
+            self.heading_level = int(tag[1])
         elif tag == "p":
             self.blank()
         elif tag in {"ul", "ol"}:
@@ -187,9 +206,11 @@ class MarkdownRenderer(HTMLParser):
             self.hrefs.append(attributes.get("href", ""))
             self.inline("[")
         elif tag in {"strong", "b"}:
-            self.inline("**")
+            if not self.heading_level:
+                self.inline("**")
         elif tag in {"em", "i"}:
-            self.inline("*")
+            if not self.heading_level:
+                self.inline("*")
         elif tag == "code":
             self.inline("`")
         elif tag == "pre":
@@ -197,8 +218,9 @@ class MarkdownRenderer(HTMLParser):
             self.blank()
             self.write("```\n")
         elif tag == "dt":
-            self.blank()
-            self.inline("**")
+            if not self.heading_level:
+                self.blank()
+                self.inline("**")
         elif tag == "dd":
             self.newline()
         elif tag == "span" and "badge" in classes:
@@ -217,6 +239,20 @@ class MarkdownRenderer(HTMLParser):
         elif tag == "img":
             alt = attributes.get("alt", "")
             source = attributes.get("src", "")
+            # An inline `data:` URI is the picture itself, not an address to it: the pages carry
+            # their brand marks as base64 PNGs directly in the `src` attribute. Staged as
+            # markdown it becomes a base64 image payload sitting in the middle of the corpus
+            # text, beside the page's own sentences, where the knowledge base chunks and embeds
+            # it. The scheme is compared the way a browser reads it — lower-cased, and with the
+            # whitespace a `src` attribute may carry stripped — because `DATA:...` and a padded
+            # value name the same inline picture as the lower-case one, and a literal byte
+            # comparison would stage the two spellings it did not anticipate. The image's words
+            # are its alt text, and the alt text of a decorative brand mark is empty or a label
+            # for the picture rather than a sentence of the page, so nothing is staged for it.
+            # Every other source is an address a reader can follow and keeps the markdown image
+            # it already had.
+            if source.strip().lower().startswith("data:"):
+                return
             if alt and source:
                 self.write(f"![{alt}]({source})")
 
@@ -235,11 +271,14 @@ class MarkdownRenderer(HTMLParser):
             return
         if self.skip:
             return
+        if tag in HEADING_TAGS:
+            self._heading_end(tag)
+            return
         if self.table is not None and tag != "table":
             self._table_end(tag)
             return
 
-        if tag in {"h1", "h2", "h3", "h4", "h5", "h6", "p", "blockquote"}:
+        if tag in {"p", "blockquote"}:
             self.blank()
         elif tag in {"ul", "ol"}:
             self.lists.pop()
@@ -252,11 +291,13 @@ class MarkdownRenderer(HTMLParser):
             self.space = False
             self.write(f"]({href})" if href else "]()")
         elif tag in {"strong", "b"}:
-            self.space = False
-            self.write("**")
+            if not self.heading_level:
+                self.space = False
+                self.write("**")
         elif tag in {"em", "i"}:
-            self.space = False
-            self.write("*")
+            if not self.heading_level:
+                self.space = False
+                self.write("*")
         elif tag == "code":
             self.space = False
             self.write("`")
@@ -264,12 +305,38 @@ class MarkdownRenderer(HTMLParser):
             self.pre = max(0, self.pre - 1)
             self.write("\n```\n\n")
         elif tag == "dt":
-            self.write("**")
+            if not self.heading_level:
+                self.write("**")
         elif tag == "dd":
             self.write("\n")
         elif tag == "table":
             self._emit_table()
             self.table = None
+
+    def _heading_end(self, tag: str) -> None:
+        """Close a heading, before the table branch can return ahead of it.
+
+        A malformed page can open a heading and then open a table inside it without closing the
+        table: the heading's own end tag then arrives while the table is still open, and the
+        table branch returns before the heading is closed — leaving `heading_level` set for the
+        rest of the document, hitting every later `strong`, `em` and `dt` marker, while the open
+        table swallows the body text. So the heading close is handled first here: the level is
+        reset, and a table left open inside the heading is emitted rather than kept.
+
+        A heading whose close tag arrives with a table open and no heading level set is a
+        heading inside a table cell, which never set the level: there is nothing to close and
+        the cell and the table are left exactly as they were.
+        """
+        del tag
+        if self.table is not None and not self.heading_level:
+            return
+        self.heading_level = 0
+        if self.table is not None:
+            self._emit_table()
+            self.table = None
+            self.row = None
+            self.cell = None
+        self.blank()
 
     def _table_end(self, tag: str) -> None:
         if tag in {"th", "td"} and self.cell is not None and self.row is not None:

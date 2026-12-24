@@ -81,6 +81,144 @@ class TestTheRenderer(unittest.TestCase):
         self.assertIn("**Bold** and then text.", markdown)
 
 
+class TestTheCorpusHygiene(unittest.TestCase):
+    """What the knowledge base ingests is the page's words, not the site's presentation.
+
+    Two shapes of noise reached the staged corpus from the built pages themselves. An inline
+    `data:` image URI put a base64 image payload into the markdown, right beside the page's own
+    sentences, where the corpus is chunked and embedded. And an emphasis marker inside a
+    heading turned the heading's words into `**Our conviction**` and `*Agency...*` — in the
+    chunk's own title as well as its text. Neither is language the page is saying.
+    """
+
+    FIXTURE = (
+        "<h1>Page</h1>"
+        "<h2><em>Agency in an agentic world</em></h2>"
+        "<h3><strong>Our conviction</strong></h3>"
+        '<p>Body <strong>bold</strong> text.</p>'
+        '<img src="data:image/png;base64,AAAA" alt="Brand icon">'
+        '<img src="/assets/diagram.png" alt="Diagram">'
+    )
+
+    def markdown(self) -> str:
+        return builder.html_to_markdown(self.FIXTURE)
+
+    def test_a_heading_carries_its_words_and_no_emphasis_marker(self) -> None:
+        markdown = self.markdown()
+        self.assertIn("## Agency in an agentic world", markdown)
+        self.assertIn("### Our conviction", markdown)
+        self.assertNotIn("## *", markdown)
+        self.assertNotIn("**Our conviction**", markdown)
+        self.assertNotIn("*Our conviction*", markdown)
+
+    def test_negative_an_inline_data_uri_never_reaches_the_corpus(self) -> None:
+        markdown = self.markdown()
+        self.assertNotIn("data:image", markdown)
+        self.assertNotIn("base64", markdown)
+        self.assertNotIn("AAAA", markdown)
+        self.assertNotIn("Brand icon", markdown)
+
+    def test_emphasis_outside_a_heading_is_still_marked(self) -> None:
+        self.assertIn("**bold**", self.markdown())
+
+    def test_an_emphasis_marker_after_a_heading_is_still_emitted(self) -> None:
+        markdown = builder.html_to_markdown(
+            "<h2><strong>Heading</strong></h2><p><strong>Body</strong> and <em>more</em>.</p>"
+        )
+        self.assertIn("## Heading", markdown)
+        self.assertIn("**Body** and *more*.", markdown)
+
+    def test_a_site_image_keeps_its_markdown_image(self) -> None:
+        self.assertIn("![Diagram](/assets/diagram.png)", self.markdown())
+
+    def test_negative_a_data_uri_written_another_way_is_still_not_staged(self) -> None:
+        """The scheme is read the way a browser reads it, not as literal lower-case bytes.
+
+        `DATA:image/png;base64,...` and a `src` with whitespace around it name the same inline
+        picture as the lower-case value beside it, so a filter that compares the bytes would
+        stage the base64 payload for the two spellings it did not anticipate. Every spelling
+        is refused, and an address that is not a `data:` URI is still rendered as an image.
+        """
+        for source in (
+            "DATA:image/png;base64,AAAA",
+            " data:image/png;base64,AAAA",
+            "Data:image/png;base64,AAAA",
+            "data:image/png;base64,AAAA",
+        ):
+            with self.subTest(source=source):
+                markdown = builder.html_to_markdown(
+                    f'<p>Words.</p><img src="{source}" alt="x">'
+                )
+                self.assertNotIn("data:", markdown.lower())
+                self.assertNotIn("base64", markdown.lower())
+                self.assertNotIn("AAAA", markdown)
+                self.assertIn("Words.", markdown)
+        self.assertIn(
+            "![Diagram](/assets/diagram.png)",
+            builder.html_to_markdown('<img src="/assets/diagram.png" alt="Diagram">'),
+        )
+
+    def test_a_definition_term_outside_a_heading_keeps_its_marker(self) -> None:
+        markdown = builder.html_to_markdown("<dl><dt>Cost</dt><dd>Ten minutes</dd></dl>")
+        self.assertIn("**Cost**", markdown)
+        self.assertIn("Ten minutes", markdown)
+
+    def test_a_definition_term_inside_a_heading_carries_no_emphasis_marker(self) -> None:
+        """A definition term's marker is presentation too, so a heading does not carry it."""
+        markdown = builder.html_to_markdown(
+            "<h2>Head <dt>Term</dt></h2><p>After <strong>bold</strong></p>"
+        )
+        heading = markdown.splitlines()[0]
+        self.assertEqual("## Head Term", heading)
+        self.assertNotIn("*", heading)
+        self.assertIn("After **bold**", markdown)
+
+    def test_a_heading_closed_after_its_table_leaves_no_level_set(self) -> None:
+        renderer = builder.MarkdownRenderer()
+        renderer.feed(
+            "<h2><strong>Head</strong><table><tr><td>x</td></tr></table></h2>"
+            "<p>After <strong>bold</strong></p>"
+        )
+        renderer.close()
+        self.assertEqual(0, renderer.heading_level)
+        markdown = renderer.text()
+        self.assertIn("## Head", markdown)
+        self.assertIn("After **bold**", markdown)
+
+    def test_negative_a_heading_closed_inside_an_unclosed_table_does_not_swallow_the_body(
+        self,
+    ) -> None:
+        """A malformed page must not leave the body rendered as an open heading.
+
+        A table opened inside a heading and never closed leaves the table branch holding the
+        `</h2>`; the heading's level then stays set for the rest of the document, so every
+        later `strong` loses its markers and the table swallows the page's remaining words.
+        The heading close is handled first, so the level is reset and the body still renders.
+        """
+        renderer = builder.MarkdownRenderer()
+        renderer.feed(
+            "<h2><strong>Head</strong><table><tr><td>x</td></tr></h2>"
+            "<p>After <strong>bold</strong></p>"
+        )
+        renderer.close()
+        self.assertEqual(0, renderer.heading_level)
+        markdown = renderer.text()
+        self.assertIn("## Head", markdown)
+        self.assertIn("After **bold**", markdown)
+
+    def test_a_heading_inside_dropped_chrome_does_not_leak_its_state(self) -> None:
+        markdown = builder.html_to_markdown(
+            "<nav><h2>Menu</h2></nav><p><strong>Body</strong> text.</p>"
+        )
+        self.assertNotIn("Menu", markdown)
+        self.assertIn("**Body** text.", markdown)
+
+    def test_an_image_with_neither_alt_nor_source_is_still_skipped(self) -> None:
+        markdown = builder.html_to_markdown('<p>Words.</p><img src="">')
+        self.assertIn("Words.", markdown)
+        self.assertNotIn("![", markdown)
+
+
 class TestTheStagedDocumentRules(unittest.TestCase):
     def test_negative_a_front_matter_fence_is_refused(self) -> None:
         with self.assertRaises(builder.TemplateResidue):
@@ -177,6 +315,51 @@ class TestTheRealBundle(unittest.TestCase):
         self.assertIn("# Start a first session in a connected host", text)
         self.assertIn("**Effect", text.replace("Effects", "Effect"))
         self.assertIn("Unavailable · 2026-12-24", text)
+
+    @staticmethod
+    def speaking(text: str) -> str:
+        """The staged text with its fenced quotations removed.
+
+        One staged document quotes an authored text verbatim inside a fence: the Ethos page
+        reproduces the operator's own source file, which carries its own markdown emphasis and
+        its own `[image1]: <data:...>` reference. Those are the operator's words, hosted as
+        authored and never edited here. Everything outside a fence is the page speaking, and
+        that is the part the corpus hygiene rules are about.
+        """
+        kept: list[str] = []
+        fenced = False
+        for line in text.splitlines():
+            if line.strip().startswith("```"):
+                fenced = not fenced
+                continue
+            if not fenced:
+                kept.append(line)
+        return "\n".join(kept)
+
+    def test_no_staged_document_carries_an_inline_data_uri(self) -> None:
+        for path in sorted((self.bundle / "docs").rglob("*.md")):
+            text = self.speaking(path.read_text(encoding="utf-8"))
+            where = path.relative_to(self.bundle).as_posix()
+            self.assertNotIn("data:image", text, where)
+            self.assertNotIn(";base64,", text, where)
+
+    def test_no_staged_heading_carries_an_emphasis_marker(self) -> None:
+        headings = 0
+        for path in sorted((self.bundle / "docs").rglob("*.md")):
+            text = self.speaking(path.read_text(encoding="utf-8"))
+            where = path.relative_to(self.bundle).as_posix()
+            for line in text.splitlines():
+                if line.startswith("#"):
+                    headings += 1
+                    self.assertNotIn("*", line, f"{where}: {line}")
+        self.assertGreater(headings, 0, "no staged heading was read")
+
+    def test_the_ethos_quotation_still_carries_the_operators_own_words(self) -> None:
+        """The hygiene rules stop at the fence: the quoted source is hosted as authored."""
+        text = (self.bundle / "docs" / "ethos.md").read_text(encoding="utf-8")
+        self.assertIn("```", text)
+        self.assertIn("## *Agency, growth, and stewardship in an agentic world.*", text)
+        self.assertIn("[image1]: <data:image/png;base64,", text)
 
     def test_the_coverage_check_passes_on_the_real_bundle(self) -> None:
         problems, summary = coverage_check.check(SITE, self.bundle)

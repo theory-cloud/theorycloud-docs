@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "documents": [
     {
-      "digest": "sha256:d406d03bb6294604f2f5ce06c912d52cbdfe2644b01fca4a2e473ba7594b167d",
+      "digest": "sha256:6ff52fcdaaecdb941629cc14392e7c43d646e0da1a9ae16d4b367266c1a108d1",
       "headings": [
         "What is in the repository",
         "Posture",
@@ -13,13 +13,22 @@
       "title": "Theory Cloud documentation"
     },
     {
-      "digest": "sha256:6da6a585817d806060e7948712ad793ffe4e409698d2cb8c16eb443d34b07b1d",
+      "digest": "sha256:a10dc084887a1a8bc078eaddf655f5c995c093cd9875f7d68f7e4c5f56f5baca",
+      "headings": [],
+      "path": "developers.md",
+      "summary": "--- layout: default title: \"I have an existing app\" description: \"Reproduce both cost rankings from a synthetic CSV fixture in your own tool, and read what to check before changing any code.\" ---",
+      "title": "developers.md"
+    },
+    {
+      "digest": "sha256:02c5f239f58951eee2a0df8caf869fbd3a27d32b9829f730fb3648a8a5d329b5",
       "headings": [
         "The scope contract",
         "The guide and the task-page contract",
+        "Claims and their labels",
         "The generated outputs",
         "What is public",
         "The freshness manifests",
+        "Presentation and accessibility",
         "The governance pack"
       ],
       "path": "docs/README.md",
@@ -63,6 +72,55 @@
       "path": "docs/task-page-contract.md",
       "summary": "A guide page is written for one reader who is trying to finish one task, and it earns its place by moving that reader one step forward. Every field below is required front matter on every page under `guide/`. `scripts/docs/lint_task_pages.py` fails the build when one is missing or wrong, and the linter's own negative cases live in `tests/controls/test_task_page_contract.py`, so a contract that only ever passes is not possible here.",
       "title": "The task-page contract"
+    },
+    {
+      "digest": "sha256:f4570a8821ce823a2cbc6a1b5d0243adce6f644abb376c5de909ef63b1a0f5e1",
+      "headings": [
+        "*Agency, growth, and stewardship in an agentic world.*",
+        "**Our conviction**",
+        "**Begin with the person's intent**",
+        "**Reduce burden without concealing consequence**",
+        "**Keep authority meaningful**",
+        "**Teach judgment through real work**",
+        "**Explain at the point of decision**",
+        "**Adapt support without manufacturing dependency**",
+        "**Make the mandate explicit**",
+        "**Separate coordination from enforcement**",
+        "**Preserve evidence and honest uncertainty**",
+        "**Understand, scope, and enumerate**",
+        "**Roadmap and formalize milestones**",
+        "**Delegate and inspect**",
+        "**Review twice, then synthesize**",
+        "**Release what was reviewed**",
+        "**Design for the life of the application**",
+        "**Make recovery part of ordinary practice**",
+        "**Steward money as carefully as infrastructure**",
+        "**Preserve continuity through change**",
+        "**Make access real**",
+        "**Protect ownership, privacy, and the ability to leave**",
+        "**Support more than one destination**",
+        "**Turn commitments into product decisions**",
+        "**Measure capability and useful outcomes**",
+        "**Keep the platform accountable and the ethos alive**",
+        "**Our commitment**"
+      ],
+      "path": "ethos.md",
+      "summary": "--- layout: default title: \"The Aspiring Ethos\" description: \"Theory Cloud's foundational text in its author's own words: the canonical Aspiring Ethos, rendered as a document, with the original file and a mechanical fidelity check.\" ---",
+      "title": "**The Aspiring Ethos**"
+    },
+    {
+      "digest": "sha256:68073e35b5ab3d5458881a00ae10a87a27ba41a3f16d68450f3a0021ae32baa8",
+      "headings": [],
+      "path": "index.md",
+      "summary": "--- layout: default title: \"Build more than software\" description: \"Theory Cloud is building infrastructure that helps people channel intelligence, exercise judgment and sustain what they create. See how that thinking works in one worked example, and what this early preview offers today.\" ---",
+      "title": "index.md"
+    },
+    {
+      "digest": "sha256:22558f067d90e364483367e09e0eedbf773541b037c120b6b93d0374799e0c42",
+      "headings": [],
+      "path": "worksheet.md",
+      "summary": "--- layout: default title: \"Framecheck worksheet\" description: \"Compare two invented video runs by cost per usable clip, with the arithmetic written out and a plain-text take-away you can keep.\" ---",
+      "title": "worksheet.md"
     }
   ],
   "schema": "theorycloud_docs_machine_readable.v1"

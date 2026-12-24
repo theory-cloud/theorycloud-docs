@@ -69,6 +69,24 @@ jobs:
       - name: Task-page contract
         run: python3 scripts/docs/lint_task_pages.py .
 
+      - name: Claim labels (every capability statement labelled, dated, evidenced and recorded)
+        run: python3 scripts/docs/lint_claims.py
+
+      - name: Worksheet arithmetic (re-computed from the page's own figures)
+        run: python3 scripts/docs/check_worksheet.py
+
+      - name: Developer diagnostic fixture and expected results
+        run: python3 scripts/docs/check_diagnostic.py
+
+      - name: Ethos fidelity (the page carries the vendored copy byte for byte)
+        run: python3 scripts/docs/check_ethos_fidelity.py
+
+      - name: Old-link map resolves against the preview build
+        run: python3 scripts/docs/check_old_links.py
+
+      - name: Accessibility and presentation (structure, labels, contrast, reflow)
+        run: python3 scripts/docs/check_a11y.py
+
       - name: Forbidden-content scan (tree, corpus and built site)
         run: python3 scripts/docs/scan_forbidden.py --all
 
@@ -98,6 +116,21 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.14"
+
+      # The controls that read the built site — the old-link map, the Ethos fidelity check and
+      # the presentation check — need it built first, so this job builds it the way the checks
+      # job does. Nothing here deploys or publishes: the build is a local artifact.
+      - name: Set up Ruby and Bundler
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.3.12"
+          bundler: "2.5.22"
+
+      - name: Install the site's gems
+        run: bundle install --quiet
+
+      - name: Build the site (Jekyll)
+        run: bundle exec jekyll build --trace
 
       - name: Run the control suite, including every negative case
         run: python3 -m unittest discover -s tests -t . -v

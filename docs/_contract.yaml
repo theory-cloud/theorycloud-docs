@@ -19,20 +19,37 @@ deploy_posture: non-deploying-until-P6
 # The classes, in one place so the contract and the check cannot drift apart.
 #
 #   fixed_ingestible             present, rendered as a site page, ingested into the corpus
+#   site_scaffolding             present, used by the build (layouts, stylesheets, images,
+#                                client scripts); never a page of its own and never ingested
 #   fixed_contract_only          present, never rendered, never ingested (also in out_of_scope)
 #   sanctioned_optional_ingestible   glob patterns; a matching file is rendered and ingested
 #   generated_outputs            written by scripts/docs/generate.py; served, never ingested
 #   out_of_scope                 excluded from the built site and from the corpus
 #
-# In the current stage the guide has no pages yet: `guide/**` is sanctioned and empty, and the
-# ingestible set is the repository's own public documentation. Reader-facing pages arrive in
-# later assignments and extend these lists in the commit that adds them.
+# In the current stage the guide has no pages yet: `guide/**` is sanctioned and empty. The
+# entrance pages — the homepage, the Framecheck worksheet, the developer diagnostic and the
+# Ethos — are reader-facing pages and are ingestible, so a machine reader gets what a visitor
+# gets. A page arrives in the commit that adds it and extends these lists in that commit.
 fixed_ingestible:
   - "README.md"
   - "docs/README.md"
   - "docs/forbidden-content-policy.md"
   - "docs/freshness/README.md"
   - "docs/task-page-contract.md"
+  - "index.md"
+  - "worksheet.md"
+  - "developers.md"
+  - "ethos.md"
+
+# What the build reads and serves but never renders as a page of its own: `_layouts` is the
+# page shell, `_plugins` is the one build-time renderer this site needs (the Ethos article,
+# rendered from the vendored operator-authored copy), and `assets` is the stylesheet, the mark
+# and any client script. A directory entry covers everything under it. None of these is in
+# out_of_scope, because a file the build needs cannot also be a file the build excludes.
+site_scaffolding:
+  - "_layouts"
+  - "_plugins"
+  - "assets"
 
 fixed_contract_only:
   - "AGENTS.md"
@@ -40,9 +57,13 @@ fixed_contract_only:
   - "docs/_contract.yaml"
   - "docs/_decisions.yaml"
   - "docs/_patterns.yaml"
+  - "docs/a11y"
+  - "docs/claims.yaml"
+  - "docs/ethos"
   - "docs/freshness/coverage.json"
   - "docs/freshness/manifests"
   - "docs/freshness/sources.json"
+  - "docs/old-links"
 
 sanctioned_optional_ingestible:
   - "guide/**"
@@ -93,9 +114,13 @@ out_of_scope:
   - "docs/_contract.yaml"
   - "docs/_decisions.yaml"
   - "docs/_patterns.yaml"
+  - "docs/a11y"
+  - "docs/claims.yaml"
+  - "docs/ethos"
   - "docs/freshness/coverage.json"
   - "docs/freshness/manifests"
   - "docs/freshness/sources.json"
+  - "docs/old-links"
   - "gov-infra"
   - "scripts"
   - "tests"

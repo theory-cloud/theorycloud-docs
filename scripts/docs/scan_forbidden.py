@@ -8,12 +8,15 @@ Three scopes, one rule set:
     --built    the built site: what a reader is served
 
 How a file is judged: a file whose first 4096 bytes carry a NUL byte is binary, and a binary
-file is skipped rather than read as text. `--tree` therefore reads every tracked *text* file,
-and the run says how many files it skipped, so a skipped file is a number in the result rather
-than a silence. Skipping is acceptable here because this is a text repository — sources,
-Markdown, YAML, JSON — so a binary file in the tracked tree is itself a review question, not a
-scan target; compiled bytecode is ignored rather than tracked (`.gitignore`), and the deny
-classes below all describe text a reader or a machine reader would receive.
+file is skipped rather than read as text. `--tree` therefore reads every tracked *text* file
+that is present on the working tree. `git ls-files` can name a path that is tracked and absent
+from disk — a sparse checkout, or a skip-worktree entry — and such a path is neither read nor
+counted as skipped: there are no bytes to read. The run says how many files it did skip, so a
+skipped file is a number in the result rather than a silence. Skipping is acceptable here
+because this is a text repository — sources, Markdown, YAML, JSON — so a binary file in the
+tracked tree is itself a review question, not a scan target; compiled bytecode is ignored
+rather than tracked (`.gitignore`), and the deny classes below all describe text a reader or a
+machine reader would receive.
 
 The scan honours no exclusion list. The lists in docs/_contract.yaml, _config.yml and
 scripts/docs/corpus.json decide what becomes the corpus and the site; they never decide what

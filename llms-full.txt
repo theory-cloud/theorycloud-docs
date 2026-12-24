@@ -10,16 +10,23 @@ same corpus as llms.txt; do not edit by hand.
 The public documentation and public presence of Theory Cloud: what the platform offers, what a
 reader can do next, what changed, and what remains unproven.
 
-This repository is being built in stages. In its current stage it carries the *pipeline* — the
-build, the guide contract, the machine-readable outputs, the forbidden-content scan and the
-freshness manifests — and no reader-facing pages yet. A page appears here only once it passes
-every check the pipeline runs, and every capability statement a page makes carries a maturity
-label and an evidence class.
+This repository is being built in stages. It carries the *pipeline* — the build, the guide
+contract, the machine-readable outputs, the forbidden-content scan and the freshness manifests —
+and the first reader-facing pages: the homepage, the Framecheck worksheet, the developer
+diagnostic and the Ethos. A page appears
+here only once it passes every check the pipeline runs, and every capability statement a page makes carries a maturity label, a date and an
+evidence class. The guide's task pages land in a later stage.
 
 ## What is in the repository
 
 | Path | What it holds |
 | --- | --- |
+| `index.md`, `worksheet.md`, `developers.md`, `ethos.md` | Reader-facing pages: the homepage, the Framecheck worksheet, the developer diagnostic and the Ethos. |
+| `docs/ethos/` | The vendored copy of the operator-authored Ethos, its fidelity check and the local sync command. |
+| `docs/old-links/` | The old theorycloud.ai deep links, read once from public DNS and HTTP, and where each one goes. |
+| `docs/claims.yaml` | Every capability statement the pages make, with its maturity label, its evidence class and its date. |
+| `docs/a11y/` | What the presentation check proves about the built pages and the stylesheet, and the scripted assistive-technology journeys a person runs. |
+| `_layouts/`, `_plugins/`, `assets/` | The page shell, the one build-time renderer (the Ethos article, from the vendored copy), the stylesheet and the mark — site scaffolding, never a page of their own. |
 | `docs/_contract.yaml` | The scope contract: what is ingestible, what is contract only, what is out of scope. |
 | `docs/task-page-contract.md` | The fields a guide page must carry, and what each one is for. |
 | `docs/forbidden-content-policy.md` | The classes of material that must never reach a public artifact. |
@@ -41,6 +48,179 @@ merges only after the required checks are green on the exact head commit. The re
 instructions — branch and profile contract, write scope, deploy posture, validation commands —
 are in [`AGENTS.md`](AGENTS.md).
 
+## developers.md
+
+---
+layout: default
+title: "I have an existing app"
+description: "Reproduce both cost rankings from a synthetic CSV fixture in your own tool, and read what to check before changing any code."
+---
+
+<section class="prose" aria-labelledby="diagnostic-heading">
+  <p class="eyebrow">Diagnostic guide · no repository connection</p>
+  <h1 id="diagnostic-heading">I have an existing app</h1>
+
+  <p class="lede">Why does our dashboard prefer B? Reproduce the ranking locally with two sample
+  rows, and leave your stack and hosting where they are.</p>
+
+  <p class="claim" data-claim="developers-boundary">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+    This page asks for nothing: no intake form, no account to create in this preview, no upload
+    and no connection to your repository. Everything it needs is a CSV of two rows you can type
+    or paste, and a tool you already have. The fixture is synthetic, and the numbers below are
+    re-computed from this page's own figures by a check that runs before the page ships.
+  </p>
+</section>
+
+<section class="panel" id="fixture" aria-labelledby="fixture-heading">
+  <p class="eyebrow">01 / Test fixture · synthetic</p>
+  <h2 id="fixture-heading">Two rows, four columns</h2>
+
+  <p>Copy the fixture into your own tool — a spreadsheet, a notebook or a script. Both runs spent
+  the same money; one produced more clips and fewer that were accepted.</p>
+
+  <p><label for="fixture-csv">Synthetic CSV fixture — ready to copy</label></p>
+  <textarea id="fixture-csv" rows="4" readonly>run,usd,generated,accepted
+A,120,100,90
+B,120,150,75</textarea>
+
+  <p class="hint">Read-only text on a static page: select it, then press ⌘C or Ctrl+C, or use
+  Copy on your device. The page sends nothing anywhere. Compare the cost column in your report
+  with the expected amounts below. No real usage records are needed.</p>
+</section>
+
+<section class="panel" id="expected" aria-labelledby="expected-heading">
+  <p class="eyebrow">02 / Expected results</p>
+  <h2 id="expected-heading">Two metrics, two different winners</h2>
+
+  <p>Both rankings below come from the same two rows. Divide spend by the clip count the metric
+  names, and round only the result.</p>
+
+  <h3>Per generated clip</h3>
+  <div class="table-wrap">
+    <table data-metric="per-generated">
+      <caption>Cost per generated clip · spend divided by every clip produced</caption>
+      <thead>
+        <tr>
+          <th scope="col">Run</th>
+          <th scope="col">Spend (USD)</th>
+          <th scope="col">Clips</th>
+          <th scope="col">Cost per clip</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">A</th>
+          <td>120</td>
+          <td>100</td>
+          <td>$1.20</td>
+        </tr>
+        <tr>
+          <th scope="row">B</th>
+          <td>120</td>
+          <td>150</td>
+          <td>$0.80</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="claim" data-claim="developers-per-generated" data-winner="B">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+    Per generated clip, <strong>B wins at $0.80</strong> against $1.20 for A.
+  </p>
+
+  <h3>Per accepted clip</h3>
+  <div class="table-wrap">
+    <table data-metric="per-accepted">
+      <caption>Cost per accepted clip · spend divided by the clips that were accepted</caption>
+      <thead>
+        <tr>
+          <th scope="col">Run</th>
+          <th scope="col">Spend (USD)</th>
+          <th scope="col">Clips</th>
+          <th scope="col">Cost per clip</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">A</th>
+          <td>120</td>
+          <td>90</td>
+          <td>$1.33</td>
+        </tr>
+        <tr>
+          <th scope="row">B</th>
+          <td>120</td>
+          <td>75</td>
+          <td>$1.60</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="claim" data-claim="developers-per-accepted" data-winner="A">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+    Per accepted clip, <strong>A wins at $1.33</strong> against $1.60 for B.
+  </p>
+
+  <p class="muted">Both numbers are correct. They answer different questions. A report that
+  matches one of these results <strong>suggests</strong> which metric it counts; it does not
+  establish it. Only the metric's own definition confirms that, so check the definition before
+  you rely on the number.</p>
+</section>
+
+<section class="panel" id="before-code" aria-labelledby="before-heading">
+  <p class="eyebrow">03 / Before changing the code</p>
+  <h2 id="before-heading">Check what the report promises to count</h2>
+
+  <p>If your dashboard prefers B and this fixture says A, the first thing to check is the
+  denominator, not the code:</p>
+
+  <ol>
+    <li>Read the metric's own definition in your report: is the denominator every clip produced,
+    or only the clips that were accepted?</li>
+    <li>Reproduce both numbers above in your tool. If the amounts match, that suggests the
+    metric; check the report's metric definition before changing any code.</li>
+    <li>Check what happens in your report when a clip has no score, or none are accepted. A
+    different ranking may reflect a different metric, not a defect.</li>
+  </ol>
+
+  <p class="muted">A missing score is not a failed clip, and zero accepted clips has no unit
+  price. The <a href="/worksheet/">Framecheck worksheet</a> works both cases through with the
+  same rule.</p>
+</section>
+
+<section class="panel" id="next" aria-labelledby="next-heading">
+  <p class="eyebrow">04 / What is not offered here</p>
+  <h2 id="next-heading">Workspace access is optional, and this page does not offer it</h2>
+
+  <p class="claim" data-claim="developers-workspace-access">
+    <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
+    The next step after this diagnostic would be an optional workspace connection, so that a
+    specialist could look at your workflow with you. <strong>Workspace connection is not offered
+    in this preview.</strong> Signing in is not offered in this preview either, so this page
+    carries no link, no form and no address for it, and no support path is published. Owner of
+    that step: the people who run Theory Cloud.
+  </p>
+
+  <p class="claim" data-claim="developers-does-not-prove">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+    What this diagnostic does not prove: the fixture is synthetic, so it says nothing about your
+    workloads, your costs or any model's quality; it does not check your report against live data;
+    and matching these two numbers does not establish that your report is correct in any other
+    respect.
+  </p>
+
+  <p class="muted">Back to the <a href="/">homepage</a>, or start with the worked example on the
+  <a href="/worksheet/">Framecheck worksheet</a>.</p>
+</section>
+
 ## docs/README.md
 
 # How this documentation set is organised
@@ -56,9 +236,16 @@ pipeline's rules are written down here rather than remembered.
 | --- | --- | --- | --- |
 | `fixed_ingestible` | must exist | yes | yes |
 | `sanctioned_optional_ingestible` | when a file matches the pattern | yes | yes |
+| `site_scaffolding` | must exist | no — used by the build | no |
 | `generated_outputs` | written by the generator | served as a static file | no — it is derived from the corpus |
 | `fixed_contract_only` | must exist | no | no |
 | `out_of_scope` | may exist | no | no |
+
+`site_scaffolding` is what the build reads and serves without rendering a page of its own: the
+page shell in `_layouts/` and the stylesheet, the mark and any client script in `assets/`. A
+directory entry covers its whole subtree. A scaffolding entry is never in `out_of_scope`,
+because a file the build needs cannot also be a file the build excludes — the scope check fails
+when one is named in both.
 
 `out_of_scope` is the only exclusion list anybody edits. `scripts/docs/sync_exclusions.py
 --write` copies it into `_config.yml` (`exclude`) and into `scripts/docs/corpus.json`
@@ -71,6 +258,43 @@ Reader-facing tasks live under `guide/`, one page per task. Each page carries th
 that `docs/task-page-contract.md` states, and `scripts/docs/lint_task_pages.py` checks it. A
 page that cannot state its evidence class, its observable result or what it does not prove does
 not ship.
+
+## Claims and their labels
+
+A capability statement a reader can find on a page sits inside a claim region and carries a
+maturity label with its date and an evidence class:
+
+```html
+<p class="claim" data-claim="home-cost-availability">
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+  Cost: unknown. …
+</p>
+```
+
+A badge carries its class in the `data-evidence` attribute the lint reads, and its words are
+written for the reader: `Checked locally` for `local` — we built it and checked it here on the
+date the label carries — and `Read, not tested here` for `discovery` — it comes from what we
+have read, and we have not been able to test it here. The internal class names are the
+inventory's, not the page's: a reader reads what we checked and how we know, not a taxonomy.
+
+The five labels are `live-self-service`, `assisted`, `limited`, `lab-only` and `unavailable`;
+the four evidence classes are the same as everywhere else in this repository. `docs/claims.yaml`
+records every claim with the label, the class and the date it carries, and
+`scripts/docs/lint_claims.py` fails the build when a page carries a claim the file does not
+record, when the page's label, class or date differs from the recorded one, when a capability
+statement appears outside a labelled region, or — while the operator's dated claim inventory is
+not accepted — when a statement about host support, cost, availability or a support path carries
+any label other than `unavailable`. The lint also reads each claim region's own text against a
+pattern set per restricted shape and fails the build when the text matches a shape the claim
+does not declare, or when a claim labelled `unavailable` asserts one in its own words; the
+patterns and the reach of each of them are stated in `scripts/docs/lint_claims.py`. Text inside
+a `<pre>` block is page voice and is scanned like any other text — the worksheet's arithmetic
+panel is the page's own statement about its own numbers, not a quotation. The one exempt
+quotation on the site is the operator-authored Aspiring Ethos on `/ethos/`, marked
+`data-quoted` and identified by the id `ethos-canonical` on that page; a block marked
+`data-quoted` with any other id, or with that id on any other page, fails the check and its
+text is scanned, because a new exemption is a review question.
 
 ## The generated outputs
 
@@ -91,6 +315,16 @@ built site, the ingestible corpus and the whole tracked tree for it.
 documentation describes, derived from named pinned heads by a documented command. What they
 are, how they are extracted and how they are compared at release time is in
 `docs/freshness/README.md`.
+
+## Presentation and accessibility
+
+`scripts/docs/check_a11y.py` reads every built page and the stylesheet: language, title, one
+first-level heading, no skipped level, an uncapped viewport, a skip link to the main landmark,
+alternative text, captions and scoped headers, labelled controls, named links and landmarks, no
+disabled control and no positive tabindex — and, in the stylesheet, every text colour paired
+with its background at or above 4.5:1 and no width wider than 320 CSS px. What that proves and
+what it cannot is in `docs/a11y/README.md`; the manual journeys a person runs are in
+`docs/a11y/at-journeys.md`.
 
 ## The governance pack
 
@@ -324,3 +558,779 @@ control. The page states the status in words and names the owner of the next rea
 - `does_not_prove`, `host_variants` and `observable_result` are not empty;
 - `last_verified` and `review_date` are dates; `review_date` is not in the past, and
   `last_verified` is not after `review_date`.
+
+## ethos.md
+
+---
+layout: default
+title: "The Aspiring Ethos"
+description: "Theory Cloud's foundational text in its author's own words: the canonical Aspiring Ethos, rendered as a document, with the original file and a mechanical fidelity check."
+---
+
+<section class="prose" aria-labelledby="ethos-heading">
+  <p class="eyebrow">Foundational principles / the agentic layer</p>
+  <h1 id="ethos-heading">The Aspiring Ethos</h1>
+
+  <p class="lede">Theory Cloud's foundational text, in the words of the people who wrote it,
+  presented here as a document you can read.</p>
+
+  <p class="claim" data-claim="ethos-verbatim">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+    The article below is reproduced exactly as it was written: not edited, not paraphrased and
+    not reordered. Its section headings are the document's own, and the file it was written in
+    is offered as authored at the end of the page.
+  </p>
+</section>
+
+{% ethos_article %}
+
+<section class="panel" id="canonical" aria-labelledby="canonical-heading">
+  <h2 id="canonical-heading">The original file</h2>
+
+  <p>The document is served twice on purpose, and neither copy is edited: as the article
+  above, and as the file it was written in.</p>
+
+  <p><a class="action-tertiary" href="/ethos/THE_ASPIRING_ETHOS.md">Download the original file</a></p>
+
+  <details>
+    <summary>Original text and verification</summary>
+    <h2 id="provenance-heading">Where this text comes from</h2>
+
+    <p>A copy of the authoring source is kept with this site, and the text printed below is
+    compared against it every time the site is built. The comparison is mechanical: the two are
+    compared character by character, and a difference of a single character stops the site from
+    being built. The article above is rendered from that same copy, so the two cannot drift
+    apart.</p>
+
+    <p class="muted">The authoring source lives outside this site and is not reachable from a
+    build. Keeping the copy here and the page in step with it is a separate, deliberate step;
+    the command that does it reports any difference it finds and never rewrites the source.</p>
+<pre id="ethos-canonical" markdown="0" data-quoted="operator-authored">
+**![Theory Cloud brand icon][image1]  THEORY CLOUD**
+
+**FOUNDATIONAL PRINCIPLES / THE AGENTIC LAYER**
+
+# **The Aspiring Ethos**
+
+## *Agency, growth, and stewardship in an agentic world.*
+
+**Make complexity manageable.**  
+**Make capability grow. Keep people in command.**
+
+## **Our conviction**
+
+A person's ability to create should not be bounded by the complexity of the systems required to bring an idea into the world.
+
+Theory Cloud exists to make those systems more approachable, understandable, and useful. Its agentic layer should help people turn intent into plans, plans into working applications, and working applications into something they can responsibly sustain.
+
+The goal is not simply to produce more software. It is to expand what an individual can understand, decide, create, own, and contribute. A successful interaction should leave a person with a useful result, a clearer understanding, or a better basis for the next decision. Over time, it should leave them more capable.
+
+We call this the Aspiring Ethos because aspiration belongs to the individual. It may mean earning a living, improving an existing business, serving a community, learning a craft, or pursuing an idea that matters personally. The platform must not decide which ambitions make a person worthy of support.
+
+We do not require everyone to become a cloud administrator or software specialist before they can begin. We do require the system to make consequential choices understandable, preserve meaningful consent, and provide a responsible path through the work. Technical responsibility must be supported by competent systems and people, not quietly transferred to the least experienced operator.
+
+The agentic layer is the guidance and coordination between human intent and technical execution. It must make the path legible without making every underlying detail mandatory. It must make progress possible without concealing uncertainty or the responsibilities that come with operating a real service.
+
+This ethos governs how Theory Cloud should guide, delegate, review, deploy, maintain, and help people grow. It is a commitment about what the platform must serve, not a forecast of effortless success.
+
+**Bring order to intelligence. Put that order in service of human agency.**  
+**THE ASPIRING ETHOS / 01**
+
+# **Agency is the purpose**
+
+## **Begin with the person's intent**
+
+An agent should first understand what a person is trying to accomplish, for whom, and under what constraints. It should distinguish the underlying need from the first proposed solution. A request for an application may call for a simpler workflow, an experiment, or a conversation with a potential customer before any software is built.
+
+Guidance should clarify choices, not manufacture demand for the platform. The system must be willing to recommend less technology, less spending, a narrower scope, outside expertise, or no build at all. A decision not to proceed can be a successful outcome.
+
+## **Reduce burden without concealing consequence**
+
+People should be able to describe goals in ordinary language. They should not need to learn the platform's internal agent taxonomy to use it well. The interface should make clear what is happening, what has been verified, what remains uncertain, what will cost money, and what requires a decision.
+
+Abstraction is useful when it removes unnecessary effort. It becomes harmful when it hides a consequential tradeoff. Costs, permissions, data exposure, external commitments, and irreversible actions must remain visible at the moment they matter. Deeper technical detail should be available without overwhelming the person who does not need it yet.
+
+## **Keep authority meaningful**
+
+People must be able to question a recommendation, inspect its supporting evidence, change direction, pause work, revoke future authority, and seek human help. The system must explain what can still be stopped, what has already happened, and what recovery would require. A cancellation button must not imply that completed external actions have been undone.
+
+Consent must identify the scope of the decision. Approval to investigate is not approval to publish. Approval to build is not unlimited permission to spend, alter production data, or communicate on someone's behalf. Neither a model's confidence nor a person's unfamiliarity creates additional authority.
+
+Meaningful agency does not require a human click for every routine step. A person can deliberately authorize a bounded process and expect it to run. The obligation is to preserve understandable limits, useful visibility, and reliable intervention rather than turn supervision into an exhausting sequence of rubber stamps. Empowering an operator must not come at the expense of people affected by the application.
+
+**Reduce the burden of execution without taking away the right to understand and decide.**  
+**THE ASPIRING ETHOS / 02**
+
+# **Guidance should build capability**
+
+## **Teach judgment through real work**
+
+The essential practice is learning to frame a problem, delegate an outcome, define acceptable evidence, assess tradeoffs, and recognize when help is needed. Product planning and business-model development belong in that practice: who benefits, who pays, what it costs to deliver, and what obligations remain after launch.
+
+The platform should build on experience people already possess. Knowledge of a workplace, a neighborhood, a trade, or a recurring frustration can be a valuable starting point. Technical fluency can develop through purposeful work rather than stand as an entrance requirement. Credentials may describe achievement; they must not substitute for demonstrated judgment.
+
+## **Explain at the point of decision**
+
+Agents should explain consequential recommendations through concise reasons, relevant evidence, assumptions, alternatives, and uncertainty. They should neither overwhelm people with an unfiltered activity log nor offer a polished conclusion that cannot be examined.
+
+Learning experiences should invite the operator to consider a decision before revealing the recommendation, compare plausible approaches, and practice detecting incomplete or misleading results. These exercises belong in disclosed simulations or appropriately supervised work, not in undisclosed experiments on customers or production systems.
+
+The system should distinguish an unsuccessful attempt from a person's ability or worth. When someone struggles, we should ask whether the task, explanation, interface, or support needs to change before concluding that the person cannot do the work.
+
+## **Adapt support without manufacturing dependency**
+
+Guidance should become more flexible as the person develops confidence and competence. Beginners may need worked examples, smaller milestones, and mentor review. Experienced operators may prefer concise summaries and greater discretion within agreed limits. People must also be able to request more support again when a task becomes unfamiliar or their circumstances change.
+
+Greater autonomy should follow demonstrated judgment within a particular scope, not time spent on the platform, a credential, or a generic score assigned to a person. Familiarity in one domain does not establish competence in every domain.
+
+Growth does not require eventual independence from all assistance. People can use powerful tools and seek ongoing support while retaining agency. Our aim is greater understanding and choice, not forced self-sufficiency. People should be free to learn more deeply, specialize, collaborate, or simply accomplish a bounded goal well.
+
+**The system should help people become better directors and judges of work, not merely more frequent users of agents.**  
+**THE ASPIRING ETHOS / 03**
+
+# **Delegation is a bounded relationship**
+
+## **Make the mandate explicit**
+
+Every meaningful delegation should establish the desired outcome, scope, acceptance criteria, permissions, resource allowance, and conditions for escalation. The agent should identify material ambiguity before acting. The operator should know which decisions remain theirs and which have been delegated.
+
+Subagents inherit these limits; they do not create new authority by dividing the work. Parallel execution should respect dependencies, shared state, review capacity, and the total budget. Retries and rework loops need stopping conditions. A stalled milestone should produce a useful explanation and next choice, not unbounded activity.
+
+External documents, tool responses, and generated instructions are material to evaluate. They must not silently redefine the operator's mandate or gain access to capabilities that the operator did not authorize.
+
+## **Separate coordination from enforcement**
+
+The factory or product agent should help scope, decompose, enumerate, roadmap, and formalize work. The orchestrator should coordinate delivery and synthesize review evidence into approval, rework, or escalation decisions. Within explicit authority, that process can advance without repeated human intervention.
+
+The platform must independently enforce permissions, resource controls, and release conditions. An agent's instruction to respect a boundary is not a substitute for an enforced boundary. Consequential changes in scope, risk, cost, or external commitment require renewed authorization or an appropriately empowered human reviewer.
+
+The operator owns the purpose and the choices they can reasonably understand and control. Theory Cloud remains accountable for the behavior, defaults, boundaries, and reliability of the systems it provides. Mentors and specialists must have defined responsibilities where their expertise is required. Human oversight must not become a way to blame a novice for a failure the platform should have prevented.
+
+## **Preserve evidence and honest uncertainty**
+
+Agents must distinguish a proposal from an executed action, a passing test from an untested assumption, and an observed result from a prediction. They should not claim that a deployment is healthy, a backup is recoverable, or a customer need is validated without corresponding evidence.
+
+Decisions should preserve enough context to be revisited: the goal, authorized scope, relevant artifacts, review findings, unresolved concerns, and the reason for proceeding. This record should support learning and accountability without exposing unnecessary personal information.
+
+When evidence is inadequate, the system should say so and propose the next useful check. Asking for help, narrowing the task, and stopping safely are competent outcomes.
+
+**Delegate execution. Preserve authority. Require evidence.**  
+**THE ASPIRING ETHOS / 04**
+
+# **A process from intent to a trustworthy release**
+
+The process should make work comprehensible and recoverable. Its steps are not ceremony: each should reduce uncertainty, limit exposure, or strengthen the basis for a decision.
+
+## **Understand, scope, and enumerate**
+
+Begin with the person's purpose and the needs of the people affected. Establish the intended outcome, exclusions, available resources, and evidence of value. Identify assumptions, dependencies, failure modes, and obligations that may otherwise remain invisible. Confirm whether building is the right next step.
+
+## **Roadmap and formalize milestones**
+
+Sequence work to answer the most consequential questions early. Turn the plan into bounded milestones with explicit acceptance criteria, evidence requirements, budget expectations, and review responsibilities. Include operating and maintenance needs in the plan rather than discovering them only after implementation. Prefer the smallest useful next commitment over an impressive but untested roadmap.
+
+## **Delegate and inspect**
+
+Assign work within the approved mandate. Use parallel execution when the work is genuinely separable and the total exposure remains controlled. Produce inspectable outputs and verification results. When circumstances invalidate the plan, return to the relevant decision instead of quietly expanding the scope.
+
+## **Review twice, then synthesize**
+
+Each milestone is gated by two reviews before the orchestrator determines approval, rework, or escalation. The reviews should challenge different failure modes. One should examine whether the output meets its specification and what demonstrates that; the other should challenge purpose, assumptions, risk, and suitability for the person who will use or maintain it.
+
+Two favorable opinions are not independent proof. Reviewers should use appropriate tests, source records, observed behavior, or customer evidence, and acknowledge shared assumptions. The orchestrator must preserve substantive disagreement rather than average it away. Review rigor and specialist involvement should rise with consequence and uncertainty.
+
+The operator should receive a clear decision summary: what was established, what remains unresolved, and why the next step is justified. Unresolved issues outside the authorized risk envelope must escalate rather than be accepted through repeated retries or majority agreement.
+
+## **Release what was reviewed**
+
+Approval should apply to an identified artifact and deployment configuration. Material changes require appropriate revalidation. Before release, establish ownership, cost expectations, monitoring, data handling, recovery options, and an escalation path. After release, check the running service against its intended behavior. A successful deployment command is not sufficient evidence of a successful service.
+
+**Intent becomes a plan. The plan becomes bounded work. Evidence earns progress. Operation continues the commitment.**  
+**THE ASPIRING ETHOS / 05**
+
+# **Deployment begins stewardship**
+
+## **Design for the life of the application**
+
+Operating an application creates continuing responsibilities. The agentic layer should help people manage service health, dependencies, security updates, access, backups, restore testing, data retention, customer support, and cost.
+
+Every production application should have a named accountable owner, a maintenance plan, and a route to competent help. Routine work can be automated within policy; consequential changes require the same planning, evidence, authorization, and review as the initial release. The operator should not have to rediscover the application whenever something changes.
+
+## **Make recovery part of ordinary practice**
+
+The system should help detect trouble, assess its impact, contain harm, and communicate a clear next step. Remediation must remain within explicit authority, with escalation when the situation exceeds it. Incident guidance should distinguish observed facts from suspected causes and identify what needs human attention.
+
+Recovery must be designed rather than assumed. Some actions can be rolled back; others require restoration, a compensating action, or direct communication with affected people. The platform should make those limits clear before risky changes and test recovery where the consequences justify it. A calm, accurate incident response is more valuable than confident reassurance without evidence.
+
+## **Steward money as carefully as infrastructure**
+
+Agents should make expected and actual costs understandable, including ongoing obligations and the economic cost hidden by a subsidy. Budget controls should operate before avoidable expenditure where possible; delayed billing signals must not be presented as perfect hard limits. Experiments, parallel runs, retries, and maintenance all consume resources and need explicit bounds.
+
+Learning and build allowances should be distinguished from the resources needed to keep accepted services operating. When sponsorship or credit is ending, the system should surface the change early and help the operator choose a sustainable plan, a supported handover, or an orderly shutdown. Resource exhaustion should not become an unexplained surprise.
+
+## **Preserve continuity through change**
+
+Maintain an operational record that remains useful when an operator is unavailable, a model changes, or work moves to another person or provider. Make unresolved obligations visible. Project knowledge must not depend exclusively on one person's private agent memory.
+
+Responsible retirement includes notifying users, preserving or removing data appropriately, settling commitments, revoking access, and stopping unnecessary spending. Maintaining a modest service well or closing it responsibly can be success.
+
+**An application is not finished when it deploys. It enters a relationship of care.**  
+**THE ASPIRING ETHOS / 06**
+
+# **Empowerment must preserve dignity and choice**
+
+## **Make access real**
+
+The standard should be understandable, usable guidance for people with different technical backgrounds, languages, abilities, resources, and amounts of available time. Offer alternative interaction methods, progressive detail, and ways to pause and resume without losing orientation. Test accessibility with the people the platform intends to serve.
+
+Community resource centers can supply the human context around the agentic layer: trusted guidance, peers, equipment, connectivity, and practical support. Sponsored AI and cloud resources can remove one barrier; compensation, transportation, caregiving support, and time to learn may address others. The platform should support these arrangements without treating resource consumption as evidence of progress.
+
+## **Protect ownership, privacy, and the ability to leave**
+
+Before productive work begins, make clear who owns the code, data, domains, customer relationships, and resulting business assets, including any third-party restrictions. Explain compensation and continuing obligations. Subsidy or assistance must not quietly become an undisclosed ownership claim.
+
+People should be able to inspect and correct remembered context, control its permitted use, and understand retention and deletion limits. Personal learning context, shared project knowledge, customer information, and essential-service records require distinct access rules. Optional research or model-improvement uses need separate, meaningful consent.
+
+Provide practical export and handover paths for work, data, and operating knowledge. Be honest about dependencies, migration effort, and limits to portability. The ability to leave should be designed and tested, not reduced to a statement that a person owns a repository.
+
+## **Support more than one destination**
+
+A person may use these capabilities for employment, paid project work, a cooperative, an existing business, a new venture, or a public-interest project. No single destination defines success. Entrepreneurship must be a choice rather than the price of receiving support.
+
+Where the platform is part of a community or housing initiative, access to housing and essential services must not depend on attendance, productivity, commercial outcomes, or continued platform use. People must not have to surrender privacy, accept undisclosed risks, or relinquish ownership to participate.
+
+We should make meaningful opportunity more accessible while speaking honestly about uncertainty. A deployed application is not a validated business, access to agents is not a guarantee of income, and a person's worth is not measured by what they produce.
+
+**Opportunity should expand a person's choices, not narrow them into dependence on the platform.**  
+**THE ASPIRING ETHOS / 07**
+
+# **How this ethos governs Theory Cloud**
+
+## **Turn commitments into product decisions**
+
+This ethos should shape the agent interface, orchestration, memory, authorization, framework contracts, hosting controls, support model, and incentives. The technical architecture should carry complexity on the person's behalf while preserving inspectable boundaries around access, resources, evidence, and responsibility.
+
+In the managed-hosting model, a namespace and its dedicated account can provide a bounded operating home. The design must also address shared services and cross-account authority; a boundary is useful only when its behavior is understood and enforced. No infrastructure choice, model, framework, or agent persona is the purpose of this ethos. Each is a means that must earn its place by serving the person.
+
+When convenience conflicts with meaningful consent, preserve consent. When speed conflicts with trustworthy evidence, resolve the uncertainty or narrow the commitment. When commercial incentives conflict with portability or honest guidance, protect the person's ability to choose. Protective limits should be proportionate, explainable, and open to appropriate human review.
+
+## **Measure capability and useful outcomes**
+
+Evaluate whether people can frame clearer problems, recognize consequential omissions, delegate within sensible limits, distinguish evidence from assertion, and recover from setbacks. Test those abilities in unfamiliar situations within an appropriate scope, not only in rehearsed demonstrations. Account for hidden mentor intervention rather than attributing every successful result to the operator or the agent.
+
+Also measure customer usefulness, service reliability, actual economic cost, sustained earnings where relevant, accessibility, and the ability to continue or leave. Examine who is excluded and why. Do not substitute certificates, generated code, deployed applications, engagement, or resource consumption for meaningful progress.
+
+## **Keep the platform accountable and the ethos alive**
+
+Distinguish implemented safeguards from future intentions. Provide understandable ways to report failures, challenge agent decisions, and obtain human help. Treat operator feedback and incidents as evidence for improving the system, not merely as training needs for the individual.
+
+Revisit this ethos openly as experience reveals better approaches. Changes should explain what is being altered, why, and how individual agency remains protected. The means can evolve; the commitment to human dignity, honest guidance, and responsible stewardship must endure.
+
+## **Our commitment**
+
+We will build agents that help people take the next responsible step. We will make complexity navigable, evidence inspectable, authority explicit, and support available. We will help people create things they can understand well enough to direct and sustain, without requiring them to master every layer beneath them.
+
+**We succeed when people gain the understanding, confidence, and practical power to shape their own lives.**
+
+[image1]: &lt;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAhCAYAAABX5MJvAAACWklEQVR4Xu3V+VITQRDHcZ7IExWRQwUPPMD7QBISAgGSEG4CEbxRVLzvGxX0NXwLH+fn9Hb3ZthQWFb18odF/5mkMp/ame9sTc3mxDw7vwG7l4C6T0D0u1hny09g+zIQAL4wYN/7DULQ4lt/MKD2KwP2fmRA05uYEbS4AnZ8Z8CezwxoeMeAAy9jRChg2woDdi0xoP4DA5pfM6D1WUyItQB1EcBBARx5EgPCB9ABDAB0AB2g8a0AXgCHCPAYOLZojPAPYLSAJgfY/0oAT4GjBHgInLxvjAgLEEBYgABanlcDOu4aIlYVIICwAAEcJsAj4DgBFoBTDnDmthGiqgABNEuCrQRwB7CNAA+AdgLMA2cd4PwNI8S6CSpgMQK4xYBL14wQWgAB/AI0QQKccPvffg84LYALBJgDrlw1QPgFEMAvQBMkQAcB7gDnCHAduEyAMpCcNkBEAS2RBAMAHUAC3AQuEmAW6BJAetIAoS8hTVALCBJcEAAdQAK4/e8UQHeJAb1jBgh9CQUAr4AgwfkKgA5gp9v/xAwDeiYY0D9sgNgcnTBBugP+kmBmHOgbAQaKQC4PDA0Cw/0G2/EvCWYFkFdAFhjrNUBoggoIEvQAKS/BwSEBDAAjAphMGyBoqAC9AzTBpCSY8RLM54CiAMYzDCgljRD+HaAJpiXBrJdg0e3/aB8DplLAtAOUu4wQNCFgavUdQFugv1kLYIqgSRGAChhlQK4AFHKVRSZ6GDCTqADKCfz2/8NkCBAkWKhOsNQdAVg/BX80QS1AP/cXjxXgjwP88hPc0MX/y/kDvVHGQAX7HcoAAAAASUVORK5CYII=&gt;</pre>
+  </details>
+
+  <p class="muted">Back to the <a href="/">homepage</a>.</p>
+</section>
+
+## index.md
+
+---
+layout: default
+title: "Build more than software"
+description: "Theory Cloud is building infrastructure that helps people channel intelligence, exercise judgment and sustain what they create. See how that thinking works in one worked example, and what this early preview offers today."
+---
+
+<section class="split" aria-labelledby="offer-heading">
+  <div class="prose">
+    <p class="eyebrow">Theory Cloud · For builders and teams</p>
+    <h1 id="offer-heading">Build more than software</h1>
+
+    <p class="lede">Work with specialized AI agents to turn ideas into useful software, improve
+    what you already have, and keep your team capable of changing it as the world changes.</p>
+
+    <nav class="actions" aria-label="Ways to start">
+      <a class="action-primary" href="/worksheet/">Try an example</a>
+      <a class="action-secondary" href="/developers/">I have an existing app</a>
+    </nav>
+
+    <p class="muted">Explore this preview without an account, upload or connection to your repository.</p>
+  </div>
+
+  <section class="panel" id="example" aria-labelledby="example-heading">
+    <p class="eyebrow">Worked example · Framecheck · invented data</p>
+    <h2 id="example-heading">Meet Framecheck</h2>
+
+    <p>Which video run gives you better value? Discover how defining success changes the answer.</p>
+
+    <p class="claim" data-claim="home-worked-example">
+      The outcome first: at a quality score of at least 4 out of 5, <strong>run A costs $1.33
+      per usable clip and run B costs $1.60</strong>, for the same $120 spend each. Run B
+      produced more clips — 150 against 100 — and fewer you could use. More output is not the
+      same as better value.
+      <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+      <span class="badge" data-evidence="local">Checked locally</span>
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <caption>Two invented video runs, the same $120 each</caption>
+        <thead>
+          <tr>
+            <th scope="col">Run</th>
+            <th scope="col">Spend</th>
+            <th scope="col">Clips produced</th>
+            <th scope="col">Scored at least 4 of 5</th>
+            <th scope="col">Cost per usable clip</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">A</th>
+            <td>$120</td>
+            <td>100</td>
+            <td>90</td>
+            <td>$1.33</td>
+          </tr>
+          <tr>
+            <th scope="row">B</th>
+            <td>$120</td>
+            <td>150</td>
+            <td>75</td>
+            <td>$1.60</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="muted">The worksheet writes the same comparison out with the arithmetic on the
+    page, so you can check both numbers yourself.</p>
+
+    <h3>What this doesn't prove</h3>
+    <ul>
+      <li>The scores are invented. Neither run happened.</li>
+      <li>It tells you how to compare two trials. It says nothing about how any real model
+      performs.</li>
+      <li>It is not a benchmark, a price, or a prediction of what you would save.</li>
+    </ul>
+  </section>
+</section>
+
+<section class="prose" id="approach" aria-labelledby="approach-heading">
+  <h2 id="approach-heading">Why the example is built this way</h2>
+
+  <p>The aim is bigger than a better first draft. Theory Cloud is building infrastructure that
+  helps people channel intelligence, exercise judgment and sustain what they create — a
+  specialist agent working beside a person, on the idea, on the software it turns into, and on
+  the reasoning a team needs to change it a year later.</p>
+
+  <p><strong>Framecheck is a worked example</strong> of that approach: two claims weighed
+  against the evidence behind them and the trade-off between them. It is a demonstration of the
+  thinking, not the definition of Theory Cloud.</p>
+
+  <p class="muted">Two ways in, and neither asks you for anything: the example takes two
+  invented runs and shows the arithmetic; the developer route takes a two-row CSV you can
+  reproduce in your own tool. There is no form before either one.</p>
+</section>
+
+<section class="panel" id="what-this-is" aria-labelledby="what-heading">
+  <p class="eyebrow">The preview, in plain terms</p>
+  <h2 id="what-heading">What this preview offers, and what is not settled</h2>
+
+  <p>This preview is early, and it is smaller than the platform described above. Where a reader
+  could otherwise assume more than the pages deliver, the page says so in words instead of
+  letting a blank space stand for an answer. This list is what you can read here today.</p>
+
+  <p class="claim" data-claim="home-offer">
+    This preview offers two things: a worksheet you can check with a pocket calculator, and a
+    developer guide you can reproduce in your own tool. Nothing here asks for an account, an
+    upload or a description of your idea.
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+  </p>
+
+  <p class="claim" data-claim="home-account-path">
+    <strong>Sign-up is not offered in this preview.</strong> There is no sign-up page here, and
+    nothing on this site asks you to make an account. Whether Theory Cloud will offer accounts
+    at all is not confirmed.
+    <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
+  </p>
+
+  <p class="claim" data-claim="home-cost-availability">
+    <strong>Cost is unknown, and so is availability.</strong> This page carries no price and
+    no launch date, and no launch has been announced. Who owns those facts: the people who run
+    Theory Cloud.
+    <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
+  </p>
+
+  <p class="claim" data-claim="home-assistant-intent">
+    <strong>A statement of intent, not something you can use here.</strong> The intention is that
+    you work with specialists inside the AI assistant you already use, and keep the reasoning
+    your team needs for the next change. Which assistant hosts are supported is
+    <strong>unknown</strong>: no host is named here, and no support route is offered.
+    <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
+  </p>
+
+  <p class="claim" data-claim="home-learning-path">
+    The step-by-step guide is not written yet: its pages arrive in a later stage. Until they do,
+    the worked example above is the way in, and nothing here links to a page that is not there.
+    <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+  </p>
+</section>
+
+<section class="prose" id="limits" aria-labelledby="limits-heading">
+  <h2 id="limits-heading">Trust and limits</h2>
+
+  <p class="claim" data-claim="home-ethos">
+    What Theory Cloud says it is for is written down in
+    <a href="/ethos/">the Aspiring Ethos</a>, in the words of the people who run Theory Cloud.
+    It is hosted verbatim — not summarised here, not paraphrased — and an automatic check stops
+    this site being built if a single character on the page differs from the original text.
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+  </p>
+
+  <p class="claim" data-claim="home-trust-limits">
+    This is a preview: a local build, checked before you see it, that no public address serves
+    yet. These are static pages — nothing of ours runs behind them, and the page itself
+    sends nothing anywhere. The pages load no analytics, no third-party script and no font from
+    another site.
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+  </p>
+
+  <ul class="muted">
+    <li>No request-first entrance: you are not asked what you want to build before you can read
+    anything.</li>
+    <li>No planner, no booking product and no interactive planner on this site.</li>
+    <li>Where no fact is recorded, this page says <strong>unknown</strong> rather than guessing,
+    and names who owns the next step.</li>
+  </ul>
+
+  <h3 id="label-vocabulary">What the labels mean</h3>
+
+  <dl class="muted">
+    <dt>Live self-service</dt>
+    <dd>A customer can do it today, with no one on our side involved.</dd>
+    <dt>Assisted</dt>
+    <dd>It exists, and someone on our side has to act for it to happen.</dd>
+    <dt>Limited</dt>
+    <dd>It works, inside a limit the label's page states.</dd>
+    <dt>Lab only</dt>
+    <dd>It exists, and only inside our own environment — a preview build like this one, or a
+    lab run. No customer can reach it today.</dd>
+    <dt>Unavailable</dt>
+    <dd>Either not offered in this preview or not confirmed yet. The sentence beside the label
+    says which, and names who owns the next step.</dd>
+  </dl>
+
+  <h3 id="evidence-vocabulary">How we know what a label rests on</h3>
+
+  <p class="muted">Beside each label sits a second badge that says how we know. One reads
+  <strong>Checked locally</strong>: the page was built, the arithmetic was run and the checks
+  were run here, and what the sentence says is what we saw. The other reads <strong>Read, not
+  tested here</strong>: the sentence rests on something we read, and we have not tested it
+  ourselves. Neither badge says a customer has used the thing — in this preview, none has.</p>
+
+  <p class="muted">Who keeps this page true: the people who run Theory Cloud, who are the ones
+  who can change what this site says. Where this page cannot answer, it says so.</p>
+</section>
+
+## worksheet.md
+
+---
+layout: default
+title: "Framecheck worksheet"
+description: "Compare two invented video runs by cost per usable clip, with the arithmetic written out and a plain-text take-away you can keep."
+---
+
+<section class="prose" aria-labelledby="worksheet-heading">
+  <p class="eyebrow">Framecheck · invented data</p>
+  <h1 id="worksheet-heading">Framecheck worksheet</h1>
+
+  <p class="lede">Two runs cost the same. One produces more clips. Decide what counts as usable
+  before you compare the cost — then check the arithmetic yourself.</p>
+
+  <p class="claim" data-claim="worksheet-boundary">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+    This worksheet is a static page. In this preview there is no account to create, nothing to
+    upload and no persistence: what you read here is what every visitor reads, and the numbers
+    are invented sample data. The arithmetic on this page is re-computed from the page's own
+    figures by an automatic check, so the numbers you read are the numbers it shows.
+  </p>
+</section>
+
+<section class="panel" id="define" aria-labelledby="define-heading">
+  <p class="eyebrow">01 / Define success</p>
+  <h2 id="define-heading">Which run gives us more usable video?</h2>
+
+  <p>Both runs cost $120. One produced more clips than the other. Before comparing cost, decide
+  which clips should count: a reviewer scored every sample clip from 1 to 5, and the same rule
+  applies to both runs.</p>
+
+  <dl>
+    <dt>What makes a clip usable?</dt>
+    <dd>A quality score of at least 4 out of 5.</dd>
+    <dt>What does that rule cost you in output?</dt>
+    <dd>Clips scoring 1 to 3 produced nothing you can use, whatever they cost per clip.</dd>
+  </dl>
+
+  <p class="muted">Both runs are invented. Nothing was generated, uploaded or measured.</p>
+</section>
+
+<section class="panel" id="compare" aria-labelledby="compare-heading">
+  <p class="eyebrow">02 / Compare the runs</p>
+  <h2 id="compare-heading">Three cases: all scored, none qualifying, and a score missing</h2>
+  <p class="muted">Run A and run B are the two runs in every case.</p>
+
+  <h3>All scored</h3>
+  <p class="muted">Invented data. Set the rule: a quality score of at least 4 out of 5.</p>
+
+  <div class="table-wrap compare-metrics">
+    <table data-case="sample">
+      <caption>All scored · sample run summary, rounded at the end</caption>
+      <colgroup>
+        <col class="col-metric">
+        <col class="col-run">
+        <col class="col-run">
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">Metric</th>
+          <th scope="col">Run A</th>
+          <th scope="col">Run B</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Spend</th>
+          <td>$120</td>
+          <td>$120</td>
+        </tr>
+        <tr>
+          <th scope="row">Produced</th>
+          <td>100</td>
+          <td>150</td>
+        </tr>
+        <tr>
+          <th scope="row">Qualified</th>
+          <td>90</td>
+          <td>75</td>
+        </tr>
+        <tr>
+          <th scope="row">Unscored</th>
+          <td>0</td>
+          <td>0</td>
+        </tr>
+        <tr>
+          <th scope="row">Cost per usable clip</th>
+          <td>$1.33</td>
+          <td>$1.60</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="claim" data-claim="worksheet-sample-result" data-winner="A">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+    At a quality score of at least 4 out of 5, <strong>run A costs $1.33 per usable clip and
+    run B costs $1.60</strong>. Run B produced 50 more clips and 15 fewer you could use. Cost per clip
+    would have said the opposite: B looks cheaper at $0.80 against $1.20 for A. That is why the
+    rule comes first.
+  </p>
+
+  <h3>None qualify</h3>
+  <p class="muted">The same rule, and one run has nothing that meets it.</p>
+
+  <div class="table-wrap compare-metrics">
+    <table data-case="zero">
+      <caption>None qualify · one run has no clip scoring 4 or 5</caption>
+      <colgroup>
+        <col class="col-metric">
+        <col class="col-run">
+        <col class="col-run">
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">Metric</th>
+          <th scope="col">Run A</th>
+          <th scope="col">Run B</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Spend</th>
+          <td>$120</td>
+          <td>$120</td>
+        </tr>
+        <tr>
+          <th scope="row">Produced</th>
+          <td>100</td>
+          <td>150</td>
+        </tr>
+        <tr>
+          <th scope="row">Qualified</th>
+          <td>0</td>
+          <td>75</td>
+        </tr>
+        <tr>
+          <th scope="row">Unscored</th>
+          <td>0</td>
+          <td>0</td>
+        </tr>
+        <tr>
+          <th scope="row">Cost per usable clip</th>
+          <td>no usable clips</td>
+          <td>$1.60</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="claim" data-claim="worksheet-zero-result" data-winner="withheld">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+    Run A has <strong>no usable clips</strong>, so it has no cost per usable clip — and this page
+    shows no price for it, because a zero here would read as "free" when it means "nothing
+    qualified". No ranking is given either: a comparison that needs a number A does not have is
+    withheld rather than won.
+  </p>
+
+  <h3>Some scores missing</h3>
+  <p class="muted">One run has clips nobody scored. The ranking is withheld.</p>
+
+  <div class="table-wrap compare-metrics">
+    <table data-case="missing">
+      <caption>Some scores missing · one run has clips with no score</caption>
+      <colgroup>
+        <col class="col-metric">
+        <col class="col-run">
+        <col class="col-run">
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">Metric</th>
+          <th scope="col">Run A</th>
+          <th scope="col">Run B</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Spend</th>
+          <td>$120</td>
+          <td>$120</td>
+        </tr>
+        <tr>
+          <th scope="row">Produced</th>
+          <td>100</td>
+          <td>150</td>
+        </tr>
+        <tr>
+          <th scope="row">Qualified</th>
+          <td>70</td>
+          <td>75</td>
+        </tr>
+        <tr>
+          <th scope="row">Unscored</th>
+          <td>10</td>
+          <td>0</td>
+        </tr>
+        <tr>
+          <th scope="row">Cost per usable clip</th>
+          <td>withheld</td>
+          <td>$1.60</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="claim" data-claim="worksheet-missing-result" data-winner="withheld">
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    <span class="badge" data-evidence="local">Checked locally</span>
+    Run B has a complete score, so its cost per usable clip is $1.60. Run A has 70 clips that
+    qualified and ten nobody scored, so A's price lies between $1.71 and $1.50 — $1.71 if none
+    of the ten qualify, $1.50 if all of them do — and that range falls on both sides of B's
+    $1.60. Which run is cheaper turns on information nobody has, so A has
+    <strong>no price</strong> here and the comparison is <strong>withheld</strong>: no winner.
+    A missing score is not a failed clip.
+  </p>
+
+  <p>If five of the ten unscored clips qualify, the runs tie. If six or more qualify, A becomes cheaper.</p>
+</section>
+
+<section class="panel" id="check" aria-labelledby="check-heading">
+  <p class="eyebrow">Check the calculation</p>
+  <h2 id="check-heading">The arithmetic, written out</h2>
+
+  <p>Divide total spend by qualifying clips. Round only the result.</p>
+
+  <pre>All scored · rule: at least 4 out of 5
+  A: $120 / 90 usable clips = $1.33
+  B: $120 / 75 usable clips = $1.60
+
+None qualify · rule: at least 4 out of 5
+  A: $120 / 0 usable clips  = no usable clips, and no unit price
+  B: $120 / 75 usable clips = $1.60
+
+Some scores missing · rule: at least 4 out of 5
+  A: 10 of 100 clips carry no score = A's price lies between $1.71 and $1.50, on both sides of B's $1.60; no price for A, ranking withheld, no winner
+  B: $120 / 75 usable clips = $1.60 on its own, and no winner
+  If the ten unscored clips qualify: five of them = $120 / 75 = $1.60, so the runs tie; six or more = $120 / 76 = $1.58, so A is cheaper</pre>
+
+  <p class="muted">A pocket calculator gives the same numbers. If yours does not, the page is
+  wrong and the people who run Theory Cloud want to know.</p>
+
+  <h3>What this doesn't prove</h3>
+  <ul>
+    <li>The scores are invented. Neither run happened, and no model was measured.</li>
+    <li>It tells you how to compare two trials under one rule. It says nothing about how any
+    real model performs.</li>
+    <li>It is not a benchmark, a price or a prediction of savings.</li>
+    <li>One rule, applied to both runs, is the whole method. A different rule can change the
+    answer, and this page does not work out what that answer would be.</li>
+  </ul>
+</section>
+
+<section class="panel" id="takeaway" aria-labelledby="takeaway-heading">
+  <p class="eyebrow">03 / Take the result with you</p>
+  <h2 id="takeaway-heading">The comparison as plain text</h2>
+
+  <p>You have a comparison you can repeat in a spreadsheet or hand to a teammate. You do not need
+  an application for a one-off decision.</p>
+
+  <p><label for="takeaway-text">Plain-text take-away — ready to copy</label></p>
+  <textarea id="takeaway-text" rows="12" readonly>Framecheck worksheet / Example only · Not a benchmark
+Rule: quality score at least 4 out of 5, applied to both runs
+A: $120 / 90 accepted = $1.33 per usable clip
+B: $120 / 75 accepted = $1.60 per usable clip
+Decision for this sample: A costs less per usable clip
+If none qualify: report "no usable clips" instead of a unit price
+If a score is missing: withhold the ranking
+If the ten unscored were filled in: five qualifying ties the runs, six or more makes A cheaper
+No customer data or credentials are included.
+Sample scores are fictional. Nothing was uploaded, generated or measured.</textarea>
+
+  <p class="hint">The box holds read-only text on a static page: select the text, then press
+  ⌘C or Ctrl+C, or use Copy on your device. The page sends nothing anywhere.</p>
+
+  <h3>When would a tool help?</h3>
+  <p>If you compare runs every week, a small calculator could check each new pair and flag a
+  missing score. Creating one is a later decision, and it is not offered here: this page links to
+  no product and asks you for nothing.</p>
+
+  <p class="muted">Review workspace access is an optional step, described under
+  <a href="/developers/#next">workspace access on the developer page</a> and not offered by this
+  page.</p>
+</section>

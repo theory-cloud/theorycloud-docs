@@ -477,6 +477,19 @@ class TlsServeTests(ServeFixture):
         self.assertEqual(stopped.returncode, 0, stopped.stderr)
         self.assertTrue(serve_local.port_is_free("127.0.0.1", port))
 
+    def test_a_certificate_this_process_cannot_verify_is_an_answer_not_silence(self) -> None:
+        lane = "li2tlsprobe"
+        port = free_loopback_port()
+        started = self.serve("--up", "--tls-cert", str(self.cert), "--tls-key", str(self.key),
+                             lane=lane, port=port)
+        self.assertEqual(started.returncode, 0, started.stderr)
+        url = self.state(lane)["url"]
+        self.assertTrue(serve_local.answers(url, Path(self.cert)), "the CA-verified probe")
+        self.assertTrue(serve_local.answers(url, None), "a certificate nobody handed us an authority for is still an answer")
+        self.assertFalse(serve_local.answers(f"https://127.0.0.1:{free_loopback_port()}/", None),
+                         "only a refused connection is silence")
+        self.assertEqual(self.serve("--down", lane=lane).returncode, 0)
+
 
 class JourneyRunnerTests(unittest.TestCase):
     """The runner: its plan, its refusals, and no Playwright needed to check either."""

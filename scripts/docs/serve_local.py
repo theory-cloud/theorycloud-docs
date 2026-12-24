@@ -419,7 +419,12 @@ def make_server(host: str, port: int, site_root: Path, log_stream, tls_cert: Pat
                             {"address_family": socket.AF_INET6})
     server = server_class((address, port), site_root, log_stream)
     if tls_cert is not None and tls_key is not None:
-        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        # The serving side of a lane TLS pair: the standard library's own safe default
+        # for a server, TLS 1.2 as an explicit floor, and the lane's leaf certificate
+        # and key loaded from the paths the lane handed over. No authority is created
+        # or stored here.
+        context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(certfile=str(tls_cert), keyfile=str(tls_key))
         server.socket = context.wrap_socket(server.socket, server_side=True)
     return server
@@ -452,20 +457,16 @@ def url_for(scheme: str, host: str, port: int) -> str:
 def probe_context(cacert: Path | None) -> ssl.SSLContext:
     """The context this serve probes its own HTTPS address with.
 
-    TLS 1.2 is the floor and there is no branch that lowers it. With a CA file the
-    probe verifies the certificate against it, which is the check a lane harness
-    takes of a member's own address. Without one it is this process's own server on
-    the loopback interface whose certificate nobody handed us an authority for, so
-    the chain and the host name are not verified — a loopback readiness probe, never
-    a client that fetches anything from a network.
+    It is the standard library's own safe default (`create_default_context`) with
+    TLS 1.2 as an explicit floor, and nothing here lowers either. With a CA file the
+    probe verifies the certificate against that CA, which is the check a lane harness
+    takes of a member's own address; without one it verifies against this host's own
+    trust store. Either way a certificate this process cannot verify is still an
+    answer rather than silence — `answers` says so — because the question is whether
+    the server is there, not whether this process was handed its authority.
     """
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context = ssl.create_default_context(cafile=str(cacert) if cacert is not None else None)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
-    if cacert is not None:
-        context.load_verify_locations(cafile=str(cacert))
-    else:
-        context.check_hostname = False
-        context.verify_mode = ssl.CERT_NONE
     return context
 
 
@@ -485,7 +486,11 @@ def answers(url: str, cacert: Path | None = None) -> bool:
         return True
     except urllib.error.HTTPError:
         return True
-    except (urllib.error.URLError, OSError, ValueError):
+    except urllib.error.URLError as error:
+        # A TLS handshake this process will not vouch for is still a handshake: an
+        # answer at that address, never absence. Only a refused connection is silence.
+        return isinstance(error.reason, ssl.SSLError)
+    except (OSError, ValueError):
         return False
 
 

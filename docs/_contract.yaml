@@ -51,6 +51,15 @@ fixed_ingestible:
   - "guide/signup-and-identity.md"
   - "guide/host-selection-and-connection.md"
   - "guide/bootstrap.md"
+  - "guide/progenitor-design-and-publish.md"
+  - "guide/progenitor-install-and-update.md"
+  - "guide/progenitor-verification.md"
+  - "guide/progenitor-memory-and-knowledge.md"
+  - "guide/progenitor-integrations-and-mailbox.md"
+  - "guide/progenitor-problem-reporting.md"
+  - "guide/ownership-and-invitations.md"
+  - "guide/revocation.md"
+  - "guide/recovery.md"
 
 # What the build reads and serves but never renders as a page of its own: `_layouts` is the
 # page shell, `_plugins` is the one build-time renderer this site needs (the Ethos article,

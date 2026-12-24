@@ -76,5 +76,6 @@ the page describing it — and this guide exists to let a reader predict.</p>
 
 <p>Once a session is running, the work of steering it — designing what an agent is, publishing
 that definition, installing it, and checking the installation — is the next set of guide pages.
-Those pages are not written yet; <a href="/guide/">the guide index</a> is where they appear, and
-the index says which pages exist rather than listing pages that do not.</p>
+Start at <a href="/guide/progenitor-design-and-publish/">design an agent and publish its
+definition</a>, and read <a href="/guide/">the guide index</a> for the rest, which lists the pages
+that exist rather than the pages that do not.</p>

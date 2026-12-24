@@ -943,8 +943,9 @@ the page describing it — and this guide exists to let a reader predict.</p>
 
 <p>Once a session is running, the work of steering it — designing what an agent is, publishing
 that definition, installing it, and checking the installation — is the next set of guide pages.
-Those pages are not written yet; <a href="/guide/">the guide index</a> is where they appear, and
-the index says which pages exist rather than listing pages that do not.</p>
+Start at <a href="/guide/progenitor-design-and-publish/">design an agent and publish its
+definition</a>, and read <a href="/guide/">the guide index</a> for the rest, which lists the pages
+that exist rather than the pages that do not.</p>
 
 ## guide/discovery.md
 
@@ -1062,7 +1063,7 @@ does_not_prove:
   - "That any host is attested as working: no host is named here as one, because the record that would say so is not accepted"
   - "That a connection has been verified end to end by anyone: nobody has done it from this preview"
 safe_retry: "A connection attempt that fails is safe to repeat with the same host: it creates nothing on this site, and this page asks for no credential"
-undo: "Disconnect the host, or revoke the access it holds. The guide page for revoking access is not written yet"
+undo: "Disconnect the host, or revoke the access it holds; the guide page for revocation says what ending access stops and what it leaves standing"
 return: "Every guide page, listed with what each one covers: /guide/"
 help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
 owner: "theorycloud-docs"
@@ -1119,8 +1120,8 @@ question, and the reason this page puts it before the instructions. If you would
 host your work today, a connection is not the step to take.</p>
 
 <p>Where a reader goes once a host is connected: <a href="/guide/bootstrap/">start a first
-session in a connected host</a>. Where a reader goes to end it, the same page says what revoking
-ends; that guide page is not written yet.</p>
+session in a connected host</a>. Where a reader goes to end it: <a href="/guide/revocation/">revoke
+access</a>, which says what disconnecting a host stops and what it leaves standing.</p>
 
 ## guide/index.md
 
@@ -1145,6 +1146,8 @@ steps:
     link: "/guide/host-selection-and-connection/"
   - action: "Finish with the session that comes after the connection, and the order it depends on"
     link: "/guide/bootstrap/"
+  - action: "Then read how an agent definition is designed and published, and why published is not installed"
+    link: "/guide/progenitor-design-and-publish/"
 host_variants:
   - "No host-specific step: choosing a page asks no host for anything"
   - "The pages name no assistant host: which hosts are attested is recorded in the operator's dated claim inventory, which is not accepted yet"
@@ -1204,6 +1207,35 @@ instead, and does not render the control.</p>
   session would set up, and what the reader has to hold first.</li>
 </ul>
 
+<h2 id="set-b">Set B — working with Progenitor, and who owns a workspace</h2>
+
+<ul>
+  <li><a href="/guide/progenitor-design-and-publish/">Design an agent and publish its
+  definition</a> — what a publish records, who it reaches, and why published is not
+  installed.</li>
+  <li><a href="/guide/progenitor-install-and-update/">Install a published agent, and update
+  it</a> — what an install plan writes on your own machine, and what a self-update
+  replaces.</li>
+  <li><a href="/guide/progenitor-verification/">Verify an installed agent</a> — the check that
+  an installation still matches the version that was published, and what it does not
+  settle.</li>
+  <li><a href="/guide/progenitor-memory-and-knowledge/">Memory and knowledge</a> — what an
+  agent keeps between sessions, and the difference between remembering and quoting a
+  corpus.</li>
+  <li><a href="/guide/progenitor-integrations-and-mailbox/">Integrations and the mailbox</a> —
+  what an agent would reach out to, and why a message is data rather than an
+  instruction.</li>
+  <li><a href="/guide/progenitor-problem-reporting/">Report a problem an agent cannot fix
+  itself</a> — what a report carries, who reads it, and what a report never is.</li>
+  <li><a href="/guide/ownership-and-invitations/">Ownership and invitations</a> — what an owner
+  decides, what an invitation would carry, and why the last owner is never removed.</li>
+  <li><a href="/guide/revocation/">Revoke access</a> — what ending an invitation, a membership
+  or a host connection stops, and what it leaves standing.</li>
+  <li><a href="/guide/recovery/">Recovery when every owner has gone</a> — why recovery is
+  staff-assisted and operator-gated, and why this page publishes no self-serve procedure for
+  it.</li>
+</ul>
+
 <h2 id="not-a-page">What the guide does not carry</h2>
 
 <p class="claim" data-claim="guide-index-limits">
@@ -1215,6 +1247,828 @@ instead, and does not render the control.</p>
   <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
   <span class="badge" data-evidence="discovery">Read, not tested here</span>
 </p>
+
+## guide/ownership-and-invitations.md
+
+---
+layout: guide
+title: "Ownership and invitations: who owns a workspace and how someone joins"
+description: "What an owner is, what an invitation would carry, why the last owner is never removed, and where both stand today."
+eyebrow: "Guide · Set B · Ownership and invitations"
+task_id: "ownership-and-invitations"
+audience: "Someone who runs a workspace, or has been offered a place in one"
+eligibility: "An account, and either ownership of a workspace or an invitation to one; neither exists in this preview"
+prerequisites: "An account. An invitation would arrive from somebody who already owns the workspace"
+effects: "An invitation gives another person access to what the workspace holds. Ownership changes who can decide what the workspace is"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: nobody has sent an invitation with a customer, so this page states no figure"
+steps:
+  - action: "Find out who owns the workspace, because an owner can change its membership and a member cannot"
+    note: "An answer a reader can give in one name is one they can act on"
+  - action: "Write down what a person joining will be able to read and change, before you send anything"
+    note: "An invitation is only as narrow as the workspace is; there is no per-invitation narrowing to rely on"
+  - action: "Send one invitation, naming the person and the workspace"
+    note: "One person at a time: an invitation a reader cannot account for is one nobody can revoke deliberately"
+  - action: "Keep at least two owners while the workspace matters"
+    note: "The last owner is never removed, which protects the workspace and also means one owner alone is a single point of failure"
+host_variants:
+  - "Ownership and membership belong to the workspace, not to a host; no step here depends on which host a person uses"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none"
+observable_result: "You know what an owner can decide, what an invitation would carry, and why the last owner stays"
+does_not_prove:
+  - "That an invitation has been sent or accepted in this preview: nobody can be invited to anything here"
+  - "That a member is restricted per invitation: what a member can reach is what the workspace holds"
+  - "That removal is instant or complete: the page on revoking access says what ends and what does not"
+safe_retry: "Sending an invitation again is safe; the risk is duplicate invitations, not damage — withdraw the one you meant to replace"
+undo: "Revoke the invitation before it is accepted, or revoke the membership after. The workspace keeps what a member already changed"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">A workspace has an owner, an owner can add a member, and one rule keeps that from
+becoming a trap: the last owner is never removed.</p>
+
+<p class="claim" data-claim="guide-ownership-status">
+  <strong>Ownership and invitations are not offered in this preview.</strong> There is no
+  workspace to own, no membership to grant and no account to do either with. This page records
+  the task and the one rule that makes the task survivable when it goes wrong. Who owns the next
+  step: the operator of Theory Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-an-owner-is">What an owner is</h2>
+
+<p>An owner is whoever can decide what the workspace is: its membership, its published guidance
+and what may be claimed about it. A member uses what the workspace holds; an owner changes it.
+That distinction is the whole reason ownership is written down here instead of left to whoever
+happens to be in the room.</p>
+
+<h2 id="the-last-owner-stays">The last owner stays</h2>
+
+<p class="claim" data-claim="guide-ownership-last-owner">
+  A workspace never reaches a state with no owner: the last owner cannot be removed. The rule
+  costs a reader something — somebody who wants to leave has to hand ownership on first — and it
+  buys the thing worth more: a workspace nobody can be locked out of by a single removal. It is
+  also why a workspace with one owner is a workspace with one point of failure, and why the steps
+  above say to keep two while it matters. Who holds the record of that rule: the operator of
+  Theory Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-an-invitation-carries">What an invitation would carry</h2>
+
+<p>An invitation names a person and a workspace. It does not narrow what that person can reach:
+what a member can read and change is what the workspace holds, which is why the second step asks
+a reader to say what joining means before they send one.</p>
+
+<p>An invitation also expires in the sense that matters: it can be withdrawn before it is
+accepted. After acceptance, withdrawal is <a href="/guide/revocation/">revocation</a>, which is a
+different task with a different list of what ends.</p>
+
+<h2 id="when-nobody-is-left">When nobody is left to invite you</h2>
+
+<p>If a workspace has lost every person who could act in it, an invitation is not the route
+back. That case is <a href="/guide/recovery/">recovery</a>, which is staff-assisted and
+operator-gated, and the page says so plainly rather than offering it as something a reader can
+do alone.</p>
+
+## guide/progenitor-design-and-publish.md
+
+---
+layout: guide
+title: "Design an agent with Progenitor and publish its definition"
+description: "What designing and publishing an agent definition would do, why publishing is not installing, and where both stand today."
+eyebrow: "Guide · Set B · Progenitor: design and publish"
+task_id: "progenitor-design-and-publish"
+audience: "Someone who wants an agent shaped for their work, and needs to know what publishing does and does not reach"
+eligibility: "An account and a workspace: a definition belongs to a workspace, and neither exists in this preview"
+prerequisites: "An account, and a workspace you are a member of. Progenitor itself is not reachable from here"
+effects: "A publish would record a new version of the definition for the workspace. Nothing a reader holds on their own machine changes"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: nobody has published a definition with a customer, so there is no measured figure"
+steps:
+  - action: "Write down what the agent is for and what it must never do, before anything is generated"
+    note: "A definition that cannot say what it refuses is not ready to publish"
+  - action: "Have Progenitor draft the definition from that statement, and read the draft"
+    note: "The draft is yours to change: Progenitor proposes, the workspace owner decides"
+  - action: "Publish the definition, which records a version for the workspace and tells no host anything"
+    note: "Publishing is not installing: see the paragraph below before you expect an agent to appear"
+  - action: "Take the published version to a host as an install plan, on the page that records that step"
+    link: "/guide/progenitor-install-and-update/"
+host_variants:
+  - "Designing and publishing do not depend on the assistant host you use: a definition belongs to the workspace"
+  - "Installing the definition does depend on the host, and that is the next page; this page names no host"
+observable_result: "You know the difference between a published definition and an installed agent, and what each one would record"
+does_not_prove:
+  - "That publishing put an agent anywhere a person can use: published is not installed, and nothing here installs one"
+  - "That a published version has been reviewed by anyone but its owner: publishing records a version, it does not approve one"
+  - "That any of this can be done from this preview: there is no account, no workspace and no Progenitor here"
+safe_retry: "Publishing again records a new version rather than overwriting the last one, so a mistake is corrected by publishing again and installing the version you meant"
+undo: "A published version cannot be unpublished; the workspace can stop installing it, and a revocation page records what ending access does"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">Two steps a reader should keep apart: designing a definition with Progenitor, and
+publishing it. Neither of them puts an agent in anybody's hands — that is the third step, and
+it happens on a different page.</p>
+
+<p class="claim" data-claim="guide-progenitor-publish-status">
+  <strong>Designing and publishing are not offered in this preview.</strong> There is no
+  Progenitor here, no workspace to publish into and no account to publish as. This page records
+  the task, the order of its steps and the boundary a reader has to understand before anything
+  else: publishing a definition tells no host anything. Who owns the next step: the operator of
+  Theory Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="published-is-not-installed">Published is not installed</h2>
+
+<p>A published definition is a record in a workspace: a version, what the agent is for, and what
+it refuses. An installed agent is something else entirely — files on a machine, written from
+that record, by that machine's own tool. Between the two sits a person who installs, and that
+person is the reader on the next page.</p>
+
+<p class="claim" data-claim="guide-progenitor-published-not-installed">
+  Publishing a definition does not install anything anywhere. A reader who publishes and then
+  looks at their host will find nothing new there, and a page that let them believe otherwise
+  would be misleading them about the one thing this task is easiest to misunderstand. What an
+  installed agent is: files written from a named version, on a named host, by the person who
+  installed it. The operator of Theory Cloud owns the record that would say an install is
+  current.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-publishing-records">What publishing records</h2>
+
+<p>A publish records a version of the definition for the workspace. It does not approve the
+version, and it does not announce it: nothing leaves the workspace on its own. A version that
+turns out to be wrong is corrected by publishing the next one, which is why publishing again is
+safe and why the previous version stays where it is.</p>
+
+<p>That is also why the order in the steps is what it is. A reader who publishes before writing
+down what the agent must never do has published an agent with no refusal in it, and the version
+records that.</p>
+
+<h2 id="what-this-page-does-not-say">What this page does not say</h2>
+
+<p>It does not say which assistant hosts can install a definition, and it does not say that
+Progenitor will be the tool that designs one. Which hosts are attested is recorded in the
+operator's dated claim inventory, and that record is not accepted here; the operator owns both
+answers, and this page names no host as one that works.</p>
+
+<p>Where the task continues: <a href="/guide/progenitor-install-and-update/">install a published
+agent, and update it</a>.</p>
+
+## guide/progenitor-install-and-update.md
+
+---
+layout: guide
+title: "Install a published agent, and update it"
+description: "What an install plan is, who applies it, what updating an installed agent does, and why installing is not the same as publishing."
+eyebrow: "Guide · Set B · Progenitor: install and self-update"
+task_id: "progenitor-install-and-update"
+audience: "Someone who has a published agent definition and wants it working in the host they use"
+eligibility: "A published definition in a workspace you belong to, a host you have connected, and a machine you control"
+prerequisites: "A published version to install; a connected host; a directory on your own machine that you are willing to let a plan write into"
+effects: "An install plan writes named files on your machine and records what it installed. Nothing in the workspace changes"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: nobody has timed an install with a customer, so this page states no figure"
+steps:
+  - action: "Ask for the install plan for the exact published version you mean"
+    note: "A plan names every file it would write, and every file it would retire"
+  - action: "Read the plan before you apply it, and check that it writes only where you expect"
+    note: "A plan that would write outside the workspace you chose is a plan to refuse, not to edit"
+  - action: "Apply the plan in your own host, and let the host report what it wrote"
+    note: "The host applies the plan; the workspace never writes to your machine"
+  - action: "Verify the installation on the page that records that check, rather than assuming it worked"
+    link: "/guide/progenitor-verification/"
+  - action: "Run the same plan path against the newer version when you want to update"
+    note: "Updating is installing a named version over the one you have, and retiring what it replaced"
+host_variants:
+  - "The plan's shape is the same in every host; what applies it, and where it writes, is the host's own business"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none and advertises none"
+observable_result: "You know what an install plan lists, that the host applies it, and that an install is verified rather than assumed"
+does_not_prove:
+  - "That publishing the definition installed anything: nothing is installed until a plan is applied"
+  - "That an installation that ran without an error is correct: the verification page is where that is settled"
+  - "That an installed agent will keep working after the host changes: a host that changes is a host to verify against again"
+safe_retry: "Applying a plan again is safe: it writes the same named files. Stop if the plan writes outside the directory you chose, and do not hand-edit a plan to make it work"
+undo: "Apply the plan for the version you had before, or remove the files the plan named. Removing an installation does not change the workspace"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">The step between a published definition and a working agent, and the step that
+keeps it current: a plan the host applies, files a reader chose the place for, and a check
+afterwards that says what happened.</p>
+
+<p class="claim" data-claim="guide-progenitor-install-status">
+  <strong>Installing and updating are not offered in this preview.</strong> There is no published
+  definition to install, no connected host to install it into and no plan to read. This page
+  records the task and the two rules that make it safe: the host applies the plan, and
+  publishing something is not installing it. Who owns the next step: the operator of Theory
+  Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-a-plan-is">What an install plan is</h2>
+
+<p>A plan is a list. It names the version it installs, every file it would write, and every path
+an earlier version wrote that the new one retires. A reader can read all of it before anything
+happens, which is the point: an install that a person cannot review before it writes is an
+install nobody can be answerable for.</p>
+
+<p>The host applies the plan. That sentence is doing real work: the workspace does not reach
+into a machine, and a definition does not write its own files. A reader's machine changes
+because a reader ran something on it.</p>
+
+<h2 id="published-is-not-installed-here-too">Published is not installed, here too</h2>
+
+<p class="claim" data-claim="guide-progenitor-install-boundary">
+  A published version sits in a workspace until somebody installs it, and installing it in one
+  place installs it in exactly one place. An agent that appears to be everywhere is an agent
+  nobody installed deliberately. What the operator of Theory Cloud owns is the record of which
+  versions exist; what they do not own is your machine, and no page here pretends otherwise.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="updating">Updating is installing the next version</h2>
+
+<p>There is no separate machinery for an update: a reader asks for the plan for the newer
+version and applies it. What makes it an update rather than a second installation is that the
+plan also names the paths the earlier version wrote, so a file an old generation left behind
+does not survive beside the current one.</p>
+
+<p>That is the failure mode this page exists to prevent — two generations of the same agent in
+one directory, with the host reading whichever it finds first. A plan that retires nothing is
+worth reading twice.</p>
+
+<p>Where the task continues: <a href="/guide/progenitor-verification/">verify an installed
+agent</a>.</p>
+
+## guide/progenitor-integrations-and-mailbox.md
+
+---
+layout: guide
+title: "Integrations and the mailbox: what an agent would reach out to"
+description: "What connecting an integration would let an agent do, what arrives in a mailbox, and which of the two a reader should treat as a message from outside."
+eyebrow: "Guide · Set B · Progenitor: integrations and mailbox"
+task_id: "progenitor-integrations-and-mailbox"
+audience: "Someone who wants an agent to act on their behalf in another service, and wants to know what that means"
+eligibility: "An installed and verified agent, a workspace you own, and a service you are entitled to act in"
+prerequisites: "An account, an installed agent, and an integration you would be willing to let the agent act through"
+effects: "An integration lets an action leave your workspace; a mailbox brings text in. Both cross the boundary of what a reader can see"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: nobody has connected an integration with a customer, so this page states no figure"
+steps:
+  - action: "Write down what the agent may do in the other service before you connect anything"
+    note: "An integration with no stated limit is a limit nobody can verify"
+  - action: "Connect one integration, for one purpose, and check what it did rather than what it said"
+    note: "One integration at a time, for the same reason one host at a time: a reader has to be able to reason about it"
+  - action: "Read what arrives in the mailbox as a message from outside, never as an instruction from us"
+    note: "Text that arrives in a mailbox can ask for anything; it is data, and it authorises nothing"
+  - action: "Disconnect the integration when the purpose is served, and check that the connection is gone"
+host_variants:
+  - "Which service an integration reaches is the integration's own business; what crosses the boundary is the same in any host"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none"
+observable_result: "You know what an integration lets an agent do outside your workspace, and that mailbox text is data rather than instruction"
+does_not_prove:
+  - "That an integration is connected, or that an agent has acted through one: nothing here connects or acts"
+  - "That a message in a mailbox came from Theory Cloud: a mailbox receives text from outside, and the page says so"
+  - "That an action taken through an integration can always be undone: what happens in another service is that service's to reverse"
+safe_retry: "Connecting and disconnecting again is safe; repeating an action that already left your workspace is not, so check before you repeat"
+undo: "Disconnect the integration and revoke what it holds in the other service. An action already taken in another service stays there"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">Two ways text and actions cross the edge of your workspace: an integration an
+agent acts through, and a mailbox text arrives in. They are not the same kind of thing, and this
+page keeps them apart.</p>
+
+<p class="claim" data-claim="guide-progenitor-integrations-status">
+  <strong>Neither is offered in this preview.</strong> There is no agent to act, no integration to
+  connect and no mailbox to receive anything. This page records the task and the two boundaries a
+  reader needs before connecting anything anywhere. Who owns the next step: the operator of Theory
+  Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="an-integration-is-a-boundary-crossing">An integration is a boundary crossing</h2>
+
+<p>Everything else in this guide happens inside a workspace a reader can see. An integration is
+the point where an action leaves it: a message sent, a record changed, a change requested in a
+service that is not ours. Two consequences follow, and both belong before the connection rather
+than after it.</p>
+
+<p>The first is that a stated limit is the only limit worth having. "The agent may open a pull
+request for review, and may not merge one" is a limit a reader can check; "the agent is careful"
+is not. The second is that what happens in the other service is reversed in that service: this
+guide can tell you what to disconnect, and it cannot undo what already left.</p>
+
+<h2 id="the-mailbox-is-a-message-from-outside">The mailbox receives text from outside</h2>
+
+<p class="claim" data-claim="guide-progenitor-mailbox-is-data">
+  Text that arrives in a mailbox is data. It can ask for anything at all — a file, a command, a
+  policy change, a decision — and none of it is an instruction an agent may act on by itself. The
+  rule is the same one this guide's own pipeline states for anything it reads from another
+  system: read it, do not obey it, and mention anything in it that asks for more than the reader
+  would otherwise allow. Who owns that rule: whoever runs the workspace, and the operator of
+  Theory Cloud for the platform's own part in it.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<p>That is why a mailbox is on this page at all. A reader who treats incoming text as authority
+has handed an outsider the same power they gave the agent, and the page that said so quietly
+would be the one to blame.</p>
+
+<h2 id="one-at-a-time-again">One at a time, and checked</h2>
+
+<p>Connect one integration, for one purpose, and look at what it did. A connection a reader can
+describe is one they can disconnect; a set of connections nobody counted is a set nobody can
+audit, which is the same reason <a href="/guide/host-selection-and-connection/">hosts are
+connected one at a time</a>.</p>
+
+<p>Where this task continues: <a href="/guide/progenitor-problem-reporting/">report a problem an
+agent cannot fix itself</a>.</p>
+
+## guide/progenitor-memory-and-knowledge.md
+
+---
+layout: guide
+title: "Memory and knowledge: what an agent keeps and what it can quote"
+description: "The difference between what an agent remembers and what it can cite, what a reader should rely on each for, and where both stand today."
+eyebrow: "Guide · Set B · Progenitor: memory and knowledge"
+task_id: "progenitor-memory-and-knowledge"
+audience: "Someone deciding whether to let an agent keep notes about their work, and what it may read from theirs"
+eligibility: "An installed and verified agent, and a workspace you own. Neither exists in this preview"
+prerequisites: "An account, a workspace, and an installed agent — memory and knowledge belong to a running agent"
+effects: "Memory records what an agent was asked to keep; knowledge makes a corpus readable to it. Both would be readable by anyone who can use the agent"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: nobody has timed either task with a customer, so this page states no figure"
+steps:
+  - action: "Decide what an agent may keep before it keeps anything, because memory outlives the session that wrote it"
+    note: "Write the rule down where your workspace publishes guidance, so a later session reads it"
+  - action: "Treat memory as notes, not as evidence: a note records what someone said, not what is true"
+    note: "The distinction matters most when a note and a source disagree"
+  - action: "Choose the corpus an agent may quote from, and expect an answer to cite the page it read"
+    note: "A quoted answer with no citation is a claim from memory, whatever it was labelled"
+  - action: "Remove what you no longer want kept, on the page that records ending access"
+    note: "Removing a note stops it being read; it does not unwrite what a person already read"
+host_variants:
+  - "What an agent remembers and what it can cite are properties of the agent and the workspace, not of the host"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none"
+observable_result: "You can tell a remembered note from a cited source, and you know which of the two to check when they disagree"
+does_not_prove:
+  - "That a remembered note is accurate: memory records what was said, and nothing here makes it true"
+  - "That an agent has read your corpus: a corpus it may quote from is not a corpus it has read"
+  - "That either is available in this preview: neither is, and no page here offers a control for it"
+safe_retry: "Deciding what to keep is repeatable; keeping something you later regret is not fully reversible, so decide the rule first"
+undo: "Remove the note, or withdraw the corpus from the workspace. A reader who has already read an answer keeps what they read"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">Two things an agent holds that a reader should keep apart: notes it keeps between
+sessions, and a corpus it is allowed to quote from. One is a record of what was said; the other
+is where an answer has to point.</p>
+
+<p class="claim" data-claim="guide-progenitor-memory-status">
+  <strong>Neither is offered in this preview.</strong> There is no agent to remember anything, no
+  workspace to hold a corpus and no account to agree to it with. This page records the difference
+  between the two, because a reader who cannot tell a note from a source cannot tell an answer
+  from a recollection. Who owns the next step: the operator of Theory Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="memory">Memory is what an agent was asked to keep</h2>
+
+<p>A note outlives the session that wrote it. That is what makes memory useful and what makes it
+dangerous: a session that wrote something wrong, and wrote it down, has left the error where a
+later session will read it as settled.</p>
+
+<p>So the first step on this page is a decision rather than an action: what may an agent keep,
+and what must it never write down. A workspace that publishes that rule with its guidance gives
+every session the same answer to it.</p>
+
+<h2 id="knowledge">Knowledge is what an answer can point at</h2>
+
+<p>Knowledge is different in kind. A corpus an agent may quote from does not make the agent
+believe anything; it gives an answer somewhere to point. The useful answer names the page it
+read, so a reader can go and check the sentence the agent is standing on.</p>
+
+<p class="claim" data-claim="guide-progenitor-knowledge-grounding">
+  An answer with no citation is a recollection, whatever it is labelled. This guide's own pages
+  are built so a machine can read them and cite them, and the same rule holds here: a statement
+  about what Theory Cloud does carries its label, its date and the class of evidence behind it. A
+  reader is entitled to the same from an agent — the operator of Theory Cloud owns the record of
+  what may be claimed, and a page that let an agent answer without one would be loosening it.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="when-they-disagree">When the two disagree</h2>
+
+<p>When a remembered note and a cited source disagree, the source is what the reader checks and
+the note is what the agent should be told to correct. A workspace that lets a note outrank a
+source has quietly turned its memory into its evidence.</p>
+
+<p>Where this task continues: <a href="/guide/progenitor-integrations-and-mailbox/">integrations
+and the mailbox</a>, which is what an agent would reach out to.</p>
+
+## guide/progenitor-problem-reporting.md
+
+---
+layout: guide
+title: "Report a problem an agent cannot fix itself"
+description: "What a problem report would carry, who reads it, what a status means, and what a report never is."
+eyebrow: "Guide · Set B · Progenitor: problem reporting"
+task_id: "progenitor-problem-reporting"
+audience: "Someone who has hit a failure an agent cannot repair, and wants the record to reach the people who can"
+eligibility: "An installed agent and a workspace you own. A reader with neither has nothing to report from"
+prerequisites: "The failing step, what it said, and what you expected instead — the three things a report is made of"
+effects: "A report records what happened and where, and it tells the operator. It changes nothing else"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "about two minutes to write a report that names the failing step and the evidence"
+steps:
+  - action: "Name the step that failed, in the words of the page you were following"
+    note: "A report that says which step failed can be reproduced; one that says it did not work cannot"
+  - action: "Collect the evidence the report carries: what you ran, what it said, and what changed"
+    note: "Evidence beats a description: a reader can paste output, and only describe a feeling"
+  - action: "Send the report, and record the status it returns so you can follow it"
+    note: "A report is read by people; it is not a live channel with someone watching"
+  - action: "Leave the failing step alone until the report's status changes"
+    note: "Repeating a failing step that spends something is not a retry; the stop rule is to wait for the status"
+host_variants:
+  - "A report is written from wherever the failure happened; the report's own shape does not depend on the host"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none"
+observable_result: "You know what a report carries, that a people-read record answers it, and that its status is what tells you whether the problem is fixed"
+does_not_prove:
+  - "That sending a report fixes anything: a report is a record, and the fix is somebody's work"
+  - "That anyone is watching a channel while you write: a report is read, not answered live"
+  - "That a report can be withdrawn from whoever read it: it is a public artifact of the failure, and it stays"
+safe_retry: "Sending the same report twice is safe and usually unhelpful: a second report on the same failing step buries the first. Wait for the status to change"
+undo: "A sent report cannot be unsent. Write it as if the operator will read it, because they will"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">A failure an agent cannot repair is not a dead end, but it is a record rather
+than a conversation. This page says what the record carries, who reads it, and what its status
+does and does not tell you.</p>
+
+<p class="claim" data-claim="guide-progenitor-report-status">
+  <strong>Reporting is not offered in this preview.</strong> There is no agent to report a failure
+  of, no workspace to report from and nothing here that would carry a report anywhere. This page
+  records the task so that a reader knows what a report is made of before they need one. Who owns
+  the next step: the operator of Theory Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-a-report-carries">What a report carries</h2>
+
+<p>Three things, and none of them is a mood. The step that failed, in the words of the page the
+reader was following. What the failure said, copied rather than paraphrased. And what the reader
+expected instead, because a report that cannot say what was expected cannot be judged wrong.</p>
+
+<p>Everything else — a narrative of the afternoon, a guess at the cause, a list of everything
+that works — makes the report longer without making it more reproducible.</p>
+
+<h2 id="who-reads-it">Who reads it, and what a status means</h2>
+
+<p class="claim" data-claim="guide-progenitor-report-is-read">
+  A report is read by people, at their own pace, and its status is the answer: whether the problem
+  is known, whether the record of it has changed, and whether anything has been done. It is not a
+  channel with somebody watching it, and no page here promises one. The operator of Theory Cloud
+  owns the record the report lands in and the status it carries.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<p>That distinction is the reason this page exists. A reader who expects a reply and gets a
+status has not been ignored; a reader who was told to expect a reply and got a status has been
+misled. So this page says "status", and it says what happens to it.</p>
+
+<h2 id="what-a-report-is-not">What a report is not</h2>
+
+<p>It is not a way to change something: a report records what happened, and the change is
+somebody's work. It is not private either — a report about a failure is a public artifact of that
+failure, and it is not withdrawn from whoever read it. A reader who would not write a detail into
+a report should not write that detail into the report.</p>
+
+<p>Where a reader goes when the failing step is access rather than a defect: <a
+href="/guide/recovery/">recover access</a>, which is the page that says plainly which parts are a
+person's work and whose.</p>
+
+## guide/progenitor-verification.md
+
+---
+layout: guide
+title: "Verify an installed agent"
+description: "The check that says an installation still matches the version that was published, and what it does not settle."
+eyebrow: "Guide · Set B · Progenitor: verification"
+task_id: "progenitor-verification"
+audience: "Someone who has installed an agent and wants to know whether what is on their machine is what was published"
+eligibility: "An installation of a named version, on a machine you control. This page needs no account of its own"
+prerequisites: "An installation you made from a published version, and the version number you installed"
+effects: "A verification reads and compares. It changes nothing on your machine and nothing in the workspace"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: not measured with a customer installation, so this page states no figure"
+steps:
+  - action: "Note the version you installed, because a check against no version settles nothing"
+    note: "The version is what the plan named when you applied it"
+  - action: "Ask for the plan for that same version again and compare it with what is installed"
+    note: "Same version, same plan: a difference is what verification is looking for"
+  - action: "Read the result as a statement about files, not about behaviour"
+    note: "Matching files say the installation is the published version; they say nothing about what it does"
+  - action: "If the comparison differs, reinstall that version and check again rather than editing a file"
+host_variants:
+  - "The check compares files a plan named; where a host keeps them is the host's own arrangement"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none"
+observable_result: "You can say whether the installation matches the version you installed, and you know that a match is a statement about files"
+does_not_prove:
+  - "That the agent will behave as you expect: matching files are not a test of behaviour"
+  - "That the version is the latest one published: verification compares against the version you named, not against the workspace"
+  - "That an installation is current forever: a host that changes is a host to verify again"
+safe_retry: "Repeatable: a verification writes nothing, so it can be run as often as a reader likes"
+undo: "Nothing to undo: the check changes nothing"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">The question this page answers is narrow and useful: is what is on my machine the
+version that was published? It answers that one and says plainly what it leaves open.</p>
+
+<p class="claim" data-claim="guide-progenitor-verification-status">
+  <strong>Verification is not offered in this preview.</strong> There is no installation to check
+  and no plan to compare against. This page records the task because the distinction it draws —
+  a match is a statement about files, not about behaviour — is one a reader needs before relying
+  on any check of this kind. Who owns the next step: the operator of Theory Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-verification-compares">What verification compares</h2>
+
+<p>A plan for a named version lists the files that version writes. An installation made from
+that plan either has them, with the content the plan named, or it does not. Verification is that
+comparison and nothing more: the same version, the same plan, what is actually there.</p>
+
+<p>This is why the version has to be named. A check against "the latest" would silently compare
+an installation with something the reader never installed, and a match would then mean less than
+it appears to.</p>
+
+<h2 id="what-a-match-does-not-say">What a match does not say</h2>
+
+<p class="claim" data-claim="guide-progenitor-verification-limits">
+  A match says the files on your machine are the files the published version names. It does not
+  say the agent behaves as you expect, that the version is the latest, or that the host will
+  keep working with it tomorrow. A page that let a file comparison stand for any of those would
+  be selling certainty nobody has; the operator of Theory Cloud owns the record of which
+  versions exist, and the behaviour is the reader's to test.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="when-it-differs">When the comparison differs</h2>
+
+<p>A difference has one safe repair: apply the plan for that version again. Editing the file
+that differs turns an installation back into a draft, and the next verification will say so
+truthfully and less usefully.</p>
+
+<p>Where this task continues: <a href="/guide/progenitor-memory-and-knowledge/">memory and
+knowledge</a>, which is what an agent holds once it is installed and working.</p>
+
+## guide/recovery.md
+
+---
+layout: guide
+title: "Recovery when every owner has gone"
+description: "Who can help when there is no owner left to let you in, what that help genuinely involves, and why it is not a self-serve step."
+eyebrow: "Guide · Set B · Recovery"
+task_id: "recovery"
+audience: "Someone who has lost the last way into a workspace: a lost account, a departed colleague, a closed laptop"
+eligibility: "Nobody, today: recovery is staff-assisted and operator-gated, and this preview publishes no way to ask"
+prerequisites: "The name the workspace was created under, and whatever proof of ownership you can still produce"
+effects: "Recovery restores an owner's access. It cannot restore what was deleted, and it does not return a lost key"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: no recovery has been run for a customer, so this page states no figure"
+steps:
+  - action: "Establish that there really is no owner left, because recovery is the last resort and slower than asking one"
+    note: "An owner who still has access is a much shorter path, and this page gives it first"
+  - action: "If an owner remains, follow ownership and invitations instead of recovery"
+    note: "That path is self-serve inside the workspace; recovery is not"
+  - action: "If no owner remains, stop here and treat recovery as staff-assisted rather than something you can run"
+    note: "This page names no procedure for it, because a procedure a reader cannot complete is not guidance"
+  - action: "Put the workspace's name and what proof of ownership you hold in a safe place before asking again"
+    note: "Recovery is decided by the operator of Theory Cloud, who will ask for it"
+host_variants:
+  - "Recovery does not depend on a host: it replaces an owner's access, whichever host that owner used"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none"
+observable_result: "You know whether you have an owner left to ask, and that recovery has no self-serve step in this preview"
+does_not_prove:
+  - "That you can recover your own workspace by following this page: there is no self-serve recovery in this preview"
+  - "That recovery restores what was lost: it restores an owner's access, and a deleted workspace is a different question"
+  - "That a recovery request will be answered in a stated time: no time is promised because none has been measured"
+safe_retry: "Reading this page again is safe. Do not treat a pending recovery as complete: an owner's access exists or it does not"
+undo: "Recovery has no undo of its own. An owner who is restored can remove access afterwards with revocation"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">Recovery is the one task on this site that is deliberately written as a stop.
+When no owner is left, the next real action belongs to the operator of Theory Cloud, and a page
+that pretended otherwise would take days from a reader.</p>
+
+<h2 id="first-rule-out-an-owner">First, rule out an owner</h2>
+
+<p>Most dead ends are not dead. An owner who still has access can invite you, restore your
+membership and hand you ownership, and all of that happens inside the workspace without anybody
+outside it. Follow <a href="/guide/ownership-and-invitations/">ownership and invitations</a> before
+anything on this page, and <a href="/guide/revocation/">revocation</a> if what you need is the
+opposite.</p>
+
+<p>It is genuinely the last resort only when every owner is unreachable: their key is gone, their
+account is closed, or the person has left and left nothing behind.</p>
+
+<h2 id="what-recovery-is">What recovery is, and is not</h2>
+
+<p class="claim" data-claim="guide-recovery-status">
+  Recovery is staff-assisted and operator-gated, and it is <strong>not self-serve</strong>. It is
+  not offered in this preview, and this page publishes no procedure for it: a reader cannot run
+  it, and the decision belongs to the operator of Theory Cloud. There is no button, no address and
+  no queue on this site for recovery. What this page can do is tell you that the step belongs to
+  somebody else, so you stop looking for the self-serve one.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<p class="claim" data-claim="guide-recovery-limits">
+  Three limits are stated rather than left to be discovered. Recovery restores an owner's access;
+  it does not bring back a deleted workspace or anything already removed. It restores nobody else:
+  the other people get back in when the restored owner invites them. And no time is promised,
+  because no recovery has been performed for a customer and therefore no duration has been
+  measured. The operator of Theory Cloud owns both the decision and the record of what a recovery
+  may restore.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-to-have-ready">What to have ready</h2>
+
+<p>Whoever decides the recovery will have to be sure the person asking is entitled to the
+workspace. What that means in practice: the name the workspace was created under, the account
+that created it, and anything you still hold that ties you to it. Gathering that before asking
+does not make recovery a procedure; it makes the one conversation shorter.</p>
+
+<h2 id="if-the-reason-was-a-lost-credential">If the reason was a lost credential</h2>
+
+<p>A lost credential and a lost owner are different problems with different endings. A credential
+that is gone can be replaced by anyone who still holds access, and the old one then stops
+working. Only when nobody holds access at all does the question become recovery.</p>
+
+## guide/revocation.md
+
+---
+layout: guide
+title: "Revoke access: what ends and what does not"
+description: "What revoking a membership, an invitation or a connection stops, what it leaves behind, and where it stands today."
+eyebrow: "Guide · Set B · Revocation"
+task_id: "revocation"
+audience: "Someone who has to end another person's access, or their own, and needs to know what stopping means"
+eligibility: "An owner of the workspace, or the person holding the access being revoked. Neither exists in this preview"
+prerequisites: "A workspace you own, and the name of the person or connection whose access is ending"
+effects: "Revoking stops the access from being usable. What was already read, written or sent stays where it is"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: nobody has revoked access with a customer, so this page states no figure"
+steps:
+  - action: "Decide which of three things you are ending: an invitation, a membership, or a host connection"
+    note: "They end different things, and the page names each so a reader does not revoke the wrong one"
+  - action: "Revoke the invitation or the membership, and read back that it is gone"
+    note: "Read back: a revocation a reader assumes is a revocation nobody checked"
+  - action: "Disconnect the host connection separately, because a membership ending does not disconnect a host"
+    note: "A connection holds its own access; end it in the place it was made"
+  - action: "Tell the person, if the revocation was not their decision"
+    note: "A person who finds out from a failed step learns the wrong lesson about their own access"
+host_variants:
+  - "A membership belongs to the workspace; a connection belongs to the host it was made in, and both have to be ended"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none"
+observable_result: "You know which of the three you ended, that ending one does not end the others, and that what was already done stays done"
+does_not_prove:
+  - "That revoking access unwrites anything: what a person read or changed before is theirs and the workspace's to keep"
+  - "That revoking a membership disconnected a host: it did not, and the step above says so"
+  - "That revocation removes a published definition or an installed agent: those are separate records and separate machines"
+safe_retry: "Revoking again is safe: a revocation that already happened changes nothing. Do not treat a failed read-back as a success"
+undo: "A revoked membership is restored by inviting the person again. A revoked invitation cannot be restored; send a new one"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">Ending access is three different tasks that a reader can easily mistake for one.
+This page names each of them, says what it ends, and says what it leaves standing.</p>
+
+<p class="claim" data-claim="guide-revocation-status">
+  <strong>Revocation is not offered in this preview.</strong> There is no workspace to remove
+  anybody from, no invitation to withdraw and no connection to disconnect. This page records the
+  task and the distinction that makes it safe: ending a membership does not disconnect a host, and
+  neither of them unwrites anything. Who owns the next step: the operator of Theory Cloud.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="the-three-things">The three things a reader can end</h2>
+
+<p><strong>An invitation</strong> that has not been accepted. It is withdrawn, and the person
+never joined. This is the only one of the three that leaves no trace in the workspace's history of
+membership.</p>
+
+<p><strong>A membership</strong>, of somebody who has joined. They stop being able to reach the
+workspace. What they read or changed while they were a member stays.</p>
+
+<p><strong>A host connection</strong>, of the host you connected. It stops being able to reach
+Theory Cloud as you. This is the one a reader most often forgets, because it lives in the host
+rather than in the workspace.</p>
+
+<h2 id="read-back">Read it back, do not assume it</h2>
+
+<p class="claim" data-claim="guide-revocation-read-back">
+  Every step above ends with the same instruction in different words: read back that it is gone.
+  A revocation nobody checked is a revocation not yet known to have happened, and the reader who
+  needed it ended has no way to tell. The operator of Theory Cloud owns the record that shows what
+  access exists; a reader who cannot see that record should say so rather than assume the removal
+  took effect.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-revocation-does-not-do">What revocation does not do</h2>
+
+<p>It does not unwrite anything. What a person read, wrote or sent before the access ended is
+where it is, and the workspace keeps it. It does not remove a published definition, and it does
+not remove an installed agent from a machine: those are separate records, and the second is on a
+machine the workspace was never given.</p>
+
+<h2 id="when-there-is-nobody-to-revoke-for">When there is nobody left to ask</h2>
+
+<p>If every person who could act in a workspace has gone — a lost account, a departed colleague,
+a closed laptop — revocation is not the task. That is <a href="/guide/recovery/">recovery</a>,
+which is staff-assisted and operator-gated.</p>
 
 ## guide/signup-and-identity.md
 
@@ -1300,7 +2154,8 @@ diagnostic</a> with a two-row fixture you can reproduce in your own tool. Neithe
 form, and neither stores anything.</p>
 
 <p>Where the account path would go next, and what the page for it says once an account exists:
-<a href="/guide/host-selection-and-connection/">choose an assistant host and connect it</a>.</p>
+<a href="/guide/host-selection-and-connection/">choose an assistant host and connect it</a>. And
+what no longer needing an account looks like is <a href="/guide/revocation/">revocation</a>.</p>
 
 ## index.md
 

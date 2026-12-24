@@ -80,4 +80,5 @@ diagnostic</a> with a two-row fixture you can reproduce in your own tool. Neithe
 form, and neither stores anything.</p>
 
 <p>Where the account path would go next, and what the page for it says once an account exists:
-<a href="/guide/host-selection-and-connection/">choose an assistant host and connect it</a>.</p>
+<a href="/guide/host-selection-and-connection/">choose an assistant host and connect it</a>. And
+what no longer needing an account looks like is <a href="/guide/revocation/">revocation</a>.</p>

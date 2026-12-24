@@ -26,7 +26,7 @@ does_not_prove:
   - "That any host is attested as working: no host is named here as one, because the record that would say so is not accepted"
   - "That a connection has been verified end to end by anyone: nobody has done it from this preview"
 safe_retry: "A connection attempt that fails is safe to repeat with the same host: it creates nothing on this site, and this page asks for no credential"
-undo: "Disconnect the host, or revoke the access it holds. The guide page for revoking access is not written yet"
+undo: "Disconnect the host, or revoke the access it holds; the guide page for revocation says what ending access stops and what it leaves standing"
 return: "Every guide page, listed with what each one covers: /guide/"
 help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
 owner: "theorycloud-docs"
@@ -83,5 +83,5 @@ question, and the reason this page puts it before the instructions. If you would
 host your work today, a connection is not the step to take.</p>
 
 <p>Where a reader goes once a host is connected: <a href="/guide/bootstrap/">start a first
-session in a connected host</a>. Where a reader goes to end it, the same page says what revoking
-ends; that guide page is not written yet.</p>
+session in a connected host</a>. Where a reader goes to end it: <a href="/guide/revocation/">revoke
+access</a>, which says what disconnecting a host stops and what it leaves standing.</p>

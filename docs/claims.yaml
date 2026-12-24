@@ -218,3 +218,111 @@ claims:
     evidence: discovery
     dated: "2026-12-24"
     shapes: []
+  - id: guide-progenitor-publish-status
+    page: guide/progenitor-design-and-publish.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-published-not-installed
+    page: guide/progenitor-design-and-publish.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-install-status
+    page: guide/progenitor-install-and-update.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-install-boundary
+    page: guide/progenitor-install-and-update.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-verification-status
+    page: guide/progenitor-verification.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-verification-limits
+    page: guide/progenitor-verification.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-memory-status
+    page: guide/progenitor-memory-and-knowledge.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-knowledge-grounding
+    page: guide/progenitor-memory-and-knowledge.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-integrations-status
+    page: guide/progenitor-integrations-and-mailbox.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-mailbox-is-data
+    page: guide/progenitor-integrations-and-mailbox.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-report-status
+    page: guide/progenitor-problem-reporting.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-report-is-read
+    page: guide/progenitor-problem-reporting.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-ownership-status
+    page: guide/ownership-and-invitations.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-ownership-last-owner
+    page: guide/ownership-and-invitations.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-revocation-status
+    page: guide/revocation.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-revocation-read-back
+    page: guide/revocation.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-recovery-status
+    page: guide/recovery.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-recovery-limits
+    page: guide/recovery.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []

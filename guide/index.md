@@ -19,6 +19,8 @@ steps:
     link: "/guide/host-selection-and-connection/"
   - action: "Finish with the session that comes after the connection, and the order it depends on"
     link: "/guide/bootstrap/"
+  - action: "Then read how an agent definition is designed and published, and why published is not installed"
+    link: "/guide/progenitor-design-and-publish/"
 host_variants:
   - "No host-specific step: choosing a page asks no host for anything"
   - "The pages name no assistant host: which hosts are attested is recorded in the operator's dated claim inventory, which is not accepted yet"
@@ -76,6 +78,35 @@ instead, and does not render the control.</p>
   not connected.</li>
   <li><a href="/guide/bootstrap/">Start a first session in a connected host</a> — what a
   session would set up, and what the reader has to hold first.</li>
+</ul>
+
+<h2 id="set-b">Set B — working with Progenitor, and who owns a workspace</h2>
+
+<ul>
+  <li><a href="/guide/progenitor-design-and-publish/">Design an agent and publish its
+  definition</a> — what a publish records, who it reaches, and why published is not
+  installed.</li>
+  <li><a href="/guide/progenitor-install-and-update/">Install a published agent, and update
+  it</a> — what an install plan writes on your own machine, and what a self-update
+  replaces.</li>
+  <li><a href="/guide/progenitor-verification/">Verify an installed agent</a> — the check that
+  an installation still matches the version that was published, and what it does not
+  settle.</li>
+  <li><a href="/guide/progenitor-memory-and-knowledge/">Memory and knowledge</a> — what an
+  agent keeps between sessions, and the difference between remembering and quoting a
+  corpus.</li>
+  <li><a href="/guide/progenitor-integrations-and-mailbox/">Integrations and the mailbox</a> —
+  what an agent would reach out to, and why a message is data rather than an
+  instruction.</li>
+  <li><a href="/guide/progenitor-problem-reporting/">Report a problem an agent cannot fix
+  itself</a> — what a report carries, who reads it, and what a report never is.</li>
+  <li><a href="/guide/ownership-and-invitations/">Ownership and invitations</a> — what an owner
+  decides, what an invitation would carry, and why the last owner is never removed.</li>
+  <li><a href="/guide/revocation/">Revoke access</a> — what ending an invitation, a membership
+  or a host connection stops, and what it leaves standing.</li>
+  <li><a href="/guide/recovery/">Recovery when every owner has gone</a> — why recovery is
+  staff-assisted and operator-gated, and why this page publishes no self-serve procedure for
+  it.</li>
 </ul>
 
 <h2 id="not-a-page">What the guide does not carry</h2>

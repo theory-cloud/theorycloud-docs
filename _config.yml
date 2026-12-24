@@ -47,6 +47,7 @@ exclude:
   - "Gemfile"
   - "Gemfile.lock"
   - "LICENSE"
+  - "Makefile"
   - "_config.yml"
   - "dist"
   - "docs/_concepts.yaml"

@@ -90,7 +90,7 @@ jobs:
       - name: Configure Pages (never enables Pages)
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         with:
-                    # Posture requires an explicit `enablement: false` pin on every configure-pages step
+          # Posture requires an explicit `enablement: false` pin on every configure-pages step
           # (never rely on defaults or change this to true — Pages must stay disabled).
           enablement: false
 

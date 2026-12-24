@@ -149,6 +149,7 @@ out_of_scope:
   - "docs/freshness/sources.json"
   - "docs/old-links"
   - "docs/guide-coverage.yaml"
+  - "dist"
   - "gov-infra"
   - "guide/_templates"
   - "scripts"

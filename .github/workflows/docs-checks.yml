@@ -93,6 +93,15 @@ jobs:
       - name: Forbidden-content scan (tree, corpus and built site)
         run: python3 scripts/docs/scan_forbidden.py --all
 
+      # The knowledge-base bundle is a build product of the built site, so it is built here in
+      # the job that has the site, and checked immediately: every built page has a staged
+      # corpus unit, and every staged document is named in the bundle's own contract. Nothing
+      # in this job syncs or publishes — the lab publish is its own workflow, from premain.
+      - name: Knowledge-base bundle (stage every built page as a corpus unit)
+        run: |
+          python3 scripts/docs/build_kt_bundle.py --site _site --out dist/kt-bundle
+          python3 scripts/docs/check_kt_coverage.py --site _site --bundle dist/kt-bundle
+
       - name: Generation diff (llms.txt, llms-full.txt, search.json, faq.json)
         run: python3 scripts/docs/generate.py --check
 

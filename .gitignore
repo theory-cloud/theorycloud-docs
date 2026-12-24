@@ -26,6 +26,11 @@ _site/
 .jekyll-cache/
 .sass-cache/
 
+# The knowledge-base bundle. `scripts/docs/build_kt_bundle.py` writes it under dist/ from the
+# built site, and the knowledge base reads it from the module packet's own path — a build
+# product of a build product, never a repository file and never a public artifact here.
+dist/
+
 # Compiled Python bytecode. Running the gates with the pinned interpreter writes
 # __pycache__/*.pyc; a bytecode file is a build product of the interpreter that ran them, never
 # a repository file, and a host carrying another interpreter tag would dirty this checkout.

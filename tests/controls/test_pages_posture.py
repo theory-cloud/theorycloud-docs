@@ -120,7 +120,7 @@ class TestPagesPosture(unittest.TestCase):
             self.assertTrue(any("enablement" in item for item in found), found)
 
     def test_negative_missing_enablement_fails_the_check(self) -> None:
-        """A step that says nothing is not safe: the action's default is to enable Pages."""
+        """Posture requires an explicit enablement: false pin on every configure-pages step, never reliance on defaults."""
         with tempfile.TemporaryDirectory() as tmp:
             root = copy_workflows(Path(tmp))
             workflow = root / ".github" / "workflows" / "pages.yml"

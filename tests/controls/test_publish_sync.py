@@ -18,6 +18,11 @@ The runners are substituted, so no control here reaches a network, an account or
 commands the publisher *would* run are recorded and read back. `kt_publish.run` is the
 `aws s3 sync` action and `kt_publish.run_publish` is the recorded publish command, each mocked
 at its own seam so a control can give the two different exit codes and different output.
+
+The last group reads the `GITHUB_OUTPUT` file the script wrote, the way a workflow runner does:
+the last line naming `ready` is the value the step reports, so every path that fails after the
+script says it is ready has to say so again — a failed run whose last line is `ready=true` is a
+failed run a downstream job reads as ready.
 """
 
 from __future__ import annotations
@@ -211,6 +216,71 @@ class Publisher(unittest.TestCase):
             with _capture() as printed:
                 code = kt_publish.main(argv)
         return code, printed
+
+    # --- the ready output a workflow reads ------------------------------------------------
+
+    def output_path(self) -> Path:
+        """A `GITHUB_OUTPUT` file for one case, which the script appends its outputs to."""
+        return Path(self.tmp.name) / "github-output.txt"
+
+    def last_ready(self, path: Path) -> str | None:
+        """The last `ready=` line the script wrote, read the way a workflow runner reads it.
+
+        A runner takes the last line that names an output. So an earlier `ready=true` holds
+        only for as long as nothing writes `ready=false` after it, and a failed run whose last
+        line is `ready=true` is read downstream as a publish that is ready to proceed.
+        """
+        if not path.exists():
+            return None
+        values = [
+            line.partition("=")[2]
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.startswith("ready=")
+        ]
+        return values[-1] if values else None
+
+    def test_a_failed_sync_reports_ready_false(self) -> None:
+        output = self.output_path()
+        recorder = Recorder(codes=[1])
+        code, printed = self.publish(
+            recorder, PublishRecorder(stdout=healthy_output()), GITHUB_OUTPUT=str(output)
+        )
+        self.assertEqual(1, code, printed.stdout + printed.stderr)
+        self.assertEqual("false", self.last_ready(output))
+
+    def test_a_failed_publish_command_reports_ready_false(self) -> None:
+        output = self.output_path()
+        publisher = PublishRecorder(stdout=healthy_output(), codes=[7])
+        code, printed = self.publish(Recorder(codes=[0]), publisher, GITHUB_OUTPUT=str(output))
+        self.assertEqual(7, code, printed.stdout + printed.stderr)
+        self.assertEqual("false", self.last_ready(output))
+
+    def test_a_publish_that_cannot_prove_its_own_ingest_reports_ready_false(self) -> None:
+        output = self.output_path()
+        publisher = PublishRecorder(stdout=debounced_output("job-old"))
+        code, printed = self.publish(Recorder(), publisher, GITHUB_OUTPUT=str(output))
+        self.assertEqual(1, code, printed.stdout + printed.stderr)
+        self.assertEqual("false", self.last_ready(output))
+
+    def test_a_publish_that_ran_and_proved_itself_reports_ready_true(self) -> None:
+        output = self.output_path()
+        code, printed = self.publish(
+            Recorder(), PublishRecorder(stdout=healthy_output()), GITHUB_OUTPUT=str(output)
+        )
+        self.assertEqual(0, code, printed.stdout + printed.stderr)
+        self.assertEqual("true", self.last_ready(output))
+
+    def test_a_dry_run_reports_ready_true_and_runs_nothing(self) -> None:
+        output = self.output_path()
+        recorder = Recorder()
+        publisher = PublishRecorder(stdout=healthy_output())
+        code, printed = self.publish(
+            recorder, publisher, dry_run=True, GITHUB_OUTPUT=str(output)
+        )
+        self.assertEqual(0, code, printed.stdout + printed.stderr)
+        self.assertEqual("true", self.last_ready(output))
+        self.assertEqual([], recorder.calls)
+        self.assertEqual([], publisher.calls)
 
     # --- the gate -------------------------------------------------------------------------
 

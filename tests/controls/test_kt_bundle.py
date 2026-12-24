@@ -131,6 +131,81 @@ class TestTheCorpusHygiene(unittest.TestCase):
     def test_a_site_image_keeps_its_markdown_image(self) -> None:
         self.assertIn("![Diagram](/assets/diagram.png)", self.markdown())
 
+    def test_negative_a_data_uri_written_another_way_is_still_not_staged(self) -> None:
+        """The scheme is read the way a browser reads it, not as literal lower-case bytes.
+
+        `DATA:image/png;base64,...` and a `src` with whitespace around it name the same inline
+        picture as the lower-case value beside it, so a filter that compares the bytes would
+        stage the base64 payload for the two spellings it did not anticipate. Every spelling
+        is refused, and an address that is not a `data:` URI is still rendered as an image.
+        """
+        for source in (
+            "DATA:image/png;base64,AAAA",
+            " data:image/png;base64,AAAA",
+            "Data:image/png;base64,AAAA",
+            "data:image/png;base64,AAAA",
+        ):
+            with self.subTest(source=source):
+                markdown = builder.html_to_markdown(
+                    f'<p>Words.</p><img src="{source}" alt="x">'
+                )
+                self.assertNotIn("data:", markdown.lower())
+                self.assertNotIn("base64", markdown.lower())
+                self.assertNotIn("AAAA", markdown)
+                self.assertIn("Words.", markdown)
+        self.assertIn(
+            "![Diagram](/assets/diagram.png)",
+            builder.html_to_markdown('<img src="/assets/diagram.png" alt="Diagram">'),
+        )
+
+    def test_a_definition_term_outside_a_heading_keeps_its_marker(self) -> None:
+        markdown = builder.html_to_markdown("<dl><dt>Cost</dt><dd>Ten minutes</dd></dl>")
+        self.assertIn("**Cost**", markdown)
+        self.assertIn("Ten minutes", markdown)
+
+    def test_a_definition_term_inside_a_heading_carries_no_emphasis_marker(self) -> None:
+        """A definition term's marker is presentation too, so a heading does not carry it."""
+        markdown = builder.html_to_markdown(
+            "<h2>Head <dt>Term</dt></h2><p>After <strong>bold</strong></p>"
+        )
+        heading = markdown.splitlines()[0]
+        self.assertEqual("## Head Term", heading)
+        self.assertNotIn("*", heading)
+        self.assertIn("After **bold**", markdown)
+
+    def test_a_heading_closed_after_its_table_leaves_no_level_set(self) -> None:
+        renderer = builder.MarkdownRenderer()
+        renderer.feed(
+            "<h2><strong>Head</strong><table><tr><td>x</td></tr></table></h2>"
+            "<p>After <strong>bold</strong></p>"
+        )
+        renderer.close()
+        self.assertEqual(0, renderer.heading_level)
+        markdown = renderer.text()
+        self.assertIn("## Head", markdown)
+        self.assertIn("After **bold**", markdown)
+
+    def test_negative_a_heading_closed_inside_an_unclosed_table_does_not_swallow_the_body(
+        self,
+    ) -> None:
+        """A malformed page must not leave the body rendered as an open heading.
+
+        A table opened inside a heading and never closed leaves the table branch holding the
+        `</h2>`; the heading's level then stays set for the rest of the document, so every
+        later `strong` loses its markers and the table swallows the page's remaining words.
+        The heading close is handled first, so the level is reset and the body still renders.
+        """
+        renderer = builder.MarkdownRenderer()
+        renderer.feed(
+            "<h2><strong>Head</strong><table><tr><td>x</td></tr></h2>"
+            "<p>After <strong>bold</strong></p>"
+        )
+        renderer.close()
+        self.assertEqual(0, renderer.heading_level)
+        markdown = renderer.text()
+        self.assertIn("## Head", markdown)
+        self.assertIn("After **bold**", markdown)
+
     def test_a_heading_inside_dropped_chrome_does_not_leak_its_state(self) -> None:
         markdown = builder.html_to_markdown(
             "<nav><h2>Menu</h2></nav><p><strong>Body</strong> text.</p>"

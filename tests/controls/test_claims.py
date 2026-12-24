@@ -20,6 +20,7 @@ import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from html.parser import HTMLParser
 from pathlib import Path
 
 from tests.support import REPO_ROOT, load_module
@@ -1152,3 +1153,199 @@ class TestTheMarkedQuotationCount(Harness, unittest.TestCase):
             text = (REPO_ROOT / name).read_text(encoding="utf-8")
             marked += len(lint_claims.QUOTED_OPEN.findall(text))
         self.assertEqual(len(lint_claims.EXEMPT_QUOTATIONS), marked)
+
+
+# AT-08 and the rule docs/claims.yaml states for a restricted shape: while the operator's
+# dated claim inventory is not accepted, a restricted shape is written as a statement of
+# intent with the owner of the next step named. Factory's scripted AT-08 pass over the built
+# site found two statements of what is not available that rendered no control and named
+# nobody, while the neighbouring blocks on the same pages already named the owner. These
+# controls read the source pages, so they hold before and after the site is built.
+ENTRANCE_PAGES = ("index.md", "worksheet.md", "developers.md")
+OWNER_PHRASES = ("Who owns", "Owner of")
+CONTROL_TAGS = ("button", "input", "select")
+WORKSHEET_PROSE = ("Creating one is a later decision", "not offered by this page")
+
+# The owner clause as a page writes it, wrapped or not: the pages wrap their prose, so the
+# clause a reader reads as one sentence may carry a newline and an indent in the source.
+OWNER_CLAUSE = re.compile(r"Who owns[^.]*?Theory\s+Cloud\.", re.DOTALL)
+
+VOID_TAGS = frozenset({"area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source"})
+
+
+class _Blocks(HTMLParser):
+    """Collect each ``<p>`` block of a source page: its attributes, tags, links and text.
+
+    The pages carry their claim regions as raw HTML inside Markdown, so the text a reader
+    meets is in the source page already and needs no build to be read.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.blocks: list[dict] = []
+        self._current: dict | None = None
+        self._depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "p" and self._current is None:
+            self._current = {
+                "attrs": attributes,
+                "tags": [],
+                "labels": [],
+                "links": [],
+                "text": [],
+            }
+            self._depth = 1
+            return
+        if self._current is None:
+            return
+        self._current["tags"].append(tag)
+        if tag not in VOID_TAGS:
+            self._depth += 1
+        if "data-label" in attributes:
+            self._current["labels"].append(attributes["data-label"])
+        if tag == "a" and attributes.get("href"):
+            self._current["links"].append(attributes["href"])
+
+    def handle_endtag(self, tag):
+        if self._current is None:
+            return
+        if tag == "p" and self._depth == 1:
+            block = self._current
+            block["text"] = " ".join("".join(block["text"]).split())
+            self.blocks.append(block)
+            self._current = None
+            self._depth = 0
+            return
+        if tag not in VOID_TAGS:
+            self._depth = max(0, self._depth - 1)
+
+    def handle_data(self, data):
+        if self._current is not None:
+            self._current["text"].append(data)
+
+
+def parse_blocks(text: str) -> list[dict]:
+    """The ``<p>`` blocks of one source page, in document order."""
+    parser = _Blocks()
+    parser.feed(text)
+    parser.close()
+    return parser.blocks
+
+
+def is_claim(block: dict) -> bool:
+    return "claim" in (block["attrs"].get("class") or "").split()
+
+
+def names_an_owner(block: dict) -> bool:
+    return any(phrase in block["text"] for phrase in OWNER_PHRASES)
+
+
+def ownerless_unavailable_claims(text: str) -> list[str]:
+    """The unavailable claim regions of a page that name no owner of the next step."""
+    return [
+        block["attrs"].get("data-claim", "(unlabelled claim)")
+        for block in parse_blocks(text)
+        if is_claim(block) and "unavailable" in block["labels"] and not names_an_owner(block)
+    ]
+
+
+def ownerless_prose(text: str, phrase: str) -> list[str]:
+    """The paragraphs of a page carrying ``phrase`` that name no owner of the next step."""
+    return [
+        block["text"]
+        for block in parse_blocks(text)
+        if not is_claim(block) and phrase in block["text"] and not names_an_owner(block)
+    ]
+
+
+class TestUnavailableStatementsNameAnOwner(unittest.TestCase):
+    """AT-08 step 3 — every statement of what is not available names the owner of the next step.
+
+    THE-3966 and THE-3962: the homepage's account path and assistant-intent statements and the
+    worksheet's two prose statements said what is not offered and stopped there, so a reader
+    was left with no owner of the next real action. What the control refuses is the missing
+    owner clause, not the wording around it: a control tag inside such a statement is refused
+    too, because a statement of what is not available is prose with nobody to press.
+    """
+
+    def read(self, name: str) -> str:
+        return (REPO_ROOT / name).read_text(encoding="utf-8")
+
+    def unavailable_claims(self, name: str) -> list[dict]:
+        return [
+            block
+            for block in parse_blocks(self.read(name))
+            if is_claim(block) and "unavailable" in block["labels"]
+        ]
+
+    def test_every_unavailable_claim_names_the_owner_of_the_next_step(self) -> None:
+        for name in ENTRANCE_PAGES:
+            with self.subTest(page=name):
+                self.assertEqual([], ownerless_unavailable_claims(self.read(name)))
+
+    def test_no_unavailable_claim_renders_a_control(self) -> None:
+        for name in ENTRANCE_PAGES:
+            for block in self.unavailable_claims(name):
+                for tag in CONTROL_TAGS:
+                    with self.subTest(
+                        page=name, claim=block["attrs"].get("data-claim"), tag=tag
+                    ):
+                        self.assertNotIn(tag, block["tags"])
+
+    def test_the_scan_reads_the_statements_it_is_supposed_to_read(self) -> None:
+        """Without this the owner test above could pass by finding nothing at all."""
+        home = [block["attrs"].get("data-claim") for block in self.unavailable_claims("index.md")]
+        self.assertGreaterEqual(len(home), 3, home)
+        self.assertIn("home-account-path", home)
+        self.assertIn("home-assistant-intent", home)
+        self.assertIn("home-cost-availability", home)
+        developer = [
+            block["attrs"].get("data-claim") for block in self.unavailable_claims("developers.md")
+        ]
+        self.assertIn("developers-workspace-access", developer)
+        self.assertEqual([], self.unavailable_claims("worksheet.md"))
+
+    def test_the_worksheet_prose_statements_name_the_owner_of_the_next_step(self) -> None:
+        for phrase in WORKSHEET_PROSE:
+            blocks = [b for b in parse_blocks(self.read("worksheet.md")) if phrase in b["text"]]
+            with self.subTest(phrase=phrase):
+                self.assertEqual(1, len(blocks), f"expected one worksheet paragraph with {phrase!r}")
+                self.assertTrue(names_an_owner(blocks[0]), blocks[0]["text"][:240])
+                self.assertEqual([], ownerless_prose(self.read("worksheet.md"), phrase))
+
+    def test_the_worksheet_prose_statements_render_no_control(self) -> None:
+        for phrase in WORKSHEET_PROSE:
+            for block in parse_blocks(self.read("worksheet.md")):
+                if phrase not in block["text"]:
+                    continue
+                for tag in CONTROL_TAGS:
+                    with self.subTest(phrase=phrase, tag=tag):
+                        self.assertNotIn(tag, block["tags"])
+
+    def test_the_workspace_access_paragraph_keeps_its_working_link(self) -> None:
+        """A link that goes somewhere is a valid forward action; only a control is refused."""
+        for block in parse_blocks(self.read("worksheet.md")):
+            if "not offered by this page" in block["text"]:
+                self.assertIn("/developers/#next", block["links"])
+                return
+        self.fail("no worksheet paragraph carries the workspace-access statement")
+
+    def test_negative_an_unavailable_claim_with_no_owner_is_reported(self) -> None:
+        text = self.read("index.md")
+        self.assertGreaterEqual(len(OWNER_CLAUSE.findall(text)), 3, "no owner clause to remove")
+        self.assertEqual([], ownerless_unavailable_claims(text))
+        stripped = OWNER_CLAUSE.sub("", text)
+        self.assertEqual(
+            ["home-account-path", "home-cost-availability", "home-assistant-intent"],
+            ownerless_unavailable_claims(stripped),
+        )
+
+    def test_negative_a_worksheet_statement_with_no_owner_is_reported(self) -> None:
+        text = self.read("worksheet.md")
+        self.assertEqual(2, len(OWNER_CLAUSE.findall(text)), "no owner clause to remove")
+        for phrase in WORKSHEET_PROSE:
+            with self.subTest(phrase=phrase):
+                self.assertEqual([], ownerless_prose(text, phrase))
+                self.assertEqual(1, len(ownerless_prose(OWNER_CLAUSE.sub("", text), phrase)))

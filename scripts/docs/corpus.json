@@ -16,6 +16,7 @@
     "Gemfile.lock",
     "LICENSE",
     "_config.yml",
+    "dist",
     "docs/_concepts.yaml",
     "docs/_contract.yaml",
     "docs/_decisions.yaml",
@@ -26,8 +27,10 @@
     "docs/freshness/coverage.json",
     "docs/freshness/manifests",
     "docs/freshness/sources.json",
+    "docs/guide-coverage.yaml",
     "docs/old-links",
     "gov-infra",
+    "guide/_templates",
     "scripts",
     "tests"
   ],

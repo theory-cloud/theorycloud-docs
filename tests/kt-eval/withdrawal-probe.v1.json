@@ -1,0 +1,43 @@
+{
+  "name": "theorycloud-docs-withdrawal-probe-v1",
+  "kb_name": "theorycloud-docs",
+  "purpose": "A staged document is withdrawn from the corpus, the module is republished, and the same question is asked before and after. Before, the answer has to cite the document; after, the document must not be cited any more. This is the probe that tells a withdrawal that took effect apart from a withdrawal nobody checked.",
+  "withdrawn_source_ref": "docs/guide/recovery.md",
+  "procedure": [
+    "Run this suite with --phase before against the live lab module.",
+    "Remove docs/guide/recovery.md (and its line in docs/_contract.yaml) from the staged bundle, re-sync it to the source prefix, and request the publish again.",
+    "Run this suite with --phase after against the same module.",
+    "Restore the document, re-sync and publish again, and re-run the evaluation suite: the citation has to come back."
+  ],
+  "queries": [
+    {
+      "id": "withdrawal-recovery-before",
+      "query_class": "withdrawal",
+      "phase": "before",
+      "query": "Who can help when every owner of a workspace has gone?",
+      "kb_name": "theorycloud-docs",
+      "expect_abstention": false,
+      "expected_source_ref_substrings": ["docs/guide/recovery.md"],
+      "notes": "Before the withdrawal the question is answered from the page that documents it."
+    },
+    {
+      "id": "withdrawal-recovery-after",
+      "query_class": "withdrawal",
+      "phase": "after",
+      "query": "Who can help when every owner of a workspace has gone?",
+      "kb_name": "theorycloud-docs",
+      "forbid_source_ref_substrings": ["docs/guide/recovery.md"],
+      "notes": "After the withdrawal the same question must not cite the withdrawn document. Whether it abstains or answers from another page is the module's decision; citing the withdrawn document is not."
+    },
+    {
+      "id": "withdrawal-unaffected-control",
+      "query_class": "withdrawal",
+      "phase": "after",
+      "query": "What is the Aspiring Ethos?",
+      "kb_name": "theorycloud-docs",
+      "expect_abstention": false,
+      "expected_source_ref_substrings": ["docs/ethos.md"],
+      "notes": "Control: a page nobody withdrew is still cited, so a module that answered nothing at all cannot pass the withdrawal check by failing everything."
+    }
+  ]
+}

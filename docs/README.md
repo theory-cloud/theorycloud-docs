@@ -32,7 +32,26 @@ when one is named in both.
 Reader-facing tasks live under `guide/`, one page per task. Each page carries the front matter
 that `docs/task-page-contract.md` states, and `scripts/docs/lint_task_pages.py` checks it. A
 page that cannot state its evidence class, its observable result or what it does not prove does
-not ship.
+not ship. `guide/_templates/task-page.md` is the page to copy: contract material, never a page
+— it sits on a private path and `docs/_contract.yaml` names it contract only and out of scope.
+Every page is named in the contract's `fixed_ingestible` list, in the commit that adds it.
+
+`docs/guide-coverage.yaml` is the coverage record: one row per guide task this milestone's
+scope enumerates, naming the page that records it, and a `deferred` list for a topic that is
+deliberately not published. `scripts/docs/check_guide_coverage.py` fails the build when a row
+names no page, when a page has no row, when a topic or a page is recorded twice, or when a
+page a row names is missing from the contract's ingestible set — so coverage is a property of
+two files rather than a sentence in a review.
+
+## The changes page
+
+`changes.md` is served at `/changes/` and is where a dated public change and a known limitation
+are written down: each entry carries the date it took effect and the label the changed statement
+carries today, and each limitation is named rather than left to be noticed by its absence. It
+announces no release and no date for one — where a task stands is stated on the guide page that
+documents it. The page is linked from the site navigation, from the homepage and from the
+navigation every guide page carries, and it is named in `fixed_ingestible` like any other page a
+reader can open.
 
 ## Claims and their labels
 

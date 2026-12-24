@@ -76,9 +76,9 @@ claims:
     shapes: [cost, availability]
   - id: home-learning-path
     page: index.md
-    label: unavailable
+    label: lab-only
     evidence: local
-    dated: "2026-12-21"
+    dated: "2026-12-24"
     shapes: []
   - id: home-account-path
     page: index.md
@@ -157,4 +157,286 @@ claims:
     label: lab-only
     evidence: local
     dated: "2026-12-21"
+    shapes: []
+  - id: guide-index-status
+    page: guide/index.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-index-limits
+    page: guide/index.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-discovery-status
+    page: guide/discovery.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-discovery-unknowns
+    page: guide/discovery.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-signup-status
+    page: guide/signup-and-identity.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-signup-unknowns
+    page: guide/signup-and-identity.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-host-connection-status
+    page: guide/host-selection-and-connection.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-host-copied-not-connected
+    page: guide/host-selection-and-connection.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-bootstrap-status
+    page: guide/bootstrap.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-bootstrap-order
+    page: guide/bootstrap.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-publish-status
+    page: guide/progenitor-design-and-publish.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-published-not-installed
+    page: guide/progenitor-design-and-publish.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-install-status
+    page: guide/progenitor-install-and-update.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-install-boundary
+    page: guide/progenitor-install-and-update.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-verification-status
+    page: guide/progenitor-verification.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-verification-limits
+    page: guide/progenitor-verification.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-memory-status
+    page: guide/progenitor-memory-and-knowledge.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-knowledge-grounding
+    page: guide/progenitor-memory-and-knowledge.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-integrations-status
+    page: guide/progenitor-integrations-and-mailbox.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-mailbox-is-data
+    page: guide/progenitor-integrations-and-mailbox.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-report-status
+    page: guide/progenitor-problem-reporting.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-progenitor-report-is-read
+    page: guide/progenitor-problem-reporting.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-ownership-status
+    page: guide/ownership-and-invitations.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-ownership-last-owner
+    page: guide/ownership-and-invitations.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-revocation-status
+    page: guide/revocation.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-revocation-read-back
+    page: guide/revocation.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-recovery-status
+    page: guide/recovery.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-recovery-limits
+    page: guide/recovery.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-event-reconciliation-status
+    page: guide/event-reconciliation.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-event-reconciliation-limits
+    page: guide/event-reconciliation.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-hosting-packaging-vetting-status
+    page: guide/hosting-packaging-and-vetting.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-hosting-packaging-vetting-limits
+    page: guide/hosting-packaging-and-vetting.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-hosting-leases-and-receipts-status
+    page: guide/hosting-leases-and-cost.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-hosting-receipts-limits
+    page: guide/hosting-leases-and-cost.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-hosting-cost-unknown
+    page: guide/hosting-leases-and-cost.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-self-help-status
+    page: guide/grounded-agent-self-help.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-self-help-abstention
+    page: guide/grounded-agent-self-help.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-page-status
+    page: changes.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-guide-2026-12-24
+    page: changes.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-labels-2026-12-24
+    page: changes.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-accounts
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-hosts
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-progenitor
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-hosting
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-self-help
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-conspiring
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-help
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
     shapes: []

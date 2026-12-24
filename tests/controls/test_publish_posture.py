@@ -114,6 +114,7 @@ class TestPublishPosture(unittest.TestCase):
             ("KT_LAB_MODULE", "configured"),
             ("KT_LAB_ENDPOINT", "configured"),
             ("KT_LAB_PUBLISH_COMMAND", "true"),
+            ("KT_LAB_SOURCE_S3_PREFIX", "s3://example-bucket/theorycloud-docs/docs/"),
         ):
             env[variable] = value
         completed = subprocess.run(
@@ -126,6 +127,19 @@ class TestPublishPosture(unittest.TestCase):
         )
         self.assertEqual(3, completed.returncode)
         self.assertIn("built site", completed.stdout)
+
+    def test_publish_workflow_takes_the_source_prefix_from_a_repository_variable(self) -> None:
+        text = PUBLISH_WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("KT_LAB_SOURCE_S3_PREFIX: ${{ vars.KT_LAB_SOURCE_S3_PREFIX }}", text)
+        self.assertNotRegex(text, r"s3://[A-Za-z0-9]")
+
+    def test_publish_workflow_stages_the_bundle_before_it_publishes(self) -> None:
+        text = PUBLISH_WORKFLOW.read_text(encoding="utf-8")
+        staged = text.index("scripts/docs/build_kt_bundle.py")
+        checked = text.index("scripts/docs/check_kt_coverage.py")
+        published = text.index("--stage lab --site _site")
+        self.assertLess(staged, checked)
+        self.assertLess(checked, published)
 
     def test_publish_workflow_names_no_live_token(self) -> None:
         text = PUBLISH_WORKFLOW.read_text(encoding="utf-8")

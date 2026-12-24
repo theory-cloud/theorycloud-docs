@@ -6,6 +6,14 @@ build can enforce: the fields are present and shaped right, the evidence class i
 four, one step carries one action, no step offers a control that cannot act, and the review
 date has not passed.
 
+What counts as a page: a Markdown file under the guide root whose path carries no part
+starting with an underscore. A leading underscore is private in a Jekyll site — the builder
+does not serve it — and the page template lives in ``guide/_templates/``, which is why it is
+not linted as a page here. That is not a hiding place: a file under a private path is still a
+tracked path, so it has to be named in docs/_contract.yaml as contract-only and out of scope,
+or ``scripts/docs/check_contract_scope.py`` fails the build on a path no class covers. A page
+either satisfies this contract or is refused a place in the site.
+
 Usage:
     python3 scripts/docs/lint_task_pages.py [ROOT]
 Exit codes:
@@ -141,6 +149,25 @@ def lint_page(path: Path, root: Path, evidence_classes: set[str], today: datetim
     return problems
 
 
+def is_private(path: Path, guide_root: Path) -> bool:
+    """True when any part of the path below the guide root starts with an underscore."""
+    return any(part.startswith("_") for part in path.relative_to(guide_root).parts)
+
+
+def task_pages(guide_root: Path) -> list[Path]:
+    """The guide's pages, in path order: every Markdown file that is not under a private path."""
+    if not guide_root.is_dir():
+        return []
+    return [path for path in sorted(guide_root.rglob("*.md")) if not is_private(path, guide_root)]
+
+
+def private_paths(guide_root: Path) -> list[Path]:
+    """The Markdown files under the guide root that are contract material, not pages."""
+    if not guide_root.is_dir():
+        return []
+    return [path for path in sorted(guide_root.rglob("*.md")) if is_private(path, guide_root)]
+
+
 def lint(root: Path, today: datetime.date | None = None) -> list[str]:
     today = today or datetime.date.today()
     contract = yamlish.load(root / "docs" / "_contract.yaml")
@@ -148,10 +175,8 @@ def lint(root: Path, today: datetime.date | None = None) -> list[str]:
     guide_root = root / str(contract.get("task_page_root") or "guide")
 
     problems: list[str] = []
-    if not guide_root.is_dir():
-        return problems
     seen: dict[str, Path] = {}
-    for path in sorted(guide_root.rglob("*.md")):
+    for path in task_pages(guide_root):
         problems.extend(lint_page(path, root, evidence_classes, today))
         block = front_matter(path.read_text(encoding="utf-8"))
         if block is None:
@@ -177,9 +202,15 @@ def main(argv: list[str] | None = None) -> int:
         for problem in problems:
             print(f"  - {problem}")
         return 1
-    guide_root = root / "guide"
-    count = len(list(guide_root.rglob("*.md"))) if guide_root.is_dir() else 0
-    print(f"task-pages: PASS ({count} page(s) linted against the task-page contract)")
+    guide_root = root / str(
+        yamlish.load(root / "docs" / "_contract.yaml").get("task_page_root") or "guide"
+    )
+    count = len(task_pages(guide_root))
+    private = len(private_paths(guide_root))
+    print(
+        f"task-pages: PASS ({count} page(s) linted against the task-page contract; "
+        f"{private} Markdown file(s) under a private path are contract material, not pages)"
+    )
     return 0
 
 

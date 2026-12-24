@@ -26,10 +26,15 @@ deploy_posture: non-deploying-until-P6
 #   generated_outputs            written by scripts/docs/generate.py; served, never ingested
 #   out_of_scope                 excluded from the built site and from the corpus
 #
-# In the current stage the guide has no pages yet: `guide/**` is sanctioned and empty. The
-# entrance pages — the homepage, the Framecheck worksheet, the developer diagnostic and the
+# Every page is named. There is no glob over `guide/`: a guide page is listed here in the commit
+# that adds it, so the set of pages a machine reader is fed is a list a reviewer can read rather
+# than a pattern that grows by itself. The page template is not a page — it sits under
+# `guide/_templates/`, which is contract material: contract only, out of scope, never rendered
+# and never ingested.
+#
+# The entrance pages — the homepage, the Framecheck worksheet, the developer diagnostic and the
 # Ethos — are reader-facing pages and are ingestible, so a machine reader gets what a visitor
-# gets. A page arrives in the commit that adds it and extends these lists in that commit.
+# gets. The guide pages are listed beside them.
 fixed_ingestible:
   - "README.md"
   - "docs/README.md"
@@ -40,6 +45,26 @@ fixed_ingestible:
   - "worksheet.md"
   - "developers.md"
   - "ethos.md"
+  - "changes.md"
+  # The guide. One page per task, listed in the commit that adds it.
+  - "guide/index.md"
+  - "guide/discovery.md"
+  - "guide/signup-and-identity.md"
+  - "guide/host-selection-and-connection.md"
+  - "guide/bootstrap.md"
+  - "guide/progenitor-design-and-publish.md"
+  - "guide/progenitor-install-and-update.md"
+  - "guide/progenitor-verification.md"
+  - "guide/progenitor-memory-and-knowledge.md"
+  - "guide/progenitor-integrations-and-mailbox.md"
+  - "guide/progenitor-problem-reporting.md"
+  - "guide/ownership-and-invitations.md"
+  - "guide/revocation.md"
+  - "guide/recovery.md"
+  - "guide/event-reconciliation.md"
+  - "guide/hosting-packaging-and-vetting.md"
+  - "guide/hosting-leases-and-cost.md"
+  - "guide/grounded-agent-self-help.md"
 
 # What the build reads and serves but never renders as a page of its own: `_layouts` is the
 # page shell, `_plugins` is the one build-time renderer this site needs (the Ethos article,
@@ -63,10 +88,12 @@ fixed_contract_only:
   - "docs/freshness/coverage.json"
   - "docs/freshness/manifests"
   - "docs/freshness/sources.json"
+  - "docs/guide-coverage.yaml"
   - "docs/old-links"
+  - "guide/_templates"
 
-sanctioned_optional_ingestible:
-  - "guide/**"
+# No optional glob: every page is named in fixed_ingestible, in the commit that adds it.
+sanctioned_optional_ingestible: []
 
 generated_outputs:
   - "faq.json"
@@ -121,7 +148,10 @@ out_of_scope:
   - "docs/freshness/manifests"
   - "docs/freshness/sources.json"
   - "docs/old-links"
+  - "docs/guide-coverage.yaml"
+  - "dist"
   - "gov-infra"
+  - "guide/_templates"
   - "scripts"
   - "tests"
 # --- end exclusion list ---

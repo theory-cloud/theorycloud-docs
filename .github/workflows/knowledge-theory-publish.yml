@@ -6,9 +6,13 @@
 #   - it asks for the lab stage only, and scripts/docs/kt_publish.py refuses the live stage
 #     outright: the live role and the main-branch publish wiring land at P6, with the
 #     operator's authorization;
-#   - the role it assumes is named by a repository variable, never written into this file,
-#     because an account identifier or a role address is one of the classes of material that
-#     must not reach a public artifact.
+#   - the role it assumes, the source prefix it syncs the staged bundle to, and the publish
+#     command itself are named by repository variables, never written into this file, because
+#     an account identifier, a bucket name or a role address is one of the classes of material
+#     that must not reach a public artifact;
+#   - the order is fixed and visible: build the site, stage the bundle, check that every built
+#     page has a staged unit, assume the lab role through OIDC, then let scripts/docs/kt_publish.py
+#     sync the bundle to the source prefix and only then ask the knowledge base to ingest it.
 #
 # The lab role and the knowledge-base module are registered by the operator's authorization
 # through the governed path, not by this workflow. Until they exist, the job stops and reports
@@ -43,6 +47,7 @@ jobs:
       KT_LAB_MODULE: ${{ vars.KT_LAB_MODULE }}
       KT_LAB_ENDPOINT: ${{ vars.KT_LAB_ENDPOINT }}
       KT_LAB_PUBLISH_COMMAND: ${{ vars.KT_LAB_PUBLISH_COMMAND }}
+      KT_LAB_SOURCE_S3_PREFIX: ${{ vars.KT_LAB_SOURCE_S3_PREFIX }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,6 +70,12 @@ jobs:
           bundle install --quiet
           bundle exec jekyll build --trace
 
+      - name: Stage the knowledge-base bundle
+        run: python3 scripts/docs/build_kt_bundle.py --site _site --out dist/kt-bundle
+
+      - name: Check every built page has a staged corpus unit
+        run: python3 scripts/docs/check_kt_coverage.py --site _site --bundle dist/kt-bundle
+
       - name: Check the lab registration is in place
         id: registration
         run: |
@@ -86,6 +97,6 @@ jobs:
           role-session-name: theorycloud-docs-lab-publish
           aws-region: ${{ vars.KT_LAB_REGION }}
 
-      - name: Publish the corpus to the lab module
+      - name: Sync the bundle to the source prefix, then publish to the lab module
         if: steps.registration.outputs.ready == 'true'
-        run: python3 scripts/docs/kt_publish.py --stage lab --site _site
+        run: python3 scripts/docs/kt_publish.py --stage lab --site _site --bundle dist/kt-bundle

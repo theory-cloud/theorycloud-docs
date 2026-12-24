@@ -13,6 +13,13 @@
       "title": "Theory Cloud documentation"
     },
     {
+      "digest": "sha256:b5bfcd3e52e9a2b2c8624fbb64a8b2a517c1320642579880a8301af803d24e97",
+      "headings": [],
+      "path": "changes.md",
+      "summary": "--- layout: default title: \"What changed, and what is still a known limitation\" description: \"Dated changes to what this site publishes, each with the label it carries, and the limitations that stay known after them.\" ---",
+      "title": "changes.md"
+    },
+    {
       "digest": "sha256:a10dc084887a1a8bc078eaddf655f5c995c093cd9875f7d68f7e4c5f56f5baca",
       "headings": [],
       "path": "developers.md",
@@ -20,10 +27,11 @@
       "title": "developers.md"
     },
     {
-      "digest": "sha256:be9c9a2deccb714fa5b4a8c7cf47bfdc5b45fd211a638e0ea870a4e6051246b1",
+      "digest": "sha256:6521b64e4b6de5a093e98b985ddd80e0c33c32edbe5daec869efd51d69727074",
       "headings": [
         "The scope contract",
         "The guide and the task-page contract",
+        "The changes page",
         "Claims and their labels",
         "The generated outputs",
         "What is public",
@@ -236,7 +244,7 @@
       "title": "guide/signup-and-identity.md"
     },
     {
-      "digest": "sha256:68073e35b5ab3d5458881a00ae10a87a27ba41a3f16d68450f3a0021ae32baa8",
+      "digest": "sha256:0bc15bad787520ba9f7e4e2ceadc8608acb7c1d5e219f25c6db8523815ec6477",
       "headings": [],
       "path": "index.md",
       "summary": "--- layout: default title: \"Build more than software\" description: \"Theory Cloud is building infrastructure that helps people channel intelligence, exercise judgment and sustain what they create. See how that thinking works in one worked example, and what this early preview offers today.\" ---",

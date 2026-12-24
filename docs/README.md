@@ -43,6 +43,16 @@ names no page, when a page has no row, when a topic or a page is recorded twice,
 page a row names is missing from the contract's ingestible set — so coverage is a property of
 two files rather than a sentence in a review.
 
+## The changes page
+
+`changes.md` is served at `/changes/` and is where a dated public change and a known limitation
+are written down: each entry carries the date it took effect and the label the changed statement
+carries today, and each limitation is named rather than left to be noticed by its absence. It
+announces no release and no date for one — where a task stands is stated on the guide page that
+documents it. The page is linked from the site navigation, from the homepage and from the
+navigation every guide page carries, and it is named in `fixed_ingestible` like any other page a
+reader can open.
+
 ## Claims and their labels
 
 A capability statement a reader can find on a page sits inside a claim region and carries a

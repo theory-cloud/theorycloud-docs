@@ -45,6 +45,7 @@ fixed_ingestible:
   - "worksheet.md"
   - "developers.md"
   - "ethos.md"
+  - "changes.md"
   # The guide. One page per task, listed in the commit that adds it.
   - "guide/index.md"
   - "guide/discovery.md"

@@ -76,9 +76,9 @@ claims:
     shapes: [cost, availability]
   - id: home-learning-path
     page: index.md
-    label: unavailable
+    label: lab-only
     evidence: local
-    dated: "2026-12-21"
+    dated: "2026-12-24"
     shapes: []
   - id: home-account-path
     page: index.md
@@ -376,6 +376,66 @@ claims:
     shapes: []
   - id: guide-self-help-abstention
     page: guide/grounded-agent-self-help.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-page-status
+    page: changes.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-guide-2026-12-24
+    page: changes.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-labels-2026-12-24
+    page: changes.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-accounts
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-hosts
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-progenitor
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-hosting
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-self-help
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-conspiring
+    page: changes.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: changes-limitation-help
+    page: changes.md
     label: unavailable
     evidence: discovery
     dated: "2026-12-24"

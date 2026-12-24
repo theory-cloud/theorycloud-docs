@@ -9,6 +9,7 @@ documents answer are in faq.json.
 ## Documents
 
 - [Theory Cloud documentation](README.md): The public documentation and public presence of Theory Cloud: what the platform offers, what a reader can do next, what changed, and what remains unproven.
+- [changes.md](changes.md): --- layout: default title: "What changed, and what is still a known limitation" description: "Dated changes to what this site publishes, each with the label it carries, and the limitations that stay known after them." ---
 - [developers.md](developers.md): --- layout: default title: "I have an existing app" description: "Reproduce both cost rankings from a synthetic CSV fixture in your own tool, and read what to check before changing any code." ---
 - [How this documentation set is organised](docs/README.md): The public documentation of Theory Cloud is built from this repository by a pipeline, and the pipeline's rules are written down here rather than remembered.
 - [What must never reach a public artifact](docs/forbidden-content-policy.md): A public artifact is indexed, cached and copied. "Remove it later" is not an undo, so the check runs before the bytes are public rather than after.

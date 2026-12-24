@@ -15,6 +15,7 @@ description: "Theory Cloud is building infrastructure that helps people channel 
     <nav class="actions" aria-label="Ways to start">
       <a class="action-primary" href="/worksheet/">Try an example</a>
       <a class="action-secondary" href="/developers/">I have an existing app</a>
+      <a class="action-secondary" href="/guide/">Read the guide</a>
     </nav>
 
     <p class="muted">Explore this preview without an account, upload or connection to your repository.</p>
@@ -138,9 +139,12 @@ description: "Theory Cloud is building infrastructure that helps people channel 
   </p>
 
   <p class="claim" data-claim="home-learning-path">
-    The step-by-step guide is not written yet: its pages arrive in a later stage. Until they do,
-    the worked example above is the way in, and nothing here links to a page that is not there.
-    <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
+    <a href="/guide/">The step-by-step guide</a> is written and part of this build: eighteen task
+    pages, one per task, each stating the same twenty contract fields before its first paragraph.
+    Most of them record a task this preview does not offer, and each of those says so in words
+    before any procedure rather than rendering a control that cannot act. What changed, and what
+    is still a known limitation, is dated on <a href="/changes/">the changes page</a>.
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-24">Lab only · 2026-12-24</span>
     <span class="badge" data-evidence="local">Checked locally</span>
   </p>
 </section>
@@ -198,6 +202,10 @@ description: "Theory Cloud is building infrastructure that helps people channel 
   were run here, and what the sentence says is what we saw. The other reads <strong>Read, not
   tested here</strong>: the sentence rests on something we read, and we have not tested it
   ourselves. Neither badge says a customer has used the thing — in this preview, none has.</p>
+
+  <p class="muted">What has changed on this site, and what is still a known limitation, is dated
+  on <a href="/changes/">the changes page</a>; the guide's pages each carry their own
+  contract.</p>
 
   <p class="muted">Who keeps this page true: the people who run Theory Cloud, who are the ones
   who can change what this site says. Where this page cannot answer, it says so.</p>

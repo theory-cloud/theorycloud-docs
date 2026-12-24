@@ -26,7 +26,7 @@ from tests.support import REPO_ROOT, load_module
 
 lint_claims = load_module("scripts/docs/lint_claims.py")
 
-PAGES = ("index.md", "worksheet.md", "developers.md", "ethos.md")
+PAGES = ("index.md", "worksheet.md", "developers.md", "ethos.md", "changes.md")
 
 # The sentence the paired reviewer put in a well-formed region with `shapes: []` and
 # `operator_claim_inventory_accepted: false`: it passed the whole gate and rendered on the
@@ -697,7 +697,7 @@ class TestThePagesTheCheckReads(Harness, unittest.TestCase):
             path.relative_to(REPO_ROOT).as_posix() for path in (REPO_ROOT / "guide").glob("*.md")
         )
         self.assertEqual(
-            sorted(["developers.md", "ethos.md", "index.md", "worksheet.md"] + guide),
+            sorted(["changes.md", "developers.md", "ethos.md", "index.md", "worksheet.md"] + guide),
             summary["pages"],
         )
         self.assertNotIn("guide/_templates/task-page.md", summary["pages"])

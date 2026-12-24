@@ -28,6 +28,12 @@ debounced, deduped or in-flight answer), and the last terminal status it printed
 `COMPLETED`, for that same job, with a `completed_at` no older than the moment this run asked.
 A publish that cannot show that is refused and reported, and no lab publish is claimed.
 
+The step output `ready` is what a workflow reads back, and a runner takes the last line that
+names it. So the script writes `ready=false` on every path that returns non-zero — the refused
+stage, the refused prefix, the missing prerequisite, the failed sync, the failed publish command
+and the publish whose own responses cannot prove this run's ingest — and `ready=true` only for a
+publish that proved itself and for a dry run whose gate was satisfied.
+
 `KT_LAB_SOURCE_S3_PREFIX` is validated before either runs. The registered source locator is
 `s3://<bucket>/theorycloud-docs/` and the staging layout keeps its `docs/` segment literally, so
 the only accepted key prefix is `theorycloud-docs/docs/`: a value that points anywhere else is
@@ -365,6 +371,7 @@ def main(argv: list[str] | None = None) -> int:
             "authorization; this repository has no live publish path before then.",
             file=sys.stderr,
         )
+        set_output("ready", "false")
         return 2
 
     site = Path(args.site)
@@ -403,6 +410,11 @@ def main(argv: list[str] | None = None) -> int:
         set_output("ready", "true")
         return 0
 
+    # `ready=true` is announced here, before the two commands run, because a step that syncs and
+    # then publishes has to say what it is attempting while it attempts it. Every path that then
+    # fails writes `ready=false` after it, so the last `ready=` line in `GITHUB_OUTPUT` — the one
+    # a workflow runner reads — is `true` only for a run that finished, or for a dry run that was
+    # ready to.
     set_output("ready", "true")
     staged = str(bundle / "docs").rstrip("/") + "/"
     sync = ["aws", "s3", "sync", "--delete", staged, prefix]
@@ -414,6 +426,7 @@ def main(argv: list[str] | None = None) -> int:
             f"{completed.returncode}; the publish was not requested",
             file=sys.stderr,
         )
+        set_output("ready", "false")
         return completed.returncode or 1
     print("kt-publish: the staged bundle is in the source prefix")
 
@@ -425,6 +438,7 @@ def main(argv: list[str] | None = None) -> int:
     completed = run_publish(command)
     if completed.returncode != 0:
         print(f"kt-publish: FAILED — the publish command exited {completed.returncode}", file=sys.stderr)
+        set_output("ready", "false")
         return completed.returncode or 1
 
     problem = publish_problem(json_objects(completed.stdout or ""), publish_started)

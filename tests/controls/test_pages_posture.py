@@ -84,7 +84,7 @@ class TestPagesPosture(unittest.TestCase):
             self.assertNotRegex(text, r"enablement\s*:\s*true", f"{path.name} would enable Pages")
 
     def test_configure_pages_step_carries_the_explicit_false(self) -> None:
-        """The action's enablement input defaults to true, so the false has to be written."""
+        """Posture pins enablement: false explicitly rather than relying on action defaults."""
         text = PAGES_WORKFLOW.read_text(encoding="utf-8")
         steps = [step for step in posture.step_blocks(text) if "configure-pages" in step]
         self.assertEqual(1, len(steps), steps)

@@ -6,9 +6,9 @@ files, so both are checked as claims about files:
 
   1. No GitHub Pages deploy path exists for any ref other than ``main``, and no workflow
      enables GitHub Pages. Pages stays disabled on this repository until the operator enables
-     it at P6. ``actions/configure-pages`` enables Pages unless it is told not to, because its
-     ``enablement`` input defaults to true, so every step that names that action must carry an
-     explicit ``enablement: false``; a missing value fails this check exactly as a true one
+     it at P6. ``actions/configure-pages`` requires an explicit ``enablement: false`` per repo posture:
+     upstream v6 defaults ``enablement`` to ``false``, and this repo pins it explicitly so nothing relies
+     on defaults or job-token permissions — a missing value fails this check exactly as a true one
      does. The property rests on the workflow text, never on the permissions a job token
      happens to carry.
 
@@ -63,10 +63,8 @@ PAGES_API_CREATE = (
     re.compile(r"api\.github\.com/repos/[^\s]+/pages\b"),
 )
 
-# `actions/configure-pages` enables GitHub Pages unless it is told not to: the action's
-# `enablement` input defaults to true. A step whose text names that action in this literal
-# spelling must therefore carry the explicit `enablement: false`, and a step that says nothing
-# fails exactly as a true one does. The literal is matched case-sensitively, and the reader
+# Posture policy requires explicit `enablement: false` rather than relying on upstream defaults.
+# A step that says nothing fails exactly as a true one does. The literal is matched case-sensitively, and the reader
 # claims nothing about a spelling it does not name.
 ENABLEMENT_FALSE = re.compile(r"^\s*enablement:\s*false\s*$", re.M)
 STEP_ITEM = re.compile(r"^(?P<indent>[ ]*)-\s+\S")
@@ -248,7 +246,7 @@ def step_blocks(text: str) -> list[str]:
 def enablement_violations(name: str, text: str) -> list[str]:
     """Every step whose text names ``configure-pages`` without an explicit ``enablement: false``.
 
-    A missing value fails: the action's own default is to enable Pages. The action reference is
+    A missing value fails: posture requires explicit enablement: false rather than implicit defaults. The action reference is
     the literal ``configure-pages``, matched case-sensitively against the step's own lines.
     """
     found: list[str] = []
@@ -258,7 +256,7 @@ def enablement_violations(name: str, text: str) -> list[str]:
         if not ENABLEMENT_FALSE.search(step):
             found.append(
                 f"{name}: calls actions/configure-pages without an explicit 'enablement: false'; "
-                "that input defaults to true and would enable Pages"
+                "explicit enablement: false is required by repo posture"
             )
     return found
 

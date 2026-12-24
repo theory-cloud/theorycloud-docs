@@ -1,0 +1,33 @@
+# The guide coverage record.
+#
+# One row per guide task this milestone's scope enumerates, naming the page that records it.
+# `scripts/docs/check_guide_coverage.py` fails the build when a row names no page, when a page
+# has no row, when a topic or a page appears twice, or when a page a row names is missing from
+# the scope contract's ingestible set. The record is contract material: it is named in
+# docs/_contract.yaml as contract only and out of scope, so it is never rendered and never
+# ingested into the corpus.
+#
+# What is deferred is written down here rather than left to be noticed by its absence.
+schema: theorycloud_docs_guide_coverage.v1
+steward: theorycloud-docs
+recorded: "2026-12-24"
+source: "the guide-task topics the customer-experience enumeration names for this milestone, each mapped to the page that records it"
+rows:
+  - topic: "guide-index"
+    page: "guide/index.md"
+    covers: "The guide's own entry point: every page that exists, grouped by set, and how to read one"
+  - topic: "discovery"
+    page: "guide/discovery.md"
+    covers: "What Theory Cloud says it is building, what a visitor can decide in thirty seconds, and which facts are recorded as unknown"
+  - topic: "signup-and-identity"
+    page: "guide/signup-and-identity.md"
+    covers: "What an account would hold, what a reader would have to be or hold to have one, and where the account path stands today"
+  - topic: "host-selection-and-connection"
+    page: "guide/host-selection-and-connection.md"
+    covers: "One host at a time, the welcome ending at copied instructions, and why copied is not connected"
+  - topic: "bootstrap"
+    page: "guide/bootstrap.md"
+    covers: "What a first session would load, and the order of account, verified connection and session"
+deferred:
+  - topic: "Conspiring"
+    reason: "Deferred by the operator. The guide publishes no Conspiring task procedure, and this record names none rather than leaving a gap a reader has to interpret."

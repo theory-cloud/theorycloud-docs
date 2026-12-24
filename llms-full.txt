@@ -261,6 +261,13 @@ not ship. `guide/_templates/task-page.md` is the page to copy: contract material
 — it sits on a private path and `docs/_contract.yaml` names it contract only and out of scope.
 Every page is named in the contract's `fixed_ingestible` list, in the commit that adds it.
 
+`docs/guide-coverage.yaml` is the coverage record: one row per guide task this milestone's
+scope enumerates, naming the page that records it, and a `deferred` list for a topic that is
+deliberately not published. `scripts/docs/check_guide_coverage.py` fails the build when a row
+names no page, when a page has no row, when a topic or a page is recorded twice, or when a
+page a row names is missing from the contract's ingestible set — so coverage is a property of
+two files rather than a sentence in a review.
+
 ## Claims and their labels
 
 A capability statement a reader can find on a page sits inside a claim region and carries a
@@ -855,6 +862,445 @@ We will build agents that help people take the next responsible step. We will ma
 
   <p class="muted">Back to the <a href="/">homepage</a>.</p>
 </section>
+
+## guide/bootstrap.md
+
+---
+layout: guide
+title: "Start a first session in a connected host"
+description: "What bootstrapping a session would set up, what a reader has to hold first, and where it stands today."
+eyebrow: "Guide · Set A · Bootstrap"
+task_id: "bootstrap"
+audience: "Someone who has a host connection and wants their first working session rather than a tour"
+eligibility: "A connected host and an account: this task is the step after connecting, so it cannot come before it"
+prerequisites: "A connection that has been verified, and a workspace you belong to"
+effects: "A session would read the guidance your workspace publishes and hold it for its life. Nothing on this site starts one"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: nobody has run this session with a customer, so there is no measured figure"
+steps:
+  - action: "Check that the connection you are starting from has been verified, not merely copied"
+    link: "/guide/host-selection-and-connection/"
+    note: "Copied is not connected: the previous page states what verified would mean"
+  - action: "Decide which workspace you are starting the session in, because the session reads its guidance"
+    note: "One workspace per session: guidance from two workspaces is guidance nobody can check"
+  - action: "Read what a session would load, and what it would not, before you start one"
+    note: "Guidance your workspace publishes; not your files, and not your history"
+host_variants:
+  - "The session's own guidance is written for the host it runs in; this page names none, because which hosts are attested is not recorded here"
+  - "A host that has not been attested is not a host this page tells a reader to start a session in"
+observable_result: "You know what a first session would load, that it depends on a verified connection, and that neither exists in this preview"
+does_not_prove:
+  - "That a session can be started from this preview: it cannot, and this page renders no control that would imply otherwise"
+  - "That a session would carry your work anywhere: it would read the guidance the workspace publishes and nothing else"
+  - "That the first session is the whole setup: steering the session, and keeping what it learns, are later guide pages"
+safe_retry: "A session that fails to start is safe to start again: starting one creates nothing permanently, and reads nothing that costs anything"
+undo: "End the session. Nothing a first session sets up is meant to outlast it"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">The step after the connection: what a first session would load, what it would
+leave alone, and the two things a reader has to hold before it is worth starting.</p>
+
+<p class="claim" data-claim="guide-bootstrap-status">
+  <strong>Starting a session is not offered in this preview.</strong> There is no host to start
+  one in and no account to start it with, so this page records the task and the order it depends
+  on rather than a procedure a reader could follow here. Who owns the next step: the operator of
+  Theory Cloud, with the host you chose.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-a-session-loads">What a session would load</h2>
+
+<p>A first session would read the guidance your workspace publishes and hold it for as long as
+the session lasts. That is the point of it: a session that starts from the same published
+guidance every time behaves the same way every time, and a reader can say afterwards what it
+was working from.</p>
+
+<p>It would not load your files, and it would not load your history. A session that read
+whatever the host could see would be a session whose behaviour a reader could not predict from
+the page describing it — and this guide exists to let a reader predict.</p>
+
+<h2 id="the-order-that-matters">The order that matters</h2>
+
+<p class="claim" data-claim="guide-bootstrap-order">
+  The steps are in this order for a reason, and the order is the whole substance of the page:
+  an account first, then one connected and verified host, then the session. A reader who starts
+  with a session is starting with nothing to load, and a reader who treats copied instructions
+  as a connection is starting a session in a host that cannot reach anything. The operator of
+  Theory Cloud owns the record that says when each of those three exists.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-comes-next">What comes next</h2>
+
+<p>Once a session is running, the work of steering it — designing what an agent is, publishing
+that definition, installing it, and checking the installation — is the next set of guide pages.
+Those pages are not written yet; <a href="/guide/">the guide index</a> is where they appear, and
+the index says which pages exist rather than listing pages that do not.</p>
+
+## guide/discovery.md
+
+---
+layout: guide
+title: "Find out what Theory Cloud is, and whether it is for you"
+description: "The thirty-second read: what Theory Cloud says it is building, what this preview puts in front of a visitor, and what is not settled yet."
+eyebrow: "Guide · Set A · Discovery"
+task_id: "discovery"
+audience: "A first-time visitor deciding whether Theory Cloud is worth their next thirty seconds"
+eligibility: "none: no account, no assistant host and no prior reading"
+prerequisites: "None. A reader can open these pages in a browser and nothing else is needed"
+effects: "Nothing changes for the reader or for anyone else: reading writes nothing and asks nothing"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "about thirty seconds for the headline and the worked example; five minutes if you read the statement of intent too"
+steps:
+  - action: "Read the headline, the sentence under it, and the worked example beside it"
+    link: "/"
+    note: "Two invented video runs, the same spend each, and the arithmetic that compares them"
+  - action: "Check the limits the homepage states before you decide anything"
+    note: "The section headed what this preview offers, and what is not settled"
+  - action: "Read the operator's own words for what Theory Cloud is for, if you want them rather than a summary"
+    link: "/ethos/"
+host_variants:
+  - "No host-specific step: this page is reading, and it asks no assistant host for anything"
+  - "Which assistant hosts are attested is recorded in the operator's dated claim inventory, which is not accepted here, so this page names none"
+observable_result: "You can say in one sentence what Theory Cloud says it is building, and name two things this preview does not offer"
+does_not_prove:
+  - "That Theory Cloud has an account, a price or a launch date: none of the three is recorded anywhere on this site"
+  - "That anything here has been used by a customer: in this preview none has, and no page implies otherwise"
+  - "That the platform described on the homepage is reachable from here: the honest answer is that it is not"
+safe_retry: "Repeatable and free: reading changes nothing, so a reader can come back as often as they need"
+undo: "Nothing to undo: no step on this page changes anything for anybody"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">What a visitor can decide here, and what this preview leaves open. The page
+offers no form and asks for nothing: it is three pages to read, in the order that answers the
+question fastest.</p>
+
+<p class="claim" data-claim="guide-discovery-status">
+  What a reader can do today is read: the homepage, the worked example, the developer
+  diagnostic and the operator's own statement of intent. The platform those pages describe is
+  not reachable from this preview — there is no account here, nothing to connect and nothing to
+  run — and the operator of Theory Cloud owns the next step that would change that.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-you-decide">What the pages let you decide</h2>
+
+<p>The homepage puts one worked example in front of the claim: two invented video runs that
+spent the same amount and produced different numbers of clips worth using. The arithmetic is on
+the page, so a reader checks it rather than trusting it. The developer diagnostic does the same
+with two rows of a CSV that a reader can reproduce in their own tool.</p>
+
+<p>Neither page is a demonstration of a product you can reach. Both are demonstrations of a way
+of showing your reasoning, and the homepage says so where it introduces the example.</p>
+
+<h2 id="what-is-not-settled">What is not settled, and who owns it</h2>
+
+<p class="claim" data-claim="guide-discovery-unknowns">
+  Three facts a visitor would reasonably want are not recorded anywhere on this site: what
+  anything costs, when anything becomes reachable, and which assistant hosts are attested.
+  This page states them as unknown rather than guessing, and the operator of Theory Cloud owns
+  all three records. The dated record of what may be claimed is the operator's, and where it is
+  silent this page says so.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<p>Knowing that is part of the answer. A reader who stops after two minutes because a price is
+not recorded has not been misled; a reader who assumes one was recorded has been.</p>
+
+<h2 id="next">Where a reader goes next</h2>
+
+<p>If the question is whether the approach is worth watching, the worked example answers it. If
+it is what happens to an account, a host connection or a first session, the next page in this
+set records where each of those stands today: <a href="/guide/signup-and-identity/">an account
+and a Theory Cloud identity</a>.</p>
+
+## guide/host-selection-and-connection.md
+
+---
+layout: guide
+title: "Choose an assistant host and connect it"
+description: "One host at a time: what connecting would do, why the welcome ends at copied instructions, and why a copied instruction is not a connection."
+eyebrow: "Guide · Set A · Host selection and connection"
+task_id: "host-selection-and-connection"
+audience: "Someone who already uses an AI assistant host and wants Theory Cloud inside it, rather than in a second tool"
+eligibility: "An account and a workspace: this task depends on both, and neither can be had from this preview"
+prerequisites: "An account, a workspace you are a member of, and an assistant host you already use and trust with your work"
+effects: "A connection would let the host reach Theory Cloud on your behalf, as you. Nothing on this site makes one"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: no connection has been made by a customer, so there is nothing to time"
+steps:
+  - action: "Decide which one host you are connecting, because the rules connect one host at a time"
+    note: "A second host is a separate decision, taken after the first is verified"
+  - action: "Read what the connection would let that host reach, as you, before you copy anything"
+    note: "What the host can do on your behalf is the question; how fast it connects is not"
+  - action: "Copy the instructions the welcome gives you, and take them to your own host"
+    note: "Copying is where the welcome ends; it is not where a connection begins"
+host_variants:
+  - "The welcome gives every host the same ending: instructions to copy, and no claim that anything is connected"
+  - "Which assistant hosts are attested, and through which surface, is recorded in the operator's dated claim inventory, which is not accepted here, so this page names no host and no host is advertised as working"
+observable_result: "You know that connecting is one host at a time, that the welcome ends at copied instructions, and that a copied instruction is not a connection"
+does_not_prove:
+  - "That a host is connected after you copy the instructions: copied is not connected, and the page says so before you copy"
+  - "That any host is attested as working: no host is named here as one, because the record that would say so is not accepted"
+  - "That a connection has been verified end to end by anyone: nobody has done it from this preview"
+safe_retry: "A connection attempt that fails is safe to repeat with the same host: it creates nothing on this site, and this page asks for no credential"
+undo: "Disconnect the host, or revoke the access it holds. The guide page for revoking access is not written yet"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">Three rules a reader should know before they copy anything: one host at a
+time, the welcome ends at copied instructions, and copied is not connected.</p>
+
+<p class="claim" data-claim="guide-host-connection-status">
+  <strong>Connecting an assistant host is not offered in this preview.</strong> There is no page
+  here that opens a connection and nothing to connect to: the account this task depends on does
+  not exist here either. Which hosts are attested, and through which surface, is recorded in
+  the operator's dated claim inventory, and that record is not accepted yet — so this page names
+  no host as one that works, and the operator of Theory Cloud owns the list.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="one-host-at-a-time">One host at a time</h2>
+
+<p>A connection is a decision about one host, taken once, for the work you do in that host. The
+rules connect one host at a time on purpose: a connection that spans several hosts is a
+connection nobody can reason about when one of them changes, and revoking it would end access
+in places a reader forgot they had given it.</p>
+
+<p>So the order is: choose one host, connect it, verify it — and only then decide about a
+second. A reader who is unsure which host to start with has not lost anything by waiting: no
+part of this preview becomes less useful when you take it slower.</p>
+
+<h2 id="copied-is-not-connected">The welcome ends at copied instructions</h2>
+
+<p>Where a connection flow ends is a claim about what happened, so the ending is written
+plainly. The welcome gives you instructions to copy, and then it stops. It does not tell you
+that you are connected, because at that moment nothing is: the instructions still have to be
+taken to your own host, and the host has to act on them.</p>
+
+<p class="claim" data-claim="guide-host-copied-not-connected">
+  A copied instruction is not a connection. Until the host you took it to has acted on it and
+  the result has been checked, the honest status is that nothing is connected — and no page here
+  claims otherwise. Who owns the check that would say a host is connected: the operator of
+  Theory Cloud, and the host you chose.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-a-connection-would-let-the-host-do">What a connection would let the host do</h2>
+
+<p>A connection lets a host reach Theory Cloud on your behalf, as you — which is the whole
+question, and the reason this page puts it before the instructions. If you would not hand that
+host your work today, a connection is not the step to take.</p>
+
+<p>Where a reader goes once a host is connected: <a href="/guide/bootstrap/">start a first
+session in a connected host</a>. Where a reader goes to end it, the same page says what revoking
+ends; that guide page is not written yet.</p>
+
+## guide/index.md
+
+---
+layout: guide
+title: "Find the guide page for the task you have in mind"
+description: "Every guide page Theory Cloud publishes, what each one covers, and which of them record a task a reader can take today."
+eyebrow: "Guide · Every page"
+task_id: "index"
+audience: "A reader who has a task in mind and needs the one guide page that answers it"
+eligibility: "none: every page in the guide is a page a reader can open without an account"
+prerequisites: "A browser, or anything that renders a static page. No account and no host"
+effects: "Nothing changes for the reader or for anyone else: choosing a page writes nothing"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "under a minute to choose a page; the page you pick states its own time"
+steps:
+  - action: "Start with what Theory Cloud says it is building, and what this preview does not offer"
+    link: "/guide/discovery/"
+  - action: "Then read where an account stands today, and who owns the answer"
+    link: "/guide/signup-and-identity/"
+  - action: "Read what connecting one assistant host would do, and why copied is not connected"
+    link: "/guide/host-selection-and-connection/"
+  - action: "Finish with the session that comes after the connection, and the order it depends on"
+    link: "/guide/bootstrap/"
+host_variants:
+  - "No host-specific step: choosing a page asks no host for anything"
+  - "The pages name no assistant host: which hosts are attested is recorded in the operator's dated claim inventory, which is not accepted yet"
+observable_result: "The reader has one guide page open, and knows from its first paragraph what the page does and does not offer"
+does_not_prove:
+  - "That any task recorded in the guide can be done today: most record a task this preview does not offer, and each page says so in words"
+  - "That a reader who has read the guide has an account, a connection or a hosted application"
+safe_retry: "Repeatable and free: every page here is static, so a reader can come back as often as they need"
+undo: "Nothing to undo: no step on this page changes anything for anybody"
+return: "The homepage: /"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "local"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">Guide pages written for one task each. Most of them record a task
+that this preview does not offer: the page says so in words, and names who owns the next step,
+instead of describing a control that cannot act.</p>
+
+<p class="claim" data-claim="guide-index-status">
+  This guide is part of a preview build: static pages that no public address serves, with
+  nothing of ours running behind them. Reading it needs no account, holds no form, and asks
+  nothing of you — no page here is a place to sign in, upload anything or describe your work.
+  Where a page records a task this preview does not offer, that page says so at the top and
+  names the owner of the next real action.
+  <span class="badge" data-label="lab-only" data-label-date="2026-12-24">Lab only · 2026-12-24</span>
+  <span class="badge" data-evidence="local">Checked locally</span>
+</p>
+
+<h2 id="how-to-read">How to read a guide page</h2>
+
+<p>Each page states the same twenty fields before its first paragraph, and the page prints
+them under <strong>The contract for this page</strong>: who it is for, what a reader has to
+hold before starting, what changes when the task is done, what the task does not prove, how to
+reverse it, and who owns the page's accuracy. Read the status paragraph first. It says whether
+the task is something a reader can do today, and if it is not, who owns the next step.</p>
+
+<p>One step carries one action. Where a step would be a control that cannot act — a button, a
+form, a command that only works once an account exists — the page states the status in words
+instead, and does not render the control.</p>
+
+<h2 id="set-a">Set A — discovery, identity, a connected host and a first session</h2>
+
+<ul>
+  <li><a href="/guide/discovery/">What Theory Cloud is, and whether it is for you</a> — what
+  the homepage, the statement of intent and the limits let a reader decide in thirty
+  seconds.</li>
+  <li><a href="/guide/signup-and-identity/">An account and a Theory Cloud identity</a> — what
+  an account would hold, what makes one eligible, and where it stands today.</li>
+  <li><a href="/guide/host-selection-and-connection/">Choose an assistant host and connect
+  it</a> — one host at a time, the welcome ending at copied instructions, and why copied is
+  not connected.</li>
+  <li><a href="/guide/bootstrap/">Start a first session in a connected host</a> — what a
+  session would set up, and what the reader has to hold first.</li>
+</ul>
+
+<h2 id="not-a-page">What the guide does not carry</h2>
+
+<p class="claim" data-claim="guide-index-limits">
+  Two things are deliberately absent. There is no task procedure for Conspiring: that content
+  is deferred and this guide publishes none of it, rather than a placeholder that reads like a
+  capability. And no page names a specific assistant host as one that works, because which
+  hosts are attested is recorded in the operator's dated claim inventory and that record is not
+  accepted here; the operator owns it, and these pages name no host.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+## guide/signup-and-identity.md
+
+---
+layout: guide
+title: "Create an account and a Theory Cloud identity"
+description: "What an account would hold, what a reader has to be or hold to have one, and where it stands in this preview."
+eyebrow: "Guide · Set A · Signup and identity"
+task_id: "signup-and-identity"
+audience: "Someone who wants to use Theory Cloud as themselves, and needs to know what an account would be and who may have one"
+eligibility: "Not recorded: which people may have an account is a question the operator's dated claim inventory answers, and that record is not accepted here"
+prerequisites: "Nothing a reader can supply today: there is no page on this site where an account is made"
+effects: "None in this preview: nothing on this site creates an account, stores a credential or sends a message"
+cost: "unknown: no price is recorded on this site, and the operator owns that record"
+time: "unknown: no account has been made, so nobody has measured how long one takes"
+steps:
+  - action: "Read what an account would hold, so you know what you would be agreeing to"
+    note: "An identity for you, and the workspaces that identity is a member of"
+  - action: "Check the eligibility note above against your situation before you plan around an account"
+    note: "The record that answers who may have one is the operator's, and it is not accepted here"
+    link: "/guide/discovery/"
+  - action: "Use the part of this preview that asks nothing of you while the account path is closed"
+    link: "/worksheet/"
+host_variants:
+  - "No host-specific step: an account belongs to a person, not to an assistant host, and this page names none"
+  - "Connecting a host is the next task in this set, and it depends on an account existing first: it does not exist here either"
+observable_result: "You know what an account would hold, that none can be created here today, and who owns the decision that would change it"
+does_not_prove:
+  - "That an account exists, or that one can be made from this site: neither is true in this preview"
+  - "That eligibility has been decided: it is recorded as not recorded, deliberately"
+  - "That anything on this site is private to you: these are static pages with no server of ours behind them"
+safe_retry: "Nothing to retry: no step here reaches a service, so no step can fail half way"
+undo: "Nothing to undo: nothing was created"
+return: "Every guide page, listed with what each one covers: /guide/"
+help_route: "No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it"
+owner: "theorycloud-docs"
+versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
+evidence_class: "discovery"
+last_verified: "2026-12-24"
+review_date: "2027-01-23"
+---
+
+<p class="lede">What an account would be for, what it would hold, what a reader would have to
+hold first — and the plain statement that none of it can be done from this preview.</p>
+
+<p class="claim" data-claim="guide-signup-status">
+  <strong>Creating an account is not offered in this preview.</strong> There is no page on this
+  site where an account is made, no field to fill in, and nothing here that would keep a
+  credential if there were. Whether Theory Cloud will offer accounts at all, and to whom, is
+  recorded in the operator's dated claim inventory; that record is not accepted here, so this
+  page states the position as unknown and names the operator as the owner of the next step.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-an-account-would-hold">What an account would hold</h2>
+
+<p>An account is two things a reader can picture: an identity that is yours, and a membership
+in the workspaces you belong to. The identity is what a workspace records when it says who
+changed what. The membership is what an invitation would add, and what revoking access would
+end.</p>
+
+<p>Neither exists here. This page describes the shape so that a reader can judge what they
+would be agreeing to, and so that the pages that depend on an account — connecting a host,
+starting a session — can say what they are waiting on.</p>
+
+<h2 id="what-is-not-recorded">What is not recorded</h2>
+
+<p class="claim" data-claim="guide-signup-unknowns">
+  Two things a reader would want before planning around an account are not recorded: who is
+  eligible for one, and what an identity would let a person reach. The operator of Theory Cloud
+  owns both answers. Until they are written down, no page here states them, and no page here
+  offers a way in.
+  <span class="badge" data-label="unavailable" data-label-date="2026-12-24">Unavailable · 2026-12-24</span>
+  <span class="badge" data-evidence="discovery">Read, not tested here</span>
+</p>
+
+<h2 id="what-you-can-do">What you can do today instead</h2>
+
+<p>Everything this preview offers is readable without an account: the <a href="/">worked
+example</a> with its arithmetic on the page, and the <a href="/developers/">developer
+diagnostic</a> with a two-row fixture you can reproduce in your own tool. Neither page holds a
+form, and neither stores anything.</p>
+
+<p>Where the account path would go next, and what the page for it says once an account exists:
+<a href="/guide/host-selection-and-connection/">choose an assistant host and connect it</a>.</p>
 
 ## index.md
 

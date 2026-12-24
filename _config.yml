@@ -58,6 +58,7 @@ exclude:
   - "docs/freshness/coverage.json"
   - "docs/freshness/manifests"
   - "docs/freshness/sources.json"
+  - "docs/guide-coverage.yaml"
   - "docs/old-links"
   - "gov-infra"
   - "guide/_templates"

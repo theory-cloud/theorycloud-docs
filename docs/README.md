@@ -36,6 +36,13 @@ not ship. `guide/_templates/task-page.md` is the page to copy: contract material
 — it sits on a private path and `docs/_contract.yaml` names it contract only and out of scope.
 Every page is named in the contract's `fixed_ingestible` list, in the commit that adds it.
 
+`docs/guide-coverage.yaml` is the coverage record: one row per guide task this milestone's
+scope enumerates, naming the page that records it, and a `deferred` list for a topic that is
+deliberately not published. `scripts/docs/check_guide_coverage.py` fails the build when a row
+names no page, when a page has no row, when a topic or a page is recorded twice, or when a
+page a row names is missing from the contract's ingestible set — so coverage is a property of
+two files rather than a sentence in a review.
+
 ## Claims and their labels
 
 A capability statement a reader can find on a page sits inside a claim region and carries a

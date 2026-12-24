@@ -158,3 +158,63 @@ claims:
     evidence: local
     dated: "2026-12-21"
     shapes: []
+  - id: guide-index-status
+    page: guide/index.md
+    label: lab-only
+    evidence: local
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-index-limits
+    page: guide/index.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-discovery-status
+    page: guide/discovery.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-discovery-unknowns
+    page: guide/discovery.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-signup-status
+    page: guide/signup-and-identity.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-signup-unknowns
+    page: guide/signup-and-identity.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-host-connection-status
+    page: guide/host-selection-and-connection.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-host-copied-not-connected
+    page: guide/host-selection-and-connection.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-bootstrap-status
+    page: guide/bootstrap.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []
+  - id: guide-bootstrap-order
+    page: guide/bootstrap.md
+    label: unavailable
+    evidence: discovery
+    dated: "2026-12-24"
+    shapes: []

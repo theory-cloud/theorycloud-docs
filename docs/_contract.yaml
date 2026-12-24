@@ -45,6 +45,12 @@ fixed_ingestible:
   - "worksheet.md"
   - "developers.md"
   - "ethos.md"
+  # The guide. One page per task, listed in the commit that adds it.
+  - "guide/index.md"
+  - "guide/discovery.md"
+  - "guide/signup-and-identity.md"
+  - "guide/host-selection-and-connection.md"
+  - "guide/bootstrap.md"
 
 # What the build reads and serves but never renders as a page of its own: `_layouts` is the
 # page shell, `_plugins` is the one build-time renderer this site needs (the Ethos article,
@@ -68,6 +74,7 @@ fixed_contract_only:
   - "docs/freshness/coverage.json"
   - "docs/freshness/manifests"
   - "docs/freshness/sources.json"
+  - "docs/guide-coverage.yaml"
   - "docs/old-links"
   - "guide/_templates"
 
@@ -127,6 +134,7 @@ out_of_scope:
   - "docs/freshness/manifests"
   - "docs/freshness/sources.json"
   - "docs/old-links"
+  - "docs/guide-coverage.yaml"
   - "gov-infra"
   - "guide/_templates"
   - "scripts"

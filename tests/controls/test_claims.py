@@ -91,6 +91,11 @@ class Harness:
             shutil.copy(REPO_ROOT / "docs" / "_contract.yaml", root / "docs" / "_contract.yaml")
             for name in PAGES:
                 shutil.copy(REPO_ROOT / name, root / name)
+            # The guide is a set of served pages too, and the inventory records the claims they
+            # carry: a copy without them would report every one of those as recorded and absent.
+            (root / "guide").mkdir()
+            for path in sorted((REPO_ROOT / "guide").glob("*.md")):
+                shutil.copy(path, root / "guide" / path.name)
             mutate(root)
             return lint_claims.check(root)[0]
 
@@ -685,11 +690,17 @@ class TestTheDenialWindowStopsAtTheBlock(Harness, unittest.TestCase):
 class TestThePagesTheCheckReads(Harness, unittest.TestCase):
     """The pages read are the pages the site serves: the contract's out_of_scope is the list."""
 
-    def test_the_repository_pages_are_the_four_served_pages(self) -> None:
+    def test_the_repository_pages_are_the_served_pages(self) -> None:
+        """Every page the site serves with front matter, and no file the contract excludes."""
         _, summary = lint_claims.check(REPO_ROOT)
-        self.assertEqual(
-            ["developers.md", "ethos.md", "index.md", "worksheet.md"], summary["pages"]
+        guide = sorted(
+            path.relative_to(REPO_ROOT).as_posix() for path in (REPO_ROOT / "guide").glob("*.md")
         )
+        self.assertEqual(
+            sorted(["developers.md", "ethos.md", "index.md", "worksheet.md"] + guide),
+            summary["pages"],
+        )
+        self.assertNotIn("guide/_templates/task-page.md", summary["pages"])
 
     def test_a_materialized_surface_is_not_read_as_a_page(self) -> None:
         def mutate(root: Path) -> None:

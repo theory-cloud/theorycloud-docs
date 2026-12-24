@@ -10,9 +10,13 @@ credential.
 
 Two rules run over every response, whatever the question asked:
 
-* a returned `source_ref` must be under `docs/`, the prefix the bundle stages its documents
-  under, so a unit from another module — or a partner's corpus — fails the check rather than
-  quietly passing as an answer; and
+* a returned `source_ref` must be a canonical path inside `docs/`, the prefix the bundle
+  stages its documents under, so a unit from another module — or a partner's corpus — fails
+  the check rather than quietly passing as an answer. Prefix alone is not enough: a
+  traversal-shaped ref such as `docs/../other-module/x.md` starts with `docs/` and still
+  resolves outside the staged corpus, so the ref is normalized and its segments checked,
+  and anything with a `..`, a `.`, an empty segment, a leading `/` or a backslash is
+  refused; and
 * the `kb_name` a response reports must be the module the suite names.
 
 Per question, the suite states what it expects: an answer citing a named staged document, an
@@ -33,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import shlex
 import subprocess
 import sys
@@ -40,6 +45,26 @@ from pathlib import Path
 
 STAGED_PREFIX = "docs/"
 DEFAULT_KB = "theorycloud-docs"
+
+
+def is_canonical_staged_ref(ref: str) -> bool:
+    """Whether a cited ref is a canonical path inside the staged corpus.
+
+    `STAGED_PREFIX` alone is a string prefix, and a traversal-shaped ref such as
+    `docs/../other-module/x.md` starts with it while resolving outside the staged corpus.
+    The ref is therefore required to be an already-normalized relative path under the
+    prefix: no leading `/`, no backslash, no `.` or `..` segment and no empty segment, which
+    together refuse an escape, a climb, a doubled slash and a current-directory segment.
+    """
+    if not isinstance(ref, str) or not ref:
+        return False
+    if ref.startswith("/") or "\\" in ref:
+        return False
+    if not ref.startswith(STAGED_PREFIX):
+        return False
+    if posixpath.normpath(ref) != ref:
+        return False
+    return not any(segment in ("", ".", "..") for segment in ref.split("/"))
 
 
 def load_suite(path: Path) -> dict:
@@ -109,7 +134,7 @@ def check_response(query: dict, response: dict, kb_name: str) -> list[str]:
 
     refs = source_refs(response)
     for ref in refs:
-        if not ref.startswith(STAGED_PREFIX):
+        if not is_canonical_staged_ref(ref):
             problems.append(
                 f"{identifier}: a result cites {ref!r}, which is outside the staged corpus "
                 f"prefix {STAGED_PREFIX!r}"

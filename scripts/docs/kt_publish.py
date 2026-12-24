@@ -20,8 +20,10 @@ publish command:
 `KT_LAB_SOURCE_S3_PREFIX` is validated before either runs. The registered source locator is
 `s3://<bucket>/theorycloud-docs/` and the staging layout keeps its `docs/` segment literally, so
 the only accepted key prefix is `theorycloud-docs/docs/`: a value that points anywhere else is
-refused rather than synced, and the sync is refused with it. The bucket name lives in a
-repository variable and never in this file.
+refused rather than synced, and the sync is refused with it. The bucket is pinned too, by the
+SHA-256 digest of its name rather than by the name — the bucket name lives in a repository
+variable and never in this file — so a value naming any other bucket is refused as well, and
+`aws s3 sync --delete` cannot be pointed at another bucket by a mis-set variable.
 
 The live stage is refused outright. A live publish, the live role and the main-branch publish
 wiring land at P6 with the operator's authorization; until then, a script that could be asked
@@ -42,6 +44,7 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import shlex
 import subprocess
@@ -87,6 +90,15 @@ PREREQUISITES = (
 # `s3://<bucket>/theorycloud-docs/docs/index.md` and `docs/index.md` on the other side.
 REGISTERED_KEY_PREFIX = "theorycloud-docs/docs/"
 
+# The registered sources bucket is the other half of that address. Its name is the operator's
+# and is supplied by the repository variable, so this file carries a SHA-256 digest of the name
+# instead of the name: the digest is irreversible, it names no account, and it is what makes
+# `aws s3 sync --delete` unable to target a bucket other than the registered one even if
+# `KT_LAB_SOURCE_S3_PREFIX` is mis-set. The literal key prefix above is pinned the same way the
+# digest is: both halves are exact, and a value that matches neither is refused before any
+# command runs.
+EXPECTED_SOURCES_BUCKET_SHA256 = "1225e0a0d4604de77a0dfa3ecc62d9302c6f69f5a7553dbad89f610e0dcc77b5"
+
 
 def set_output(name: str, value: str) -> None:
     """Publish a step output when running inside a workflow; harmless on a host."""
@@ -125,10 +137,12 @@ def prerequisites(site: Path, bundle: Path) -> list[tuple[str, str, str, bool]]:
 def validate_prefix(value: str) -> str | None:
     """Why a source prefix is not the registered one, or None when it is.
 
-    The rule is deliberately the exact registered layout rather than a pattern: the bucket is
-    whatever the repository variable names, and the key prefix is the literal
-    `theorycloud-docs/docs/`. A prefix outside it — another project's directory, a parent
-    prefix, a wildcard — is refused before any command runs.
+    The rule is the exact registered layout rather than a pattern, on both halves of the
+    address: the bucket is the one registered sources bucket, pinned here by the SHA-256 digest
+    of its name (`EXPECTED_SOURCES_BUCKET_SHA256`) so this public repository carries no bucket
+    name and no account number, and the key prefix is the literal `theorycloud-docs/docs/`.
+    A prefix outside it — another bucket, another project's directory, a parent prefix, a
+    wildcard — is refused before any command runs.
     """
     text = value.strip()
     if not text.startswith("s3://"):
@@ -137,6 +151,8 @@ def validate_prefix(value: str) -> str | None:
     bucket, _, key = location.partition("/")
     if not bucket:
         return f"{text!r} names no bucket"
+    if hashlib.sha256(bucket.encode("utf-8")).hexdigest() != EXPECTED_SOURCES_BUCKET_SHA256:
+        return "the s3 bucket does not match the pinned registered theorycloud-docs sources bucket digest"
     if any(character in location for character in "*?[] "):
         return f"{text!r} is a pattern or carries whitespace; the prefix is one exact address"
     if key != REGISTERED_KEY_PREFIX:

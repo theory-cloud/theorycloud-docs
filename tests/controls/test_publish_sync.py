@@ -11,6 +11,7 @@ commands the publisher *would* run are recorded and read back.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import subprocess
 import tempfile
@@ -22,7 +23,8 @@ from tests.support import load_module
 
 kt_publish = load_module("scripts/docs/kt_publish.py")
 
-PREFIX = "s3://example-bucket/theorycloud-docs/docs/"
+FIXTURE_BUCKET = "example-bucket"
+PREFIX = f"s3://{FIXTURE_BUCKET}/theorycloud-docs/docs/"
 
 
 class Recorder:
@@ -48,6 +50,17 @@ class Publisher(unittest.TestCase):
         self.bundle = Path(self.tmp.name) / "kt-bundle"
         (self.bundle / "docs").mkdir(parents=True)
         (self.bundle / "docs" / "_contract.yaml").write_text("contract: {}\n", encoding="utf-8")
+        # The registered sources bucket is pinned by a SHA-256 digest of its name, and the
+        # repository never carries the name. These controls publish to a fixture bucket, so
+        # they pin that fixture's digest instead: everything else about the gate stays as
+        # shipped.
+        registered = mock.patch.object(
+            kt_publish,
+            "EXPECTED_SOURCES_BUCKET_SHA256",
+            hashlib.sha256(FIXTURE_BUCKET.encode("utf-8")).hexdigest(),
+        )
+        registered.start()
+        self.addCleanup(registered.stop)
 
     def environment(self, **overrides: str | None) -> dict[str, str]:
         values: dict[str, str | None] = {
@@ -144,6 +157,15 @@ class Publisher(unittest.TestCase):
         self.assertIsNone(kt_publish.validate_prefix(PREFIX))
         self.assertIsNone(kt_publish.validate_prefix(f"  {PREFIX}  "))
 
+    def test_negative_another_bucket_name_is_refused_before_any_command_runs(self) -> None:
+        recorder = Recorder()
+        code, _ = self.publish(
+            recorder,
+            KT_LAB_SOURCE_S3_PREFIX="s3://another-bucket/theorycloud-docs/docs/",
+        )
+        self.assertEqual(2, code)
+        self.assertEqual([], recorder.calls)
+
     # --- the two actions ------------------------------------------------------------------
 
     def test_the_sync_runs_first_and_then_the_publish_command(self) -> None:
@@ -189,6 +211,49 @@ class Publisher(unittest.TestCase):
         for call in recorder.calls:
             self.assertIsInstance(call, list)
             self.assertTrue(all(isinstance(part, str) for part in call))
+
+
+class SourcesBucketDigest(unittest.TestCase):
+    """The sources bucket is pinned by digest, so a mis-set variable syncs nowhere.
+
+    The key prefix was already pinned literally; the bucket is the other half of the address,
+    and `aws s3 sync --delete` deletes wherever it is told. The registered bucket's name is
+    the operator's and never appears in this repository, so the pin is a SHA-256 digest of the
+    name: a value naming any other bucket is refused with a reason, before any command runs,
+    and the refusal never echoes a bucket name.
+    """
+
+    FIXTURE = "example-sources-bucket"
+    DIGEST = hashlib.sha256(FIXTURE.encode("utf-8")).hexdigest()
+
+    def validate(self, value: str) -> str | None:
+        with mock.patch.object(kt_publish, "EXPECTED_SOURCES_BUCKET_SHA256", self.DIGEST):
+            return kt_publish.validate_prefix(value)
+
+    def test_the_module_pins_a_sha256_digest_of_the_registered_bucket(self) -> None:
+        digest = kt_publish.EXPECTED_SOURCES_BUCKET_SHA256
+        self.assertEqual(64, len(digest))
+        self.assertEqual(
+            "1225e0a0d4604de77a0dfa3ecc62d9302c6f69f5a7553dbad89f610e0dcc77b5", digest
+        )
+        self.assertTrue(all(character in "0123456789abcdef" for character in digest), digest)
+
+    def test_negative_another_bucket_is_refused_even_with_the_registered_key_prefix(self) -> None:
+        reason = self.validate("s3://anything/theorycloud-docs/docs/")
+        self.assertIsNotNone(reason)
+        self.assertIn("bucket", reason)
+        self.assertNotIn("anything", reason)
+
+    def test_the_registered_bucket_with_the_registered_key_prefix_is_accepted(self) -> None:
+        self.assertIsNone(self.validate(f"s3://{self.FIXTURE}/theorycloud-docs/docs/"))
+        self.assertIsNone(self.validate(f"  s3://{self.FIXTURE}/theorycloud-docs/docs/  "))
+
+    def test_negative_the_registered_bucket_with_another_key_prefix_is_still_refused(self) -> None:
+        for key in ("theorycloud-docs/other/", "other-project/", "", "theorycloud-docs/docs"):
+            with self.subTest(key=key):
+                reason = self.validate(f"s3://{self.FIXTURE}/{key}")
+                self.assertIsNotNone(reason)
+                self.assertIn("key prefix", reason)
 
 
 class _capture:

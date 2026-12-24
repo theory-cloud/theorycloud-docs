@@ -213,6 +213,57 @@ class TestTheEvaluator(unittest.TestCase):
         self.assertTrue(any("matches phase" in item for item in problems), problems)
 
 
+class TestTheStagedRefGrammar(unittest.TestCase):
+    """A citation is a canonical path inside the staged corpus, not just a prefix match.
+
+    `docs/../other-module/x.md` starts with `docs/` and still resolves outside the staged
+    corpus, so the staged-corpus rule is a path check on the ref's shape rather than a
+    string prefix: no `..`, no `.`, no empty segment, no leading `/` and no backslash. The
+    question here names no expected citation, so the missing-citation rule cannot be what
+    catches a traversal-shaped ref — the ref rule alone has to.
+    """
+
+    QUERY = {"id": "q1", "query": "how?", "expect_abstention": False}
+
+    def problems(self, ref: str) -> list[str]:
+        return probe.check_response(self.QUERY, answered(ref), "theorycloud-docs")
+
+    def test_the_staged_ref_helper_accepts_a_canonical_staged_document(self) -> None:
+        for ref in ("docs/index.md", "docs/guide/task.md", "docs/index.md#offer"):
+            self.assertTrue(probe.is_canonical_staged_ref(ref), ref)
+
+    def test_negative_the_staged_ref_helper_refuses_a_non_canonical_path(self) -> None:
+        for ref in (
+            "docs/../other-module/x.md",
+            "docs/guide/../../escape.md",
+            "docs//index.md",
+            "docs/./index.md",
+            "/docs/index.md",
+            "docs\\guide\\task.md",
+            "docs/guide/",
+            "",
+            "guide/task.md",
+        ):
+            self.assertFalse(probe.is_canonical_staged_ref(ref), ref)
+
+    def test_negative_a_traversal_shaped_ref_is_outside_the_staged_corpus(self) -> None:
+        for ref in (
+            "docs/../other-module/x.md",
+            "docs/guide/../../escape.md",
+            "docs//index.md",
+            "docs/./index.md",
+            "/docs/index.md",
+        ):
+            problems = self.problems(ref)
+            self.assertEqual(1, len(problems), (ref, problems))
+            self.assertTrue(
+                any("outside the staged corpus" in item for item in problems), (ref, problems)
+            )
+
+    def test_a_canonical_staged_ref_raises_no_problem(self) -> None:
+        self.assertEqual([], self.problems("docs/guide/task.md"))
+
+
 class TestTheCommandTransport(unittest.TestCase):
     def test_a_command_is_run_once_per_question_with_the_query_filled_in(self) -> None:
         suite = {

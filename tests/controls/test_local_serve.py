@@ -5,10 +5,18 @@ without a browser: the request-path resolution (clean URLs inside the site root,
 traversal refused), the port and address rules (a lane's own port window, loopback
 only, the reserved port never taken), the lane id grammar the Makefile enforces while
 it is read (a value outside it refused at parse time, with no marker written, nothing
-started and no recipe line printed, under `-n` and without it), the `make` dry-run
-contract a lane harness relies on (a valid lane id printed, nothing executed), the
-up/down lifecycle over a real loopback server, the refusals — a command that names no
-action among them — and the TLS pair.
+started and no recipe line printed, under `-n` and without it), the guard on the other
+eight variables a recipe line interpolates — `HOST`, `PORT`, `SITE`, `BUILD`,
+`TLS_CERT`, `TLS_KEY`, `CACERT`, `PYTHON` — which are read with `$(value ...)` and
+allowlisted at parse time the same way, the `make` dry-run contract a lane harness
+relies on (a valid lane id printed, nothing executed), the up/down lifecycle over a real
+loopback server, the refusals — a command that names no action among them — and the TLS
+pair.
+
+Nothing in these controls is ever killed by name or by pattern: a lane a test starts is
+stopped through `make local-docs-down LANE=<that lane>`, which reads that lane's own
+record, proves the recorded pid's command line is that lane's serve, and signals only
+that pid.
 
 Playwright is not needed by any of them and is never imported here: the browser
 journeys themselves are driven by `scripts/docs/run_browser_journeys.py` against a
@@ -24,11 +32,14 @@ import re
 import shutil
 import socket
 import ssl
+import string
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from tests.support import REPO_ROOT, load_module
@@ -46,6 +57,13 @@ MAKEFILE = REPO_ROOT / "Makefile"
 # read, before any recipe line is printed or run.
 LANE_GRAMMAR = re.compile(r"^[a-z0-9][a-z0-9-]{5,40}$")
 LANE_GRAMMAR_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789-")
+
+# The eight variables the site's recipe lines interpolate besides the lane id, and the
+# alphabet every path or executable value the Makefile accepts is made of: the same
+# characters `serve_local.py` takes for a lane's certificate, key, CA file and site root.
+RECIPE_VARIABLES = ("HOST", "PORT", "SITE", "BUILD", "TLS_CERT", "TLS_KEY", "CACERT", "PYTHON")
+PATH_VARIABLES = ("SITE", "TLS_CERT", "TLS_KEY", "CACERT", "PYTHON")
+PATH_ALPHABET = set(string.ascii_letters) | set(string.digits) | set("_./-")
 
 
 def makefile_code() -> str:
@@ -71,6 +89,36 @@ def free_loopback_port() -> int:
         if port != 4173 and port >= 1024:
             return port
     raise AssertionError("no free loopback port was handed out")
+
+
+def free_high_port(offset: int = 0) -> int:
+    """A free port in the high window these lanes serve from: 46000 to 46999.
+
+    Bound to prove it is free and released again before make is handed it, so two tests
+    running one after another do not land on the same port, and a port a run left held is
+    stepped over rather than contended for.
+    """
+    start = 46000 + (os.getpid() * 7 + offset) % 1000
+    for step in range(1000):
+        candidate = 46000 + (start - 46000 + step) % 1000
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            try:
+                probe.bind(("127.0.0.1", candidate))
+            except OSError:
+                continue
+        return candidate
+    raise AssertionError("no free high loopback port was handed out")
+
+
+def port_answers(port: int) -> bool:
+    """Whether anything is listening on that port: a connection attempt and nothing else.
+
+    `connect_ex` only: no signal is sent to any process, so this can never disturb a
+    server that belongs to somebody else on this host.
+    """
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(1.0)
+        return probe.connect_ex(("127.0.0.1", port)) == 0
 
 
 class ServeFixture(unittest.TestCase):
@@ -348,7 +396,8 @@ class MakeLaneGrammarTests(unittest.TestCase):
 
     def test_the_guard_names_exactly_the_characters_a_lane_id_may_hold(self) -> None:
         code = makefile_code()
-        padded = set(re.findall(r"\$\(subst (.), \1 ,", code))
+        guard = "\n".join(line for line in code.splitlines() if line.startswith("_LANE_"))
+        padded = set(re.findall(r"\$\(subst (.), \1 ,", guard))
         self.assertEqual(padded, LANE_GRAMMAR_CHARS,
                          "the guard's character set is not the lane id alphabet")
         listed = re.search(r"^_LANE_CHARS := (.+)$", code, re.MULTILINE)
@@ -574,6 +623,310 @@ class MakeLifecycleTests(unittest.TestCase):
         self.assertFalse((self.lanes_root / serve_local.LANES_ROOT_NAME / self.lane).exists(),
                          "make down left the lane's state directory behind")
         self.assertTrue(serve_local.port_is_free("127.0.0.1", port), "the port was still bound")
+
+
+class MakeRecipeVariableGuardTests(unittest.TestCase):
+    """The guard on the eight other variables a recipe line interpolates.
+
+    The lane id is not the only value that arrives from outside this repository: `HOST`,
+    `PORT`, `SITE`, `BUILD`, `TLS_CERT`, `TLS_KEY`, `CACERT` and `PYTHON` come the same
+    way. Each is read with `$(value <name>)` and allowlisted at parse time with make's own
+    string functions, and these are the controls on that: the recipes never interpolate a
+    variable any other way, the guard stands outside every recipe, it stays pure make, and
+    the domain it enforces is the one `serve_local.py` enforces on its own way in.
+    """
+
+    def test_no_recipe_line_interpolates_a_variable_without_value(self) -> None:
+        recipes = [line for line in MAKEFILE.read_text(encoding="utf-8").splitlines()
+                   if line.startswith("\t")]
+        self.assertGreaterEqual(len(recipes), 3, "no recipe lines were read from the Makefile")
+        for line in recipes:
+            for name in RECIPE_VARIABLES:
+                with self.subTest(variable=name, line=line[:60]):
+                    self.assertNotIn("$(%s)" % name, line,
+                                     f"{name} is interpolated without $(value ...) and so "
+                                     "can be expanded as make syntax")
+                    self.assertNotIn("${%s}" % name, line)
+        up = [line for line in recipes if "--up" in line]
+        self.assertEqual(len(up), 1, "the up recipe line was not found")
+        for name in RECIPE_VARIABLES:
+            with self.subTest(variable=name):
+                if name == "PYTHON":
+                    # The interpreter is not on the recipe line itself: it is the head of
+                    # `SERVE_LOCAL`, read there with `$(value ...)` and held to its own
+                    # alphabet at parse time like the rest.
+                    self.assertIn("SERVE_LOCAL := $(value PYTHON)", makefile_code())
+                    self.assertIn("$(SERVE_LOCAL)", up[0])
+                else:
+                    self.assertIn('"$(value %s)"' % name, up[0],
+                                  f"the up recipe line does not read {name} with $(value ...)")
+
+    def test_the_interpreter_the_recipes_start_is_read_with_value_too(self) -> None:
+        code = makefile_code()
+        self.assertIn("SERVE_LOCAL := $(value PYTHON)", code,
+                      "the recipes start an interpreter that is not read with $(value ...)")
+
+    def test_every_recipe_variable_is_read_with_value_in_the_guard(self) -> None:
+        code = makefile_code()
+        for name in RECIPE_VARIABLES:
+            with self.subTest(variable=name):
+                self.assertIn("_%s_RAW := $(value %s)" % (name, name), code,
+                              f"{name} is not read with $(value ...) before it is checked")
+
+    def test_the_guard_is_a_parse_time_refusal_for_every_variable(self) -> None:
+        text = MAKEFILE.read_text(encoding="utf-8")
+        for name in RECIPE_VARIABLES:
+            with self.subTest(variable=name):
+                self.assertIn("$(error %s " % name, text,
+                              f"the Makefile carries no parse-time refusal naming {name}")
+        for line in text.splitlines():
+            if "$(error" in line:
+                with self.subTest(guard=line[:60]):
+                    self.assertFalse(line.startswith("\t"), "a refusal stands in a recipe line")
+        self.assertGreaterEqual(text.count("ifneq"), 8,
+                                "the refusals are not make conditionals read at parse time")
+
+    def test_the_path_alphabet_is_the_one_every_path_guard_names(self) -> None:
+        code = makefile_code()
+        listed = re.search(r"^_SAFE_PATH_CHARS := (.+)$", code, re.MULTILINE)
+        self.assertIsNotNone(listed, "the Makefile lists no path characters")
+        self.assertEqual(set(listed.group(1).split()), PATH_ALPHABET)
+        for name in PATH_VARIABLES:
+            block = "\n".join(line for line in code.splitlines()
+                              if line.startswith("_%s_" % name))
+            padded = set(re.findall(r"\$\(subst (.), \1 ,", block))
+            with self.subTest(variable=name):
+                self.assertEqual(padded, PATH_ALPHABET,
+                                 f"the character set {name} is held to is not the path alphabet")
+
+    def test_the_port_guard_names_the_digits_and_the_reserved_port(self) -> None:
+        code = makefile_code()
+        listed = re.search(r"^_PORT_CHARS := (.+)$", code, re.MULTILINE)
+        self.assertIsNotNone(listed, "the Makefile lists no port characters")
+        self.assertEqual(set(listed.group(1).split()), set(string.digits))
+        for port in serve_local.RESERVED_PORTS:
+            with self.subTest(port=port):
+                self.assertIn(str(port), code,
+                              "a port serve_local refuses is not refused while make is read")
+
+    def test_the_domains_the_makefile_enforces_are_the_ones_serve_local_enforces(self) -> None:
+        for host in ("127.0.0.1", "::1", "localhost"):
+            with self.subTest(host=host):
+                self.assertIn(serve_local.loopback_host(host),
+                              serve_local.LOOPBACK_BIND_ADDRESSES)
+        for port in (1024, 4321, 65535):
+            with self.subTest(port=port):
+                self.assertEqual(serve_local.check_port(port, True), port)
+        for port in (1023, 65536, 4173):
+            with self.subTest(port=port):
+                with self.assertRaises(serve_local.ServeRefused):
+                    serve_local.check_port(port, True)
+        self.assertIn("_HOST_MEMBERS := 127.0.0.1 ::1 localhost", makefile_code())
+        self.assertIn("_BUILD_MEMBERS := auto always never", makefile_code())
+        choices = [action.choices for action in serve_local.build_parser()._actions
+                   if action.dest == "build"]
+        self.assertEqual(len(choices), 1, "serve_local declares no build modes")
+        self.assertEqual(set(choices[0]), {"auto", "always", "never"})
+
+    def test_the_makefile_header_states_the_domains_and_makes_its_own_limit_explicit(self) -> None:
+        header = "\n".join(line for line in MAKEFILE.read_text(encoding="utf-8").splitlines()
+                           if line.lstrip().startswith("#"))
+        for phrase in ("HOST", "PORT", "SITE", "BUILD", "TLS_CERT", "TLS_KEY", "CACERT",
+                       "PYTHON", "127.0.0.1", "::1", "4173", "parse time", "$(value",
+                       "immediate assignment", "before it has read any Makefile"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, header,
+                              "the Makefile header does not state the precondition it enforces")
+        self.assertNotIn("$(shell", makefile_code(),
+                         "a value from outside is handed to a shell function")
+        self.assertNotIn("$(eval", makefile_code(),
+                         "a value from outside is handed to $(eval ...)")
+        self.assertNotIn("$(call", makefile_code(),
+                         "a value from outside is handed to $(call ...)")
+
+
+class HostileRecipeVariableTests(unittest.TestCase):
+    """A recipe variable outside its domain is refused while make reads this file.
+
+    Each hostile value below would write a marker file — or start an unintended server —
+    if it were trusted and reached a recipe line: the marker is inside this test's own
+    temporary directory and is proved absent afterwards, the lane root is proved empty, no
+    recipe line is printed, and make exits non-zero under `-n` and without it. Nothing here
+    is stopped or signalled by name: a lane this test somehow started is stopped through
+    `make local-docs-down LANE=<that lane>`, which reads that lane's own record.
+    """
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="docs-lane-vars-"))
+        self.lanes_root = self.tmp / "tmpdir"
+        self.lanes_root.mkdir()
+        self.site = self.tmp / "site"
+        self.site.mkdir()
+        (self.site / "index.html").write_text("<!doctype html><h1>Home marker</h1>\n",
+                                              encoding="utf-8")
+        self.make = shutil.which("make")
+        if not self.make:
+            self.skipTest("make is not installed on this host")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.addCleanup(self.stop_any_lane)
+
+    def make_env(self, **extra: str) -> dict[str, str]:
+        environment = python_env(TMPDIR=str(self.lanes_root))
+        for name in ("LANE", *RECIPE_VARIABLES):
+            environment.pop(name, None)
+        environment.update(extra)
+        return environment
+
+    def make_run(self, *arguments: str, target: str = "local-docs-up", dry_run: bool = True,
+                 **extra_env: str):
+        command = [self.make, target, *arguments]
+        if dry_run:
+            command.append("-n")
+        return subprocess.run(command, cwd=str(REPO_ROOT), env=self.make_env(**extra_env),
+                              capture_output=True, text=True, check=False)
+
+    def stop_any_lane(self) -> None:
+        """Stop what this test's own lane root recorded, through that lane's own record."""
+        root = self.lanes_root / serve_local.LANES_ROOT_NAME
+        if not root.is_dir():
+            return
+        for state_dir in sorted(root.glob("*/server.json")):
+            lane = state_dir.parent.name
+            subprocess.run([self.make, "local-docs-down", f"LANE={lane}"], cwd=str(REPO_ROOT),
+                           env=self.make_env(), capture_output=True, text=True, check=False)
+
+    def hostile_shapes(self):
+        """Values that are not one of their domain, and would run a command if trusted."""
+        return [
+            ("shell-function", lambda marker: f"$(shell touch {marker})"),
+            ("eval-shell-function", lambda marker: f"$(eval $(shell touch {marker}))"),
+            ("printf-function", lambda marker: f"$(shell printf x > {marker})"),
+            ("call-shell-function", lambda marker: f"$(call shell,touch {marker})"),
+            ("backticks", lambda marker: f"`touch {marker}`"),
+            ("quote-semicolon", lambda marker: f'x"; touch {marker}; "'),
+            ("single-quote", lambda marker: f"x'; touch {marker}; '"),
+        ]
+
+    def test_an_injected_recipe_variable_creates_no_marker_and_starts_nothing(self) -> None:
+        for name in RECIPE_VARIABLES:
+            for shape, build in self.hostile_shapes():
+                marker = self.tmp / f"marker-{name.lower()}-{shape}"
+                for dry_run in (True, False):
+                    with self.subTest(variable=name, shape=shape, dry_run=dry_run):
+                        marker.unlink(missing_ok=True)
+                        completed = self.make_run(f"{name}={build(marker)}", dry_run=dry_run)
+                        self.assertNotEqual(completed.returncode, 0,
+                                            f"make accepted {name} ({shape}): {completed.stdout}")
+                        self.assertFalse(marker.exists(),
+                                         f"the {name} value ran a command ({shape})")
+                        self.assertNotIn("serve_local.py", completed.stdout,
+                                         "a recipe line was printed for a refused value")
+                        self.assertEqual(list(self.lanes_root.iterdir()), [],
+                                         f"the {name} value started something ({shape})")
+                        self.assertIn(f"{name} is ", completed.stderr,
+                                      "the refusal does not name the variable it refused")
+
+    def test_an_injected_bind_address_or_port_falls_nothing_through(self) -> None:
+        """The two values a shell quote would have broken out of, quoted both ways."""
+        for name in ("HOST", "PORT"):
+            for shape, value in (
+                ("double-quote-semicolon", f'x"; touch {self.tmp / "marker-hp"}; "'),
+                ("single-quote-semicolon", f"x'; touch {self.tmp / 'marker-hp'}; '"),
+                ("command-substitution", f"$(touch {self.tmp / 'marker-hp'})"),
+            ):
+                marker = self.tmp / "marker-hp"
+                for dry_run in (True, False):
+                    with self.subTest(variable=name, shape=shape, dry_run=dry_run):
+                        marker.unlink(missing_ok=True)
+                        completed = self.make_run(f"{name}={value}", dry_run=dry_run)
+                        self.assertEqual(completed.returncode, 2,
+                                         f"make accepted {name} ({shape}): {completed.stdout}")
+                        self.assertFalse(marker.exists())
+                        self.assertNotIn("serve_local.py", completed.stdout)
+                        self.assertEqual(list(self.lanes_root.iterdir()), [])
+
+    def test_values_outside_their_domain_are_refused_at_parse_time(self) -> None:
+        outside = {
+            "HOST": ["0.0.0.0", "::", "127.0.0.2", "example.com", "", "localhost localhost"],
+            "PORT": ["4173", "1023", "65536", "99999", "80", "0", "12345a", "43 00", "-1"],
+            "SITE": ["", "a b", "x;rm -rf", "site x"],
+            "BUILD": ["", "sometimes", "AUTO", "auto always"],
+            "TLS_CERT": ["a b", "cert|pem", "cert;rm"],
+            "TLS_KEY": ["k y", "key&pem"],
+            "CACERT": ["ca|x", "ca y"],
+            "PYTHON": ["", "py thon", "python3;rm", "/usr/bin/python3 x"],
+        }
+        for name in RECIPE_VARIABLES:
+            for value in outside[name]:
+                with self.subTest(variable=name, value=value):
+                    completed = self.make_run(f"{name}={value}", dry_run=True)
+                    self.assertNotEqual(completed.returncode, 0,
+                                        f"make accepted {name}={value!r}: {completed.stdout}")
+                    self.assertNotIn("serve_local.py", completed.stdout)
+                    self.assertEqual(list(self.lanes_root.iterdir()), [])
+
+    def test_the_defaults_pass_the_guard_and_the_dry_run_starts_nothing(self) -> None:
+        lane = "li2r2guard"
+        port = free_high_port()
+        marker = self.tmp / "marker-default"
+        completed = self.make_run(f"LANE={lane}", f"PORT={port}")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        printed = completed.stdout + completed.stderr
+        self.assertIn(lane, printed)
+        self.assertIn(str(port), printed)
+        self.assertIn("serve_local.py", printed)
+        self.assertIn('--host "127.0.0.1"', printed)
+        self.assertNotIn("docs-serve:", printed)
+        self.assertFalse(marker.exists())
+        self.assertEqual(list(self.lanes_root.iterdir()), [],
+                         "the dry run of a valid lane created something")
+
+    def test_a_value_inside_its_domain_still_dry_runs(self) -> None:
+        accepted = [
+            (), ("HOST=127.0.0.1",), ("HOST=::1",), ("HOST=localhost",),
+            ("PYTHON=python3",), ("PYTHON=/usr/bin/python3",),
+            ("SITE=_site",), ("SITE=/tmp/my-site_1",),
+            ("BUILD=auto",), ("BUILD=always",), ("BUILD=never",),
+            ("PORT=1024",), ("PORT=4321",), ("PORT=65535",),
+            ("TLS_CERT=/tmp/cert.pem", "TLS_KEY=/tmp/key.pem", "CACERT=/tmp/ca.pem"),
+        ]
+        for arguments in accepted:
+            with self.subTest(arguments=arguments):
+                completed = self.make_run("LANE=li2r2guard", *arguments)
+                self.assertEqual(completed.returncode, 0,
+                                 f"{arguments}: {completed.stderr}")
+                self.assertIn("serve_local.py", completed.stdout)
+                self.assertNotIn("docs-serve:", completed.stdout)
+                self.assertEqual(list(self.lanes_root.iterdir()), [])
+
+    def test_a_lane_comes_up_through_make_answers_and_stops_again(self) -> None:
+        """The real lifecycle behind the guard: up, a 200 on `/`, down, and down again."""
+        lane = "li2r2varguard"
+        port = free_high_port(offset=13)
+        environment = {"SITE": str(self.site), "BUILD": "never"}
+        started = self.make_run(f"LANE={lane}", f"PORT={port}", dry_run=False, **environment)
+        self.assertEqual(started.returncode, 0, started.stdout + started.stderr)
+        state_dir = self.lanes_root / serve_local.LANES_ROOT_NAME / lane
+        record = serve_local.read_state(state_dir)
+        self.assertIsNotNone(record, "make up left no record for the lane")
+        self.assertEqual(record["lane"], lane)
+        self.assertEqual(record["port"], port)
+        self.assertEqual(record["host"], "127.0.0.1")
+        self.assertEqual(record["url"], f"http://127.0.0.1:{port}/")
+        with urllib.request.urlopen(record["url"], timeout=5) as response:
+            self.assertEqual(response.status, 200, "the lane did not answer 200 on /")
+            self.assertIn(b"Home marker", response.read())
+
+        stopped = self.make_run(f"LANE={lane}", target="local-docs-down", dry_run=False)
+        self.assertEqual(stopped.returncode, 0, stopped.stdout + stopped.stderr)
+        self.assertFalse(state_dir.exists(),
+                         "make down left the lane's state directory behind")
+        self.assertFalse(port_answers(port), "the port was still bound after down")
+        self.assertFalse(serve_local.pid_alive(record["pid"]))
+
+        again = self.make_run(f"LANE={lane}", target="local-docs-down", dry_run=False)
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertIn("nothing to stop", again.stdout)
 
 
 class LifecycleTests(ServeFixture):

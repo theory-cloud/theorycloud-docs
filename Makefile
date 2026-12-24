@@ -31,6 +31,41 @@
 # lane id again on its own way in, and `check_lane_id` there is deliberately no narrower
 # than this grammar, so an id the harness issues is never refused by either.
 #
+# The other recipe variables
+# --------------------------
+# The lane id is not the only value a recipe line interpolates, and the others arrive the
+# same way — from a shell, from the lane harness, from the environment. So every one of
+# them is read here with `$(value <name>)` as well, the value exactly as it was given and
+# unexpanded, and each is checked while this file is read, with pure make functions only:
+# no shell, no `$(call ...)`, no `$(eval ...)`, and no value from outside ever reaches one.
+# A value outside its domain stops make at parse time — before any recipe line is printed
+# or run, `make ... -n` included — and the refusal names the variable, never the value.
+#
+# The domains mirror the ones `scripts/docs/serve_local.py` checks on its own way in, and
+# where the two differ this file is the narrower of the two:
+#
+#   `HOST`      `127.0.0.1`, `::1` or `localhost` — loopback and nothing else; `0.0.0.0`
+#               is refused here, not narrowed.
+#   `PORT`      unset, or four or five digits naming a port from 1024 to 65535; never
+#               4173, the port the shared lane runner books for itself.
+#   `SITE`      one word of `A-Za-z0-9`, `_`, `.`, `/` and `-`, and not empty: a site root
+#               that is not named is never taken to be this repository's own directory.
+#   `BUILD`     `auto`, `always` or `never`.
+#   `TLS_CERT`, `TLS_KEY`, `CACERT`
+#               empty — the plain loopback serve — or one word of that same path alphabet.
+#   `PYTHON`    one word of that same alphabet and not empty: an executable name or path.
+#
+# Every one of those alphabets refuses a space, a quote, a `$`, a backtick, a `;`, an `&`
+# and a `|`, so a value that reaches a recipe line has nothing to break out of the double
+# quotes the recipe line puts around it, and nothing make would read as a function call.
+#
+# One thing is out of this file's reach, and is stated so it is not mistaken for a gap
+# here: `make VAR:=value` is an immediate assignment, and GNU make expands a value given
+# that way before it has read any Makefile at all — in a directory that holds none. That
+# is make's own pre-file parsing, not a variable this file reads and not a recipe line.
+# What is guarded here is the recursive form a shell and a lane harness pass, `VAR=value`,
+# which is the form that reaches a recipe line unexpanded.
+#
 # Why a lane serves on its own port
 # ---------------------------------
 # The port is derived from the lane id, so the same lane lands on the same port every
@@ -69,7 +104,9 @@ SITE ?= _site
 BUILD ?= auto
 PYTHON ?= python3
 
-SERVE_LOCAL = $(PYTHON) scripts/docs/serve_local.py
+# The executable is read with `$(value ...)` too: a `$(shell ...)` written into `PYTHON=`
+# is a string of characters here and never a command, and the guard below refuses it.
+SERVE_LOCAL := $(value PYTHON) scripts/docs/serve_local.py
 
 # --- the lane id grammar, enforced while this file is read -------------------------------
 #
@@ -107,10 +144,185 @@ ifneq ($(_LANE_WELL_FORMED),1111)
 $(error LANE is not a lane id: it must be 6 to 41 characters of a-z, 0-9 and -, the first of them a-z or 0-9, and nothing is printed or run until it is)
 endif
 
+
+# --- the recipe variables, enforced while this file is read ------------------------------
+#
+# The same idiom as the lane id: `$(value <name>)` for the value as it was given, one word
+# per character built with `$(subst <c>, <c> , ...)` so that `$(filter-out ...)` is left
+# with any character that may not be there, and pure make functions throughout. The
+# alphabet below is the one every path and executable variable is held to.
+
+_SAFE_PATH_CHARS := a b c d e f g h i j k l m n o p q r s t u v w x y z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9 _ . / -
+_PORT_CHARS := 0 1 2 3 4 5 6 7 8 9
+
+_HOST_RAW := $(value HOST)
+_HOST_MEMBERS := 127.0.0.1 ::1 localhost
+_HOST_ONE_WORD := $(if $(filter 1,$(words $(_HOST_RAW))),$(if $(subst $(strip $(_HOST_RAW)),,$(_HOST_RAW)),,1),)
+_HOST_IN_SET := $(if $(filter $(_HOST_MEMBERS),$(_HOST_RAW)),1,)
+_HOST_WELL_FORMED := $(_HOST_ONE_WORD)$(_HOST_IN_SET)
+
+ifneq ($(_HOST_WELL_FORMED),11)
+$(error HOST is not a bind address this serve takes: it is 127.0.0.1, ::1 or localhost, loopback and nothing else, and nothing is printed or run until it is)
+endif
+
+_PORT_RAW := $(value PORT)
+_PORT_WORDS := $(subst 0, 0 ,$(subst 1, 1 ,$(subst 2, 2 ,$(subst 3, 3 ,$(subst 4, 4 ,$(_PORT_RAW))))))
+_PORT_WORDS := $(subst 5, 5 ,$(subst 6, 6 ,$(subst 7, 7 ,$(subst 8, 8 ,$(subst 9, 9 ,$(_PORT_WORDS))))))
+_PORT_BAD_CHARS := $(filter-out $(_PORT_CHARS),$(_PORT_WORDS))
+_PORT_LENGTH := $(words $(_PORT_WORDS))
+_PORT_ONE_WORD := $(if $(filter 1,$(words $(_PORT_RAW))),$(if $(subst $(strip $(_PORT_RAW)),,$(_PORT_RAW)),,1),)
+_PORT_ALPHABET_OK := $(if $(strip $(_PORT_BAD_CHARS)),,1)
+_PORT_LENGTH_OK := $(if $(filter 4 5,$(_PORT_LENGTH)),1,)
+# Four digits name a port from 1024 when the value sorts at or after 1024, and five
+# digits name one up to 65535 when it sorts before 65536: digits sort as numbers here
+# because the words being compared are the same length.
+_PORT_FLOOR_OK := $(if $(filter 4,$(_PORT_LENGTH)),$(if $(filter $(_PORT_RAW),$(lastword $(sort $(_PORT_RAW) 1024))),1,),1)
+_PORT_CEIL_OK := $(if $(filter 5,$(_PORT_LENGTH)),$(if $(filter 65536,$(lastword $(sort $(_PORT_RAW) 65536))),$(if $(filter 65536,$(_PORT_RAW)),,1),),1)
+# The one port this serve never takes, even by number: the shared lane runner books it.
+_PORT_NOT_RESERVED := $(if $(filter 4173,$(_PORT_RAW)),,1)
+_PORT_CHECKS := $(_PORT_ONE_WORD)$(_PORT_ALPHABET_OK)$(_PORT_LENGTH_OK)$(_PORT_FLOOR_OK)$(_PORT_CEIL_OK)$(_PORT_NOT_RESERVED)
+_PORT_WELL_FORMED := $(if $(strip $(_PORT_RAW)),$(_PORT_CHECKS),$(if $(_PORT_RAW),,111111))
+
+ifneq ($(_PORT_WELL_FORMED),111111)
+$(error PORT is unset, or four or five digits naming a port between 1024 and 65535 and never 4173, and nothing is printed or run until it is)
+endif
+
+_BUILD_RAW := $(value BUILD)
+_BUILD_MEMBERS := auto always never
+_BUILD_ONE_WORD := $(if $(filter 1,$(words $(_BUILD_RAW))),$(if $(subst $(strip $(_BUILD_RAW)),,$(_BUILD_RAW)),,1),)
+_BUILD_IN_SET := $(if $(filter $(_BUILD_MEMBERS),$(_BUILD_RAW)),1,)
+_BUILD_WELL_FORMED := $(_BUILD_ONE_WORD)$(_BUILD_IN_SET)
+
+ifneq ($(_BUILD_WELL_FORMED),11)
+$(error BUILD is not a build mode: it is auto, always or never, and nothing is printed or run until it is)
+endif
+
+_SITE_RAW := $(value SITE)
+_SITE_WORDS := $(subst a, a ,$(subst b, b ,$(subst c, c ,$(subst d, d ,$(subst e, e ,$(_SITE_RAW))))))
+_SITE_WORDS := $(subst f, f ,$(subst g, g ,$(subst h, h ,$(subst i, i ,$(subst j, j ,$(_SITE_WORDS))))))
+_SITE_WORDS := $(subst k, k ,$(subst l, l ,$(subst m, m ,$(subst n, n ,$(subst o, o ,$(_SITE_WORDS))))))
+_SITE_WORDS := $(subst p, p ,$(subst q, q ,$(subst r, r ,$(subst s, s ,$(subst t, t ,$(_SITE_WORDS))))))
+_SITE_WORDS := $(subst u, u ,$(subst v, v ,$(subst w, w ,$(subst x, x ,$(subst y, y ,$(_SITE_WORDS))))))
+_SITE_WORDS := $(subst z, z ,$(subst A, A ,$(subst B, B ,$(subst C, C ,$(subst D, D ,$(_SITE_WORDS))))))
+_SITE_WORDS := $(subst E, E ,$(subst F, F ,$(subst G, G ,$(subst H, H ,$(subst I, I ,$(_SITE_WORDS))))))
+_SITE_WORDS := $(subst J, J ,$(subst K, K ,$(subst L, L ,$(subst M, M ,$(subst N, N ,$(_SITE_WORDS))))))
+_SITE_WORDS := $(subst O, O ,$(subst P, P ,$(subst Q, Q ,$(subst R, R ,$(subst S, S ,$(_SITE_WORDS))))))
+_SITE_WORDS := $(subst T, T ,$(subst U, U ,$(subst V, V ,$(subst W, W ,$(subst X, X ,$(_SITE_WORDS))))))
+_SITE_WORDS := $(subst Y, Y ,$(subst Z, Z ,$(subst 0, 0 ,$(subst 1, 1 ,$(subst 2, 2 ,$(_SITE_WORDS))))))
+_SITE_WORDS := $(subst 3, 3 ,$(subst 4, 4 ,$(subst 5, 5 ,$(subst 6, 6 ,$(subst 7, 7 ,$(_SITE_WORDS))))))
+_SITE_WORDS := $(subst 8, 8 ,$(subst 9, 9 ,$(subst _, _ ,$(subst ., . ,$(subst /, / ,$(_SITE_WORDS))))))
+_SITE_WORDS := $(subst -, - ,$(_SITE_WORDS))
+_SITE_BAD_CHARS := $(filter-out $(_SAFE_PATH_CHARS),$(_SITE_WORDS))
+_SITE_ONE_WORD := $(if $(filter 1,$(words $(_SITE_RAW))),$(if $(subst $(strip $(_SITE_RAW)),,$(_SITE_RAW)),,1),)
+_SITE_ALPHABET_OK := $(if $(strip $(_SITE_BAD_CHARS)),,1)
+_SITE_NON_EMPTY := $(if $(strip $(_SITE_RAW)),1,)
+_SITE_WELL_FORMED := $(_SITE_ONE_WORD)$(_SITE_ALPHABET_OK)$(_SITE_NON_EMPTY)
+
+ifneq ($(_SITE_WELL_FORMED),111)
+$(error SITE is one word of A-Z, a-z, 0-9, _ , . , / and - and nothing else, and not empty: no space, no quote, no dollar sign, no backtick, no ;, no & and no |, and nothing is printed or run until it is)
+endif
+
+_TLS_CERT_RAW := $(value TLS_CERT)
+_TLS_CERT_WORDS := $(subst a, a ,$(subst b, b ,$(subst c, c ,$(subst d, d ,$(subst e, e ,$(_TLS_CERT_RAW))))))
+_TLS_CERT_WORDS := $(subst f, f ,$(subst g, g ,$(subst h, h ,$(subst i, i ,$(subst j, j ,$(_TLS_CERT_WORDS))))))
+_TLS_CERT_WORDS := $(subst k, k ,$(subst l, l ,$(subst m, m ,$(subst n, n ,$(subst o, o ,$(_TLS_CERT_WORDS))))))
+_TLS_CERT_WORDS := $(subst p, p ,$(subst q, q ,$(subst r, r ,$(subst s, s ,$(subst t, t ,$(_TLS_CERT_WORDS))))))
+_TLS_CERT_WORDS := $(subst u, u ,$(subst v, v ,$(subst w, w ,$(subst x, x ,$(subst y, y ,$(_TLS_CERT_WORDS))))))
+_TLS_CERT_WORDS := $(subst z, z ,$(subst A, A ,$(subst B, B ,$(subst C, C ,$(subst D, D ,$(_TLS_CERT_WORDS))))))
+_TLS_CERT_WORDS := $(subst E, E ,$(subst F, F ,$(subst G, G ,$(subst H, H ,$(subst I, I ,$(_TLS_CERT_WORDS))))))
+_TLS_CERT_WORDS := $(subst J, J ,$(subst K, K ,$(subst L, L ,$(subst M, M ,$(subst N, N ,$(_TLS_CERT_WORDS))))))
+_TLS_CERT_WORDS := $(subst O, O ,$(subst P, P ,$(subst Q, Q ,$(subst R, R ,$(subst S, S ,$(_TLS_CERT_WORDS))))))
+_TLS_CERT_WORDS := $(subst T, T ,$(subst U, U ,$(subst V, V ,$(subst W, W ,$(subst X, X ,$(_TLS_CERT_WORDS))))))
+_TLS_CERT_WORDS := $(subst Y, Y ,$(subst Z, Z ,$(subst 0, 0 ,$(subst 1, 1 ,$(subst 2, 2 ,$(_TLS_CERT_WORDS))))))
+_TLS_CERT_WORDS := $(subst 3, 3 ,$(subst 4, 4 ,$(subst 5, 5 ,$(subst 6, 6 ,$(subst 7, 7 ,$(_TLS_CERT_WORDS))))))
+_TLS_CERT_WORDS := $(subst 8, 8 ,$(subst 9, 9 ,$(subst _, _ ,$(subst ., . ,$(subst /, / ,$(_TLS_CERT_WORDS))))))
+_TLS_CERT_WORDS := $(subst -, - ,$(_TLS_CERT_WORDS))
+_TLS_CERT_BAD_CHARS := $(filter-out $(_SAFE_PATH_CHARS),$(_TLS_CERT_WORDS))
+_TLS_CERT_ONE_WORD := $(if $(filter 1,$(words $(_TLS_CERT_RAW))),$(if $(subst $(strip $(_TLS_CERT_RAW)),,$(_TLS_CERT_RAW)),,1),)
+_TLS_CERT_ALPHABET_OK := $(if $(strip $(_TLS_CERT_BAD_CHARS)),,1)
+_TLS_CERT_WELL_FORMED := $(if $(strip $(_TLS_CERT_RAW)),$(_TLS_CERT_ONE_WORD)$(_TLS_CERT_ALPHABET_OK),$(if $(_TLS_CERT_RAW),,11))
+
+ifneq ($(_TLS_CERT_WELL_FORMED),11)
+$(error TLS_CERT is empty, or it is one word of A-Z, a-z, 0-9, _ , . , / and - and nothing else: no space, no quote, no dollar sign, no backtick, no ;, no & and no |, and nothing is printed or run until it is)
+endif
+
+_TLS_KEY_RAW := $(value TLS_KEY)
+_TLS_KEY_WORDS := $(subst a, a ,$(subst b, b ,$(subst c, c ,$(subst d, d ,$(subst e, e ,$(_TLS_KEY_RAW))))))
+_TLS_KEY_WORDS := $(subst f, f ,$(subst g, g ,$(subst h, h ,$(subst i, i ,$(subst j, j ,$(_TLS_KEY_WORDS))))))
+_TLS_KEY_WORDS := $(subst k, k ,$(subst l, l ,$(subst m, m ,$(subst n, n ,$(subst o, o ,$(_TLS_KEY_WORDS))))))
+_TLS_KEY_WORDS := $(subst p, p ,$(subst q, q ,$(subst r, r ,$(subst s, s ,$(subst t, t ,$(_TLS_KEY_WORDS))))))
+_TLS_KEY_WORDS := $(subst u, u ,$(subst v, v ,$(subst w, w ,$(subst x, x ,$(subst y, y ,$(_TLS_KEY_WORDS))))))
+_TLS_KEY_WORDS := $(subst z, z ,$(subst A, A ,$(subst B, B ,$(subst C, C ,$(subst D, D ,$(_TLS_KEY_WORDS))))))
+_TLS_KEY_WORDS := $(subst E, E ,$(subst F, F ,$(subst G, G ,$(subst H, H ,$(subst I, I ,$(_TLS_KEY_WORDS))))))
+_TLS_KEY_WORDS := $(subst J, J ,$(subst K, K ,$(subst L, L ,$(subst M, M ,$(subst N, N ,$(_TLS_KEY_WORDS))))))
+_TLS_KEY_WORDS := $(subst O, O ,$(subst P, P ,$(subst Q, Q ,$(subst R, R ,$(subst S, S ,$(_TLS_KEY_WORDS))))))
+_TLS_KEY_WORDS := $(subst T, T ,$(subst U, U ,$(subst V, V ,$(subst W, W ,$(subst X, X ,$(_TLS_KEY_WORDS))))))
+_TLS_KEY_WORDS := $(subst Y, Y ,$(subst Z, Z ,$(subst 0, 0 ,$(subst 1, 1 ,$(subst 2, 2 ,$(_TLS_KEY_WORDS))))))
+_TLS_KEY_WORDS := $(subst 3, 3 ,$(subst 4, 4 ,$(subst 5, 5 ,$(subst 6, 6 ,$(subst 7, 7 ,$(_TLS_KEY_WORDS))))))
+_TLS_KEY_WORDS := $(subst 8, 8 ,$(subst 9, 9 ,$(subst _, _ ,$(subst ., . ,$(subst /, / ,$(_TLS_KEY_WORDS))))))
+_TLS_KEY_WORDS := $(subst -, - ,$(_TLS_KEY_WORDS))
+_TLS_KEY_BAD_CHARS := $(filter-out $(_SAFE_PATH_CHARS),$(_TLS_KEY_WORDS))
+_TLS_KEY_ONE_WORD := $(if $(filter 1,$(words $(_TLS_KEY_RAW))),$(if $(subst $(strip $(_TLS_KEY_RAW)),,$(_TLS_KEY_RAW)),,1),)
+_TLS_KEY_ALPHABET_OK := $(if $(strip $(_TLS_KEY_BAD_CHARS)),,1)
+_TLS_KEY_WELL_FORMED := $(if $(strip $(_TLS_KEY_RAW)),$(_TLS_KEY_ONE_WORD)$(_TLS_KEY_ALPHABET_OK),$(if $(_TLS_KEY_RAW),,11))
+
+ifneq ($(_TLS_KEY_WELL_FORMED),11)
+$(error TLS_KEY is empty, or it is one word of A-Z, a-z, 0-9, _ , . , / and - and nothing else: no space, no quote, no dollar sign, no backtick, no ;, no & and no |, and nothing is printed or run until it is)
+endif
+
+_CACERT_RAW := $(value CACERT)
+_CACERT_WORDS := $(subst a, a ,$(subst b, b ,$(subst c, c ,$(subst d, d ,$(subst e, e ,$(_CACERT_RAW))))))
+_CACERT_WORDS := $(subst f, f ,$(subst g, g ,$(subst h, h ,$(subst i, i ,$(subst j, j ,$(_CACERT_WORDS))))))
+_CACERT_WORDS := $(subst k, k ,$(subst l, l ,$(subst m, m ,$(subst n, n ,$(subst o, o ,$(_CACERT_WORDS))))))
+_CACERT_WORDS := $(subst p, p ,$(subst q, q ,$(subst r, r ,$(subst s, s ,$(subst t, t ,$(_CACERT_WORDS))))))
+_CACERT_WORDS := $(subst u, u ,$(subst v, v ,$(subst w, w ,$(subst x, x ,$(subst y, y ,$(_CACERT_WORDS))))))
+_CACERT_WORDS := $(subst z, z ,$(subst A, A ,$(subst B, B ,$(subst C, C ,$(subst D, D ,$(_CACERT_WORDS))))))
+_CACERT_WORDS := $(subst E, E ,$(subst F, F ,$(subst G, G ,$(subst H, H ,$(subst I, I ,$(_CACERT_WORDS))))))
+_CACERT_WORDS := $(subst J, J ,$(subst K, K ,$(subst L, L ,$(subst M, M ,$(subst N, N ,$(_CACERT_WORDS))))))
+_CACERT_WORDS := $(subst O, O ,$(subst P, P ,$(subst Q, Q ,$(subst R, R ,$(subst S, S ,$(_CACERT_WORDS))))))
+_CACERT_WORDS := $(subst T, T ,$(subst U, U ,$(subst V, V ,$(subst W, W ,$(subst X, X ,$(_CACERT_WORDS))))))
+_CACERT_WORDS := $(subst Y, Y ,$(subst Z, Z ,$(subst 0, 0 ,$(subst 1, 1 ,$(subst 2, 2 ,$(_CACERT_WORDS))))))
+_CACERT_WORDS := $(subst 3, 3 ,$(subst 4, 4 ,$(subst 5, 5 ,$(subst 6, 6 ,$(subst 7, 7 ,$(_CACERT_WORDS))))))
+_CACERT_WORDS := $(subst 8, 8 ,$(subst 9, 9 ,$(subst _, _ ,$(subst ., . ,$(subst /, / ,$(_CACERT_WORDS))))))
+_CACERT_WORDS := $(subst -, - ,$(_CACERT_WORDS))
+_CACERT_BAD_CHARS := $(filter-out $(_SAFE_PATH_CHARS),$(_CACERT_WORDS))
+_CACERT_ONE_WORD := $(if $(filter 1,$(words $(_CACERT_RAW))),$(if $(subst $(strip $(_CACERT_RAW)),,$(_CACERT_RAW)),,1),)
+_CACERT_ALPHABET_OK := $(if $(strip $(_CACERT_BAD_CHARS)),,1)
+_CACERT_WELL_FORMED := $(if $(strip $(_CACERT_RAW)),$(_CACERT_ONE_WORD)$(_CACERT_ALPHABET_OK),$(if $(_CACERT_RAW),,11))
+
+ifneq ($(_CACERT_WELL_FORMED),11)
+$(error CACERT is empty, or it is one word of A-Z, a-z, 0-9, _ , . , / and - and nothing else: no space, no quote, no dollar sign, no backtick, no ;, no & and no |, and nothing is printed or run until it is)
+endif
+
+_PYTHON_RAW := $(value PYTHON)
+_PYTHON_WORDS := $(subst a, a ,$(subst b, b ,$(subst c, c ,$(subst d, d ,$(subst e, e ,$(_PYTHON_RAW))))))
+_PYTHON_WORDS := $(subst f, f ,$(subst g, g ,$(subst h, h ,$(subst i, i ,$(subst j, j ,$(_PYTHON_WORDS))))))
+_PYTHON_WORDS := $(subst k, k ,$(subst l, l ,$(subst m, m ,$(subst n, n ,$(subst o, o ,$(_PYTHON_WORDS))))))
+_PYTHON_WORDS := $(subst p, p ,$(subst q, q ,$(subst r, r ,$(subst s, s ,$(subst t, t ,$(_PYTHON_WORDS))))))
+_PYTHON_WORDS := $(subst u, u ,$(subst v, v ,$(subst w, w ,$(subst x, x ,$(subst y, y ,$(_PYTHON_WORDS))))))
+_PYTHON_WORDS := $(subst z, z ,$(subst A, A ,$(subst B, B ,$(subst C, C ,$(subst D, D ,$(_PYTHON_WORDS))))))
+_PYTHON_WORDS := $(subst E, E ,$(subst F, F ,$(subst G, G ,$(subst H, H ,$(subst I, I ,$(_PYTHON_WORDS))))))
+_PYTHON_WORDS := $(subst J, J ,$(subst K, K ,$(subst L, L ,$(subst M, M ,$(subst N, N ,$(_PYTHON_WORDS))))))
+_PYTHON_WORDS := $(subst O, O ,$(subst P, P ,$(subst Q, Q ,$(subst R, R ,$(subst S, S ,$(_PYTHON_WORDS))))))
+_PYTHON_WORDS := $(subst T, T ,$(subst U, U ,$(subst V, V ,$(subst W, W ,$(subst X, X ,$(_PYTHON_WORDS))))))
+_PYTHON_WORDS := $(subst Y, Y ,$(subst Z, Z ,$(subst 0, 0 ,$(subst 1, 1 ,$(subst 2, 2 ,$(_PYTHON_WORDS))))))
+_PYTHON_WORDS := $(subst 3, 3 ,$(subst 4, 4 ,$(subst 5, 5 ,$(subst 6, 6 ,$(subst 7, 7 ,$(_PYTHON_WORDS))))))
+_PYTHON_WORDS := $(subst 8, 8 ,$(subst 9, 9 ,$(subst _, _ ,$(subst ., . ,$(subst /, / ,$(_PYTHON_WORDS))))))
+_PYTHON_WORDS := $(subst -, - ,$(_PYTHON_WORDS))
+_PYTHON_BAD_CHARS := $(filter-out $(_SAFE_PATH_CHARS),$(_PYTHON_WORDS))
+_PYTHON_ONE_WORD := $(if $(filter 1,$(words $(_PYTHON_RAW))),$(if $(subst $(strip $(_PYTHON_RAW)),,$(_PYTHON_RAW)),,1),)
+_PYTHON_ALPHABET_OK := $(if $(strip $(_PYTHON_BAD_CHARS)),,1)
+_PYTHON_NON_EMPTY := $(if $(strip $(_PYTHON_RAW)),1,)
+_PYTHON_WELL_FORMED := $(_PYTHON_ONE_WORD)$(_PYTHON_ALPHABET_OK)$(_PYTHON_NON_EMPTY)
+
+ifneq ($(_PYTHON_WELL_FORMED),111)
+$(error PYTHON is one word of A-Z, a-z, 0-9, _ , . , / and - and nothing else, and not empty: no space, no quote, no dollar sign, no backtick, no ;, no & and no |, and nothing is printed or run until it is)
+endif
+
 .PHONY: local-docs-up local-docs-down local-docs-status
 
 local-docs-up:
-	$(SERVE_LOCAL) --lane "$(value LANE)" --up --host "$(HOST)" --port "$(PORT)" --site "$(SITE)" --build "$(BUILD)" --tls-cert "$(TLS_CERT)" --tls-key "$(TLS_KEY)" --cacert "$(CACERT)"
+	$(SERVE_LOCAL) --lane "$(value LANE)" --up --host "$(value HOST)" --port "$(value PORT)" --site "$(value SITE)" --build "$(value BUILD)" --tls-cert "$(value TLS_CERT)" --tls-key "$(value TLS_KEY)" --cacert "$(value CACERT)"
 
 local-docs-down:
 	$(SERVE_LOCAL) --lane "$(value LANE)" --down

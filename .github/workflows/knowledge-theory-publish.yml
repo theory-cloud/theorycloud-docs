@@ -80,7 +80,7 @@ jobs:
 
       - name: Assume the lab role through OIDC
         if: steps.registration.outputs.ready == 'true'
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.KT_LAB_PUBLISH_ROLE_ARN }}
           role-session-name: theorycloud-docs-lab-publish

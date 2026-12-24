@@ -1263,11 +1263,11 @@ def ownerless_prose(text: str, phrase: str) -> list[str]:
 class TestUnavailableStatementsNameAnOwner(unittest.TestCase):
     """AT-08 step 3 — every statement of what is not available names the owner of the next step.
 
-    THE-3966 and THE-3962: the homepage's account path and assistant-intent statements and the
-    worksheet's two prose statements said what is not offered and stopped there, so a reader
-    was left with no owner of the next real action. What the control refuses is the missing
-    owner clause, not the wording around it: a control tag inside such a statement is refused
-    too, because a statement of what is not available is prose with nobody to press.
+    The homepage's account path and assistant-intent statements and the worksheet's two prose
+    statements said what is not offered and stopped there, so a reader was left with no owner
+    of the next real action. What the control refuses is the missing owner clause, not the
+    wording around it: a control tag inside such a statement is refused too, because a
+    statement of what is not available is prose with nobody to press.
     """
 
     def read(self, name: str) -> str:

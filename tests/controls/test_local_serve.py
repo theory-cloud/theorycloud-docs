@@ -19,6 +19,7 @@ import json
 import os
 import shutil
 import socket
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -202,15 +203,32 @@ class PortAndAddressTests(unittest.TestCase):
         with self.assertRaises(serve_local.ServeRefused):
             serve_local.check_port(80, True)
 
-    def test_loopback_addresses_are_accepted(self) -> None:
-        for host in ("127.0.0.1", "::1", "localhost", "127.0.0.2"):
-            with self.subTest(host=host):
-                self.assertEqual(serve_local.loopback_host(host), host)
+    def test_loopback_names_resolve_to_the_two_addresses_this_serve_binds(self) -> None:
+        self.assertEqual(serve_local.loopback_host("127.0.0.1"), "127.0.0.1")
+        self.assertEqual(serve_local.loopback_host("::1"), "::1")
+        self.assertEqual(serve_local.loopback_host("[::1]"), "::1")
+        self.assertEqual(serve_local.loopback_host("localhost"), "127.0.0.1")
 
     def test_every_other_address_is_refused(self) -> None:
-        for host in ("0.0.0.0", "::", "10.0.0.1", "192.168.1.5", "docs.example.com", "", "  "):
+        for host in ("0.0.0.0", "::", "10.0.0.1", "192.168.1.5", "docs.example.com", "", "  ",
+                     "127.0.0.2"):
             with self.subTest(host=host), self.assertRaises(serve_local.ServeRefused):
                 serve_local.loopback_host(host)
+
+    def test_a_socket_binds_one_of_two_loopback_literals_and_nothing_else(self) -> None:
+        self.assertEqual(serve_local.bind_target("127.0.0.1"), (socket.AF_INET, "127.0.0.1"))
+        self.assertEqual(serve_local.bind_target("::1"), (socket.AF_INET6, "::1"))
+        self.assertEqual(serve_local.bind_target("localhost"), (socket.AF_INET, "127.0.0.1"))
+        for host in ("0.0.0.0", "::", "", "10.0.0.1"):
+            with self.subTest(host=host), self.assertRaises(serve_local.ServeRefused):
+                serve_local.bind_target(host)
+
+    def test_the_probe_context_never_allows_a_protocol_below_tls_12(self) -> None:
+        for cacert in (None,):
+            with self.subTest(cacert=cacert):
+                context = serve_local.probe_context(cacert)
+                self.assertEqual(context.minimum_version, ssl.TLSVersion.TLSv1_2)
+                self.assertEqual(context.minimum_version.name, "TLSv1_2")
 
     def test_a_lane_id_is_one_path_segment_and_nothing_else(self) -> None:
         self.assertEqual(serve_local.check_lane_id("tca-lane-2"), "tca-lane-2")

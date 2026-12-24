@@ -93,7 +93,9 @@ LOG_NAME = "serve.log"
 DEFAULT_LANE = "local"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_SITE = "_site"
-LOOPBACK_HOSTS = ("127.0.0.1", "::1", "localhost")
+# The two addresses this serve binds. Nothing else is ever bound, and the record and
+# the URL name whichever of the two was bound.
+LOOPBACK_BIND_ADDRESSES = ("127.0.0.1", "::1")
 
 # The deterministic port window a lane id maps into. A port outside this window is
 # only ever taken when it is passed explicitly, and a port inside it is never taken
@@ -205,11 +207,14 @@ def check_port(port: int, explicit: bool) -> int:
 
 
 def loopback_host(host: str) -> str:
-    """The one address family this serve binds: loopback, named, never widened.
+    """The one address this serve binds, chosen from two literals, or a refusal.
 
-    `0.0.0.0` and `::` are refused by name rather than quietly narrowed, because a
-    request to bind every interface is a request this server does not grant: the
-    build it serves is a local preview and no public address serves it.
+    The value returned is `127.0.0.1` or `::1` and nothing else, so the address a
+    socket is bound to is never a string that reached here from outside: `0.0.0.0`,
+    `::` and any other interface are refused by name rather than quietly narrowed,
+    and `localhost` is taken as the `127.0.0.1` it actually binds — the record and
+    the URL then name the address being served. The build this serves is a local
+    preview and no public address serves it.
     """
     value = (host or "").strip()
     if not value:
@@ -217,38 +222,56 @@ def loopback_host(host: str) -> str:
             "no bind address was given: this serve binds loopback and names it, "
             "127.0.0.1 or ::1"
         )
-    if value in LOOPBACK_HOSTS:
+    if value.lower() == "localhost":
+        return "127.0.0.1"
+    if value in LOOPBACK_BIND_ADDRESSES:
         return value
     try:
         address = ipaddress.ip_address(value.strip("[]"))
     except ValueError:
         raise ServeRefused(
-            f"bind address {value!r} is not loopback: this serve binds 127.0.0.1, ::1 or "
-            "localhost and refuses every other address, so a preview never becomes a "
-            "public site"
+            f"bind address {value!r} is not one of the two loopback addresses this serve "
+            "binds, 127.0.0.1 or ::1: a preview never binds a public interface, and the "
+            "record names the address that is really bound"
         ) from None
     if not address.is_loopback:
         raise ServeRefused(
-            f"bind address {value!r} is not loopback: this serve binds 127.0.0.1, ::1 or "
-            "localhost and refuses every other address, so a preview never becomes a "
-            "public site"
+            f"bind address {value!r} is not loopback: this serve binds 127.0.0.1 or ::1 and "
+            "refuses every other address, so a preview never becomes a public site"
         )
-    return value
+    text = str(address)
+    if text in LOOPBACK_BIND_ADDRESSES:
+        return text
+    raise ServeRefused(
+        f"bind address {value!r} is a loopback address this serve does not bind: it binds "
+        "127.0.0.1 or ::1, and the record and the URL name the address that is really bound"
+    )
 
 
 def family_for(host: str) -> int:
-    if host in ("::1",) or (":" in host and host != "localhost"):
-        return socket.AF_INET6
-    return socket.AF_INET
+    return socket.AF_INET6 if host == "::1" else socket.AF_INET
+
+
+def bind_target(host: str) -> tuple[int, str]:
+    """The address family and the literal address a socket binds here.
+
+    The two literals are chosen here and nowhere else: an empty or wildcard address
+    cannot reach a `bind` call through any caller, because there is no branch that
+    returns one.
+    """
+    address = loopback_host(host)
+    if address == "::1":
+        return socket.AF_INET6, "::1"
+    return socket.AF_INET, "127.0.0.1"
 
 
 def port_is_free(host: str, port: int) -> bool:
     """Whether this process could take the port right now. Nothing is left listening."""
-    family = family_for(host)
+    family, target = bind_target(host)
     try:
         with socket.socket(family, socket.SOCK_STREAM) as probe:
             probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            probe.bind((host, port))
+            probe.bind((target, port))
         return True
     except OSError as error:
         if error.errno in (errno.EADDRINUSE, errno.EACCES):
@@ -388,12 +411,13 @@ class LoopbackSiteServer(http.server.ThreadingHTTPServer):
 
 def make_server(host: str, port: int, site_root: Path, log_stream, tls_cert: Path | None,
                 tls_key: Path | None) -> LoopbackSiteServer:
-    family = family_for(host)
+    address = loopback_host(host)
+    family = family_for(address)
     server_class = LoopbackSiteServer
     if family == socket.AF_INET6:
         server_class = type("LoopbackSiteServer6", (LoopbackSiteServer,),
                             {"address_family": socket.AF_INET6})
-    server = server_class((host, port), site_root, log_stream)
+    server = server_class((address, port), site_root, log_stream)
     if tls_cert is not None and tls_key is not None:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(certfile=str(tls_cert), keyfile=str(tls_key))
@@ -425,6 +449,26 @@ def url_for(scheme: str, host: str, port: int) -> str:
     return f"{scheme}://{shown}:{port}/"
 
 
+def probe_context(cacert: Path | None) -> ssl.SSLContext:
+    """The context this serve probes its own HTTPS address with.
+
+    TLS 1.2 is the floor and there is no branch that lowers it. With a CA file the
+    probe verifies the certificate against it, which is the check a lane harness
+    takes of a member's own address. Without one it is this process's own server on
+    the loopback interface whose certificate nobody handed us an authority for, so
+    the chain and the host name are not verified — a loopback readiness probe, never
+    a client that fetches anything from a network.
+    """
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    if cacert is not None:
+        context.load_verify_locations(cafile=str(cacert))
+    else:
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+    return context
+
+
 def answers(url: str, cacert: Path | None = None) -> bool:
     """Whether something answers at that address at all.
 
@@ -435,10 +479,7 @@ def answers(url: str, cacert: Path | None = None) -> bool:
     """
     context = None
     if url.startswith("https://"):
-        if cacert is not None:
-            context = ssl.create_default_context(cafile=str(cacert))
-        else:
-            context = ssl._create_unverified_context()  # noqa: S323 - our own loopback server
+        context = probe_context(cacert)
     try:
         urllib.request.urlopen(url, context=context, timeout=PROBE_TIMEOUT_SECONDS)
         return True

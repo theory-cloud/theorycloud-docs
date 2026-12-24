@@ -494,6 +494,42 @@ th {
   border-right: 1px solid var(--steel);
 }
 
+/* A comparison table does not scroll: it lays one metric on each row with the two runs beside
+   each other, Metric | Run A | Run B, so at 320 CSS px every value is in view with the metric
+   it belongs to. The sticky rule above is for a table that really does travel sideways — a
+   sticky row heading paints above the cells that scroll under it, which is what obscured the
+   spend values and the clip counts here — so in the comparison layout the row heading does not
+   float and owns no layer. The columns are fixed and the values wrap inside them, so no column
+   can be pushed wider than the container by its own content. */
+.table-wrap.compare-metrics th[scope="row"] {
+  position: static;
+  left: auto;
+  z-index: auto;
+}
+
+.table-wrap.compare-metrics table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.table-wrap.compare-metrics th,
+.table-wrap.compare-metrics td {
+  padding: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.table-wrap.compare-metrics col.col-metric {
+  width: 46%;
+}
+
+.table-wrap.compare-metrics col.col-run {
+  width: 27%;
+}
+
+.table-wrap.compare-metrics td {
+  font-variant-numeric: tabular-nums;
+}
+
 label {
   display: block;
   font-weight: 600;

@@ -5,6 +5,11 @@ re-computes every case from the numbers printed on the page. These controls hold
 itself on unseen samples — including the zero-qualifying-clips and the missing-score cases —
 and prove that a page which printed a wrong number, a zero price, a winner where the rule
 withholds one, or the word "saved" fails.
+
+Product's round-5 walk found the numbers themselves obscured at 320 CSS px: the spend values
+sat partly under a fixed run identifier, and the clip counts did the same. So each case table
+now stands as `Metric | Run A | Run B` — one metric per row, both runs beside it, inside the
+comparison layout — and these controls hold that shape as well as the arithmetic.
 """
 
 from __future__ import annotations
@@ -203,7 +208,7 @@ class TestTheWrittenOutArithmetic(unittest.TestCase):
         )
 
     def test_negative_a_table_figure_changed_alone_fails_in_the_panel_too(self) -> None:
-        problems = self.broken("<td>120</td>", "<td>100</td>")
+        problems = self.broken("<td>$120</td>", "<td>$100</td>")
         self.assertTrue(
             any(
                 "the panel divides $120 and the table says 100" in problem for problem in problems
@@ -376,6 +381,132 @@ class TestTheTurningPoint(unittest.TestCase):
             any("take-away text a reader copies does not carry the count" in problem
                 for problem in problems),
             problems,
+        )
+
+
+class TestTheComparisonLayout(unittest.TestCase):
+    """Product's round-5 finding: at 320 CSS px a value was partly hidden under a run's name.
+
+    The three case tables now put the two runs beside each other — one metric per row — inside
+    a wrapper that carries the comparison layout. These controls hold that shape, and hold that
+    a table which drifted back to runs-down-the-side, lost a metric, renamed a run or stood
+    outside the layout fails rather than being read as if it were still correct.
+    """
+
+    HEADER = ("Metric", "Run A", "Run B")
+    METRICS = ("Spend", "Produced", "Qualified", "Unscored", "Cost per usable clip")
+
+    def broken(self, old: str, new: str) -> list[str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "worksheet.md"
+            shutil.copyfile(PAGE, copy)
+            text = copy.read_text(encoding="utf-8")
+            self.assertIn(old, text)
+            copy.write_text(text.replace(old, new, 1), encoding="utf-8")
+            return worksheet.check(copy)
+
+    def test_every_case_table_puts_the_two_runs_beside_each_other(self) -> None:
+        text = PAGE.read_text(encoding="utf-8")
+        tables = re.findall(r"<table\b[^>]*data-case=\"[^\"]+\".*?</table>", text, re.S)
+        self.assertEqual(3, len(tables), "the worksheet states three cases")
+        for table in tables:
+            headers = re.findall(r'<th scope="col">(.*?)</th>', table)
+            self.assertEqual(list(self.HEADER), headers)
+            metrics = re.findall(r'<th scope="row">(.*?)</th>', table)
+            self.assertEqual(list(self.METRICS), metrics)
+            for row in re.findall(r"<tr>(.*?)</tr>", table, re.S):
+                if 'scope="col"' in row:
+                    continue
+                self.assertEqual(1, row.count('<th scope="row">'), row)
+                self.assertEqual(2, row.count("<td>"), row)
+        self.assertEqual(
+            3, len(re.findall(r'<div class="table-wrap compare-metrics">', text))
+        )
+
+    def test_the_sample_case_reads_run_a_against_run_b_metric_by_metric(self) -> None:
+        text = PAGE.read_text(encoding="utf-8")
+        sample = re.search(r'<table\b[^>]*data-case="sample".*?</table>', text, re.S).group(0)
+        rows = re.findall(
+            r'<th scope="row">(.*?)</th>\s*<td>(.*?)</td>\s*<td>(.*?)</td>', sample, re.S
+        )
+        self.assertEqual(
+            [
+                ("Spend", "$120", "$120"),
+                ("Produced", "100", "150"),
+                ("Qualified", "90", "75"),
+                ("Unscored", "0", "0"),
+                ("Cost per usable clip", "$1.33", "$1.60"),
+            ],
+            rows,
+        )
+
+    def test_negative_a_wrong_run_header_fails(self) -> None:
+        problems = self.broken(
+            '<th scope="col">Run B</th>', '<th scope="col">Run C</th>'
+        )
+        self.assertTrue(
+            any(
+                "columns are ['Metric', 'Run A', 'Run C'], expected ['Metric', 'Run A', 'Run B']"
+                in problem
+                for problem in problems
+            ),
+            problems,
+        )
+
+    def test_negative_a_renamed_metric_row_fails(self) -> None:
+        problems = self.broken(
+            '<th scope="row">Qualified</th>', '<th scope="row">Usable</th>'
+        )
+        self.assertTrue(
+            any("the metric 'Usable' is not one of" in problem for problem in problems), problems
+        )
+        self.assertTrue(
+            any("the table states no ['Qualified'] row(s)" in problem for problem in problems),
+            problems,
+        )
+
+    def test_negative_a_missing_metric_row_fails(self) -> None:
+        problems = self.broken(
+            '        <tr>\n          <th scope="row">Unscored</th>\n          <td>0</td>\n'
+            "          <td>0</td>\n        </tr>\n",
+            "",
+        )
+        self.assertTrue(
+            any("the table states no ['Unscored'] row(s)" in problem for problem in problems),
+            problems,
+        )
+
+    def test_negative_a_metric_row_stated_twice_fails(self) -> None:
+        problems = self.broken(
+            '<th scope="row">Unscored</th>\n          <td>0</td>\n          <td>0</td>',
+            '<th scope="row">Spend</th>\n          <td>0</td>\n          <td>0</td>',
+        )
+        self.assertTrue(
+            any("the metric 'Spend' is stated twice" in problem for problem in problems), problems
+        )
+
+    def test_negative_a_spend_with_no_dollar_sign_fails(self) -> None:
+        problems = self.broken("<td>$120</td>", "<td>120</td>")
+        self.assertTrue(
+            any("is not a whole dollar amount" in problem for problem in problems), problems
+        )
+
+    def test_negative_a_row_with_one_value_cell_fails(self) -> None:
+        problems = self.broken(
+            '<th scope="row">Spend</th>\n          <td>$120</td>\n          <td>$120</td>',
+            '<th scope="row">Spend</th>\n          <td>$120</td>',
+        )
+        self.assertTrue(
+            any("the 'Spend' row has 1 value cell(s)" in problem for problem in problems),
+            problems,
+        )
+
+    def test_negative_a_table_outside_the_comparison_layout_fails(self) -> None:
+        problems = self.broken(
+            '<div class="table-wrap compare-metrics">', '<div class="table-wrap">'
+        )
+        self.assertTrue(
+            any("are not wrapped in" in problem for problem in problems), problems
         )
 
 

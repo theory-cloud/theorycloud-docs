@@ -47,34 +47,45 @@ description: "Compare two invented video runs by cost per usable clip, with the 
   <h3>All scored</h3>
   <p class="muted">Invented data. Set the rule: a quality score of at least 4 out of 5.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap compare-metrics">
     <table data-case="sample">
       <caption>All scored · sample run summary, rounded at the end</caption>
+      <colgroup>
+        <col class="col-metric">
+        <col class="col-run">
+        <col class="col-run">
+      </colgroup>
       <thead>
         <tr>
-          <th scope="col">Run</th>
-          <th scope="col">Spend (USD)</th>
-          <th scope="col">Clips produced</th>
-          <th scope="col">Scored 4 or 5</th>
-          <th scope="col">Not scored</th>
-          <th scope="col">Cost per usable clip</th>
+          <th scope="col">Metric</th>
+          <th scope="col">Run A</th>
+          <th scope="col">Run B</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <th scope="row">A</th>
-          <td>120</td>
-          <td>100</td>
-          <td>90</td>
-          <td>0</td>
-          <td>$1.33</td>
+          <th scope="row">Spend</th>
+          <td>$120</td>
+          <td>$120</td>
         </tr>
         <tr>
-          <th scope="row">B</th>
-          <td>120</td>
+          <th scope="row">Produced</th>
+          <td>100</td>
           <td>150</td>
+        </tr>
+        <tr>
+          <th scope="row">Qualified</th>
+          <td>90</td>
           <td>75</td>
+        </tr>
+        <tr>
+          <th scope="row">Unscored</th>
           <td>0</td>
+          <td>0</td>
+        </tr>
+        <tr>
+          <th scope="row">Cost per usable clip</th>
+          <td>$1.33</td>
           <td>$1.60</td>
         </tr>
       </tbody>
@@ -93,34 +104,45 @@ description: "Compare two invented video runs by cost per usable clip, with the 
   <h3>None qualify</h3>
   <p class="muted">The same rule, and one run has nothing that meets it.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap compare-metrics">
     <table data-case="zero">
       <caption>None qualify · one run has no clip scoring 4 or 5</caption>
+      <colgroup>
+        <col class="col-metric">
+        <col class="col-run">
+        <col class="col-run">
+      </colgroup>
       <thead>
         <tr>
-          <th scope="col">Run</th>
-          <th scope="col">Spend (USD)</th>
-          <th scope="col">Clips produced</th>
-          <th scope="col">Scored 4 or 5</th>
-          <th scope="col">Not scored</th>
-          <th scope="col">Cost per usable clip</th>
+          <th scope="col">Metric</th>
+          <th scope="col">Run A</th>
+          <th scope="col">Run B</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <th scope="row">A</th>
-          <td>120</td>
-          <td>100</td>
-          <td>0</td>
-          <td>0</td>
-          <td>no usable clips</td>
+          <th scope="row">Spend</th>
+          <td>$120</td>
+          <td>$120</td>
         </tr>
         <tr>
-          <th scope="row">B</th>
-          <td>120</td>
+          <th scope="row">Produced</th>
+          <td>100</td>
           <td>150</td>
-          <td>75</td>
+        </tr>
+        <tr>
+          <th scope="row">Qualified</th>
           <td>0</td>
+          <td>75</td>
+        </tr>
+        <tr>
+          <th scope="row">Unscored</th>
+          <td>0</td>
+          <td>0</td>
+        </tr>
+        <tr>
+          <th scope="row">Cost per usable clip</th>
+          <td>no usable clips</td>
           <td>$1.60</td>
         </tr>
       </tbody>
@@ -139,34 +161,45 @@ description: "Compare two invented video runs by cost per usable clip, with the 
   <h3>Some scores missing</h3>
   <p class="muted">One run has clips nobody scored. The ranking is withheld.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap compare-metrics">
     <table data-case="missing">
       <caption>Some scores missing · one run has clips with no score</caption>
+      <colgroup>
+        <col class="col-metric">
+        <col class="col-run">
+        <col class="col-run">
+      </colgroup>
       <thead>
         <tr>
-          <th scope="col">Run</th>
-          <th scope="col">Spend (USD)</th>
-          <th scope="col">Clips produced</th>
-          <th scope="col">Scored 4 or 5</th>
-          <th scope="col">Not scored</th>
-          <th scope="col">Cost per usable clip</th>
+          <th scope="col">Metric</th>
+          <th scope="col">Run A</th>
+          <th scope="col">Run B</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <th scope="row">A</th>
-          <td>120</td>
-          <td>100</td>
-          <td>70</td>
-          <td>10</td>
-          <td>withheld</td>
+          <th scope="row">Spend</th>
+          <td>$120</td>
+          <td>$120</td>
         </tr>
         <tr>
-          <th scope="row">B</th>
-          <td>120</td>
+          <th scope="row">Produced</th>
+          <td>100</td>
           <td>150</td>
+        </tr>
+        <tr>
+          <th scope="row">Qualified</th>
+          <td>70</td>
           <td>75</td>
+        </tr>
+        <tr>
+          <th scope="row">Unscored</th>
+          <td>10</td>
           <td>0</td>
+        </tr>
+        <tr>
+          <th scope="row">Cost per usable clip</th>
+          <td>withheld</td>
           <td>$1.60</td>
         </tr>
       </tbody>

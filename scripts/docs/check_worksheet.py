@@ -18,8 +18,11 @@ one fails the build.
 
 What is checked:
 
-  * every table marked `data-case` has the columns the worksheet uses, and every run's cells
-    parse as the kinds of value those columns hold;
+  * every table marked `data-case` is laid out as `Metric | Run A | Run B` — one metric per row
+    and the two runs beside each other, so a reader at 320 CSS px reads a run's number next to
+    the metric it belongs to instead of scrolling it under a fixed identifier column — states
+    each of the five metrics exactly once, and every run's figure parses as the kind of value
+    that metric holds;
   * a run never claims more scored or unscored clips than it produced;
   * each run's cost cell is what the rule gives: `$x.xx`, or the literal `no usable clips`, or
     the literal `withheld`;
@@ -78,16 +81,32 @@ FORBIDDEN = (
 SAVE = re.compile(r"(?i)\bsav(?:e|es|ed|ing)\b")
 
 COLUMNS = (
-    "Run",
-    "Spend (USD)",
-    "Clips produced",
-    "Scored 4 or 5",
-    "Not scored",
+    "Metric",
+    "Run A",
+    "Run B",
+)
+
+# One row per metric, in this order, and the two runs side by side. The order is the one a
+# reader compares in: what was spent, what came out, what qualified, what nobody scored, and
+# what a usable clip therefore cost.
+METRICS = (
+    "Spend",
+    "Produced",
+    "Qualified",
+    "Unscored",
     "Cost per usable clip",
 )
 
 MONEY = re.compile(r"^\$(\d+\.\d\d)$")
+# A figure's spend is written as a dollar amount: the table is the page's own arithmetic, and
+# "$120" is the number the written-out panel divides.
+SPEND = re.compile(r"^\$(\d+)$")
 INTEGER = re.compile(r"^\d+$")
+# The wrapper class the comparison layout hangs on: the two runs beside each other, no sticky
+# row heading painting over the value next to it (scripts/docs/check_a11y.py holds the rules).
+COMPARISON_WRAPPER = re.compile(
+    r'<div\b[^>]*class="table-wrap compare-metrics"[^>]*>\s*<table\b[^>]*data-case\s*='
+)
 
 TABLE = re.compile(r"<table\b(?P<attrs>[^>]*)>(?P<body>.*?)</table>", re.S)
 THEAD = re.compile(r"<thead\b[^>]*>(.*?)</thead>", re.S)
@@ -199,6 +218,14 @@ def caption_case(body: str) -> str:
 
 
 def parse_case(name: str, body: str, problems: list[str]) -> list[dict]:
+    """The runs of one case, read out of a `Metric | Run A | Run B` table.
+
+    One metric per row and the two runs beside each other: at 320 CSS px a reader reads a run's
+    number next to the metric it belongs to, with nothing to scroll and no cell floating above
+    another. Each value cell is the figure the row's metric names, for the run its column
+    names, so the numbers are read by their row and their column rather than by position in a
+    six-column grid.
+    """
     head = THEAD.search(body)
     rows_html = TBODY.search(body)
     if not head or not rows_html:
@@ -208,35 +235,81 @@ def parse_case(name: str, body: str, problems: list[str]) -> list[dict]:
     if tuple(header) != COLUMNS:
         problems.append(f"case {name}: columns are {header}, expected {list(COLUMNS)}")
         return []
+    # "Run A" names run A: the panel's own lines are written `A:` and `B:`.
+    runs = [label.split()[-1] for label in COLUMNS[1:]]
 
-    rows: list[dict] = []
+    figures: dict[str, tuple[str, str]] = {}
     for index, row_html in enumerate(
         re.findall(r"<tr\b[^>]*>(.*?)</tr>", rows_html.group(1), re.S), start=1
     ):
         cells = [text_of(cell) for cell in CELL.findall(row_html)]
-        if not cells:
+        heading = re.search(r"<th\b[^>]*>(.*?)</th>", row_html, re.S)
+        if not heading:
+            problems.append(
+                f"case {name}: row {index} states no metric; every row is headed by the metric "
+                "whose figures it holds"
+            )
             continue
-        if len(cells) != len(COLUMNS) - 1:
-            problems.append(f"case {name}: run {index} has {len(cells)} value cells")
+        label = text_of(heading.group(1))
+        if label in figures:
+            problems.append(
+                f"case {name}: the metric {label!r} is stated twice; each metric is stated once"
+            )
             continue
-        run = re.search(r"<th\b[^>]*>(.*?)</th>", row_html, re.S)
-        label = text_of(run.group(1)) if run else f"row {index}"
-        spend, produced, scored, unscored, cost = cells
-        for label_name, value in (("spend", spend), ("produced", produced),
-                                  ("scored", scored), ("not scored", unscored)):
+        if label not in METRICS:
+            problems.append(
+                f"case {name}: the metric {label!r} is not one of {list(METRICS)}; two runs are "
+                "compared on the same five figures"
+            )
+            continue
+        if len(cells) != len(runs):
+            problems.append(
+                f"case {name}: the {label!r} row has {len(cells)} value cell(s); the table "
+                f"carries {len(runs)} runs"
+            )
+            continue
+        figures[label] = (cells[0], cells[1])
+
+    missing = [label for label in METRICS if label not in figures]
+    if missing:
+        problems.append(
+            f"case {name}: the table states no {missing} row(s); every case states "
+            f"{list(METRICS)}"
+        )
+        return []
+
+    rows: list[dict] = []
+    for column, run in enumerate(runs):
+        spend_text = figures["Spend"][column]
+        produced = figures["Produced"][column]
+        scored = figures["Qualified"][column]
+        unscored = figures["Unscored"][column]
+        cost = figures["Cost per usable clip"][column]
+        money = SPEND.match(spend_text)
+        if money is None:
+            problems.append(
+                f"case {name}: run {run} spend {spend_text!r} is not a whole dollar amount "
+                "written as $120"
+            )
+        for label_name, value in (("produced", produced), ("qualifying", scored),
+                                  ("unscored", unscored)):
             if not INTEGER.match(value):
-                problems.append(f"case {name}: {label} {label_name} {value!r} is not a whole number")
-        if not (INTEGER.match(spend) and INTEGER.match(produced)
-                and INTEGER.match(scored) and INTEGER.match(unscored)):
+                problems.append(
+                    f"case {name}: run {run} {label_name} {value!r} is not a whole number"
+                )
+        if money is None or not (INTEGER.match(produced) and INTEGER.match(scored)
+                                 and INTEGER.match(unscored)):
             continue
+        spend = money.group(1)
         if int(scored) + int(unscored) > int(produced):
             problems.append(
-                f"case {name}: {label} scores {scored} plus {unscored} unscored of {produced} produced"
+                f"case {name}: run {run} scores {scored} plus {unscored} unscored of {produced} "
+                "produced"
             )
             continue
         rows.append(
             {
-                "run": label,
+                "run": run,
                 "spend": int(spend),
                 "produced": int(produced),
                 "scored": int(scored),
@@ -625,6 +698,13 @@ def check(page: Path) -> list[str]:
             f"{page.name}: found {cases} case(s); the worksheet states the sample, the "
             "zero-qualifying-clips case and the missing-score case"
         )
+    wrapped = len(COMPARISON_WRAPPER.findall(text))
+    if cases and wrapped < cases:
+        problems.append(
+            f"{page.name}: {cases - wrapped} case table(s) are not wrapped in "
+            '<div class="table-wrap compare-metrics">; the comparison layout is what keeps a '
+            "run's value inside its own column beside the metric it belongs to"
+        )
     for empty in [name for name in case_rows if not name]:
         problems.append(
             f"{page.name}: a case table names no case in its caption; the panel cannot be "
@@ -654,13 +734,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {problem}")
         return 1
     print(
-        "worksheet: PASS (every case re-computed from the page's own figures: cost per usable "
-        "clip, no usable clips at zero qualifying, ranking withheld on a missing score and the "
-        "range the price lies between printed and checked; the count of unscored clips that "
-        "would tie the runs, and the count that would change the cheaper run, re-derived from "
-        "the same figures and carried in the panel and the take-away text; the written-out "
-        "arithmetic panel agrees with the tables it is written from; no form, no script, no "
-        "storage and no external address)"
+        "worksheet: PASS (every case laid out as Metric | Run A | Run B with each metric stated "
+        "once and wrapped in the comparison layout, and every case re-computed from the page's "
+        "own figures: cost per usable clip, no usable clips at zero qualifying, ranking "
+        "withheld on a missing score and the range the price lies between printed and checked; "
+        "the count of unscored clips that would tie the runs, and the count that would change "
+        "the cheaper run, re-derived from the same figures and carried in the panel and the "
+        "take-away text; the written-out arithmetic panel agrees with the tables it is written "
+        "from; no form, no script, no storage and no external address)"
     )
     return 0
 

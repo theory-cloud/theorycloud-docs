@@ -12,34 +12,19 @@ description: "Theory Cloud is building infrastructure that helps people channel 
     <p class="lede">Work with specialized AI agents to turn ideas into useful software, improve
     what you already have, and keep your team capable of changing it as the world changes.</p>
 
-    <p>The aim is bigger than a better first draft. Theory Cloud is building infrastructure that
-    helps people channel intelligence, exercise judgment and sustain what they create — a
-    specialist agent working beside a person, on the idea, on the software it turns into, and on
-    the reasoning a team needs to change it a year later.</p>
-
-    <p><strong>Framecheck is a worked example</strong> of that approach: two claims weighed
-    against the evidence behind them and the trade-off between them. It is a demonstration of
-    the thinking, not the definition of Theory Cloud, and this site is not a video
-    cost-analysis service.</p>
-
-    <h2 id="example-question">The example, in one sentence: which video run gives you better value?</h2>
-
     <nav class="actions" aria-label="Ways to start">
       <a class="action-primary" href="/worksheet/">Try an example</a>
       <a class="action-secondary" href="/developers/">I have an existing app</a>
     </nav>
 
-    <p>Two invented runs, the same $120 each. One produced more clips. The example shows which
-    one is cheaper per usable clip — and where the honest answer is to wait.</p>
-
-    <p class="muted">Two ways in, and neither asks you for anything: the example takes two
-    invented runs and shows the arithmetic; the developer route takes a two-row CSV you can
-    reproduce in your own tool. There is no form before either one.</p>
+    <p class="muted">Explore this preview without an account, upload or connection to your repository.</p>
   </div>
 
   <section class="panel" id="example" aria-labelledby="example-heading">
     <p class="eyebrow">Worked example · Framecheck · invented data</p>
-    <h2 id="example-heading">Framecheck, in one table</h2>
+    <h2 id="example-heading">Meet Framecheck</h2>
+
+    <p>Which video run gives you better value? Discover how defining success changes the answer.</p>
 
     <p class="claim" data-claim="home-worked-example">
       The outcome first: at a quality score of at least 4 out of 5, <strong>run A costs $1.33
@@ -92,6 +77,23 @@ description: "Theory Cloud is building infrastructure that helps people channel 
       <li>It is not a benchmark, a price, or a prediction of what you would save.</li>
     </ul>
   </section>
+</section>
+
+<section class="prose" id="approach" aria-labelledby="approach-heading">
+  <h2 id="approach-heading">Why the example is built this way</h2>
+
+  <p>The aim is bigger than a better first draft. Theory Cloud is building infrastructure that
+  helps people channel intelligence, exercise judgment and sustain what they create — a
+  specialist agent working beside a person, on the idea, on the software it turns into, and on
+  the reasoning a team needs to change it a year later.</p>
+
+  <p><strong>Framecheck is a worked example</strong> of that approach: two claims weighed
+  against the evidence behind them and the trade-off between them. It is a demonstration of the
+  thinking, not the definition of Theory Cloud.</p>
+
+  <p class="muted">Two ways in, and neither asks you for anything: the example takes two
+  invented runs and shows the arithmetic; the developer route takes a two-row CSV you can
+  reproduce in your own tool. There is no form before either one.</p>
 </section>
 
 <section class="panel" id="what-this-is" aria-labelledby="what-heading">

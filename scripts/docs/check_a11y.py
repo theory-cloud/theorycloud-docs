@@ -14,7 +14,9 @@ Two halves, both mechanical:
   also sets `background-color` (so a text colour is never read against an inherited ground the
   checker would have to guess), every such pair measures at least 4.5:1, the design pack's
   Steel is never used as a text colour, no rule forces a width wider than 320 CSS px, and the
-  reduced-motion block is there.
+  reduced-motion block is there; a table that scrolls sideways keeps its row heading in view
+  with its own ground and dividers, and a comparison table — Metric | Run A | Run B — keeps its
+  row heading out of the values' way, with fixed columns so a value stays inside its own column.
 
 What it does not prove is stated in docs/a11y/README.md: it reads markup and colour, not a
 person's experience. The scripted journeys in docs/a11y/at-journeys.md are what a person runs.
@@ -155,6 +157,58 @@ def check_sticky_column(css: str, colours: dict[str, str], problems: list[str]) 
         )
 
 
+def check_comparison_metrics(css: str, problems: list[str]) -> None:
+    """The comparison tables put the two runs beside each other and nothing floats above them.
+
+    Product's round-5 finding: at 320 CSS px the spend values were partly obscured beneath a
+    fixed run identifier, and the clip counts did the same on the way down. A sticky row heading
+    paints above the cells that scroll under it, which is right for a wide table that really
+    travels sideways and wrong for a comparison laid out as `Metric | Run A | Run B`, where
+    nothing has to scroll at all. So the comparison layout states both halves of that:
+
+      * its row heading is `position: static`, so the metric and the two runs' values share one
+        layer and no cell can be painted over by another;
+      * its table is `table-layout: fixed`, so a column is as wide as the layout says and a
+        single long value cannot push the table wider than the container it sits in.
+    """
+    position = ""
+    layout = ""
+    floating: list[str] = []
+    uncommented = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+    for match in RULE.finditer(uncommented):
+        selector = " ".join(match.group(1).split())
+        if selector.startswith("@") or "compare-metrics" not in selector:
+            continue
+        declarations = {
+            name.strip().lower(): value.strip()
+            for name, value in DECLARATION.findall(match.group(2))
+        }
+        if 'th[scope="row"]' in selector:
+            position = declarations.get("position", "").strip()
+        if selector.split()[-1] == "table":
+            layout = declarations.get("table-layout", "").strip()
+        if declarations.get("position", "").strip() == "sticky":
+            floating.append(selector)
+    if position != "static":
+        problems.append(
+            "stylesheets: the comparison table's `th[scope=\"row\"]` rule sets position "
+            f"{position or 'nothing'!r}; a Metric | Run A | Run B table has nothing to scroll, "
+            "and a sticky row heading paints over the values beside it"
+        )
+    if layout != "fixed":
+        problems.append(
+            "stylesheets: the comparison table sets table-layout "
+            f"{layout or 'nothing'!r}; fixed columns are what keep a whole value inside its own "
+            "column at 320 CSS px"
+        )
+    for selector in floating:
+        problems.append(
+            f"stylesheets: the comparison rule `{selector}` makes a cell sticky; the numbers of "
+            "a Metric | Run A | Run B table are read beside their metric, and a cell floating "
+            "above its neighbours obscures them"
+        )
+
+
 def check_stylesheet(css: str) -> tuple[list[str], dict]:
     problems: list[str] = []
     colours = palette(css)
@@ -216,6 +270,7 @@ def check_stylesheet(css: str) -> tuple[list[str], dict]:
                     f"{REFLOW_FLOOR_PX} CSS px; the page would scroll sideways at 320 px"
                 )
     check_sticky_column(css, colours, problems)
+    check_comparison_metrics(css, problems)
     if "prefers-reduced-motion: reduce" not in css:
         problems.append(
             "stylesheets: no `@media (prefers-reduced-motion: reduce)` block; a reader who "
@@ -420,8 +475,9 @@ def main(argv: list[str] | None = None) -> int:
         "positive tabindex, no autofocus, no meta refresh; "
         f"{summary['pairs']} colour pair(s) across {summary['rules']} rule(s) at or above "
         f"{CONTRAST_FLOOR}:1, lowest {lowest[2]:.2f}:1 in `{lowest[0]}` ({lowest[1]}); "
-        "a table's row heading stays in view as it scrolls, and the reduced-motion block is "
-        "present)"
+        "a table's row heading stays in view as it scrolls, a comparison table lays its runs "
+        "beside each other with nothing floating over the values, and the reduced-motion block "
+        "is present)"
     )
     return 0
 

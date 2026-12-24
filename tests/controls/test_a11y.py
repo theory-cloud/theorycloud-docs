@@ -340,6 +340,82 @@ class TestTheStylesheetRules(unittest.TestCase):
         )
 
 
+class TestTheComparisonLayout(unittest.TestCase):
+    """Product's round-5 finding, held without a browser.
+
+    At 320 CSS px the spend values sat partly under a fixed run identifier, and the clip counts
+    did the same. The comparison tables now put the two runs beside each other and their row
+    headings no longer float above the values: the rule that made a row heading sticky for a
+    scrolling table is answered, for the comparison layout only, by a rule that leaves it in the
+    flow, and the columns are fixed so a value cannot push its column wider than the container.
+    """
+
+    def problems(self, mutate) -> list[str]:
+        css = CSS.read_text(encoding="utf-8")
+        updated = mutate(css)
+        self.assertNotEqual(css, updated, "the mutation changed nothing")
+        problems, _ = check_a11y.check_stylesheet(updated)
+        return problems
+
+    def test_the_comparison_rules_are_in_the_stylesheet(self) -> None:
+        css = CSS.read_text(encoding="utf-8")
+        problems: list[str] = []
+        check_a11y.check_comparison_metrics(css, problems)
+        self.assertEqual([], problems)
+        self.assertIn(".table-wrap.compare-metrics th[scope=\"row\"] {", css)
+        self.assertIn("table-layout: fixed;", css)
+        # The scrolling table's sticky rule is still the only sticky rule in the file, and it
+        # still comes first, so the comparison override cannot be mistaken for it.
+        self.assertEqual(1, css.count("position: sticky;"))
+        self.assertLess(
+            css.index(".table-wrap th[scope=\"row\"]"),
+            css.index(".table-wrap.compare-metrics th[scope=\"row\"]"),
+        )
+
+    def test_negative_a_comparison_row_heading_that_floats_again_fails(self) -> None:
+        problems = self.problems(
+            lambda css: css.replace("position: static;", "position: sticky;", 1)
+        )
+        self.assertTrue(
+            any(
+                "the comparison table's `th[scope=\"row\"]` rule sets position 'sticky'"
+                in problem
+                for problem in problems
+            ),
+            problems,
+        )
+        self.assertTrue(
+            any("makes a cell sticky" in problem for problem in problems), problems
+        )
+
+    def test_negative_a_comparison_table_without_fixed_columns_fails(self) -> None:
+        problems = self.problems(
+            lambda css: css.replace("table-layout: fixed;", "table-layout: auto;", 1)
+        )
+        self.assertTrue(
+            any(
+                "the comparison table sets table-layout 'auto'" in problem
+                for problem in problems
+            ),
+            problems,
+        )
+
+    def test_negative_a_comparison_rule_with_no_row_heading_rule_fails(self) -> None:
+        problems = self.problems(
+            lambda css: css.replace(
+                '.table-wrap.compare-metrics th[scope="row"] {', ".table-wrap.compare-metrics x {", 1
+            )
+        )
+        self.assertTrue(
+            any(
+                "the comparison table's `th[scope=\"row\"]` rule sets position 'nothing'"
+                in problem
+                for problem in problems
+            ),
+            problems,
+        )
+
+
 class TestTheCommand(unittest.TestCase):
     def test_the_command_passes_on_the_repository(self) -> None:
         with redirect_stdout(io.StringIO()) as out:

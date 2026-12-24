@@ -109,14 +109,14 @@
       "title": "**The Aspiring Ethos**"
     },
     {
-      "digest": "sha256:235d1b2a09a370c49cc45c51bc34501ddecc9a3d175ff6ce0378f1fa6bc3a624",
+      "digest": "sha256:68073e35b5ab3d5458881a00ae10a87a27ba41a3f16d68450f3a0021ae32baa8",
       "headings": [],
       "path": "index.md",
       "summary": "--- layout: default title: \"Build more than software\" description: \"Theory Cloud is building infrastructure that helps people channel intelligence, exercise judgment and sustain what they create. See how that thinking works in one worked example, and what this early preview offers today.\" ---",
       "title": "index.md"
     },
     {
-      "digest": "sha256:d4860463ae487ce6c7cd9c1136323b8cbb2de2cd94a8505f44762c2fc6dcc89d",
+      "digest": "sha256:22558f067d90e364483367e09e0eedbf773541b037c120b6b93d0374799e0c42",
       "headings": [],
       "path": "worksheet.md",
       "summary": "--- layout: default title: \"Framecheck worksheet\" description: \"Compare two invented video runs by cost per usable clip, with the arithmetic written out and a plain-text take-away you can keep.\" ---",

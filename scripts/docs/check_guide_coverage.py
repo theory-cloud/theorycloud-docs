@@ -9,6 +9,8 @@ guide covers the tasks" is a property of the repository rather than a sentence i
   page the task-page lint reads, and whose `task_id` is that file's stem;
 * every page under the guide root has a row — a page nobody mapped is a page nobody checked;
 * a topic appears once, and so does a page;
+* every task this milestone enumerates has a row, a row does not record a task nobody
+  enumerated, and a deferred task is recorded as deferred;
 * what the record says is deferred is recorded as deferred, with a reason, rather than left to
   be noticed by its absence.
 
@@ -35,6 +37,44 @@ import yamlish  # noqa: E402
 
 SCHEMA = "theorycloud_docs_guide_coverage.v1"
 RECORD = Path("docs") / "guide-coverage.yaml"
+
+# The guide tasks this milestone enumerates, one row each in the record.
+#
+# The record says what the guide covers; this list says what the milestone asked it to cover,
+# and both are needed. Without the list a task could leave the guide together with its row,
+# and the bidirectional check above would read the smaller guide as a consistent one. The
+# topics are the enumeration's own phrases, folded where one page answers two of them: memory
+# with knowledge, integrations with mailbox, ownership with invitations, packaging with
+# vetting, and leases with cost and receipts. The enumerated rows of the proposal this
+# milestone's docs-side item names are not readable from this checkout, so what is pinned
+# here is that item's enumeration, which is the docs-side statement of them.
+ENUMERATED_TASKS = (
+    "discovery",
+    "signup-and-identity",
+    "host-selection-and-connection",
+    "bootstrap",
+    "progenitor-design-and-publish",
+    "progenitor-install-and-update",
+    "progenitor-verification",
+    "progenitor-memory-and-knowledge",
+    "progenitor-integrations-and-mailbox",
+    "progenitor-problem-reporting",
+    "ownership-and-invitations",
+    "revocation",
+    "recovery",
+    "event-reconciliation",
+    "hosting-packaging-and-vetting",
+    "hosting-leases-and-cost",
+    "grounded-agent-self-help",
+)
+
+# What the milestone defers. A deferred topic has no row and a reason: the record says the gap
+# is deliberate rather than leaving a reader to interpret its absence.
+DEFERRED_TOPICS = ("Conspiring",)
+
+# The guide's own entry page: not a task the milestone enumerates, and a row so that a reader
+# has a page to start from and no page is left without one.
+INDEX_TOPIC = "guide-index"
 
 
 def load_record(root: Path) -> dict:
@@ -135,12 +175,74 @@ def check(root: Path) -> tuple[list[str], dict]:
     return problems, summary
 
 
+def check_enumeration(document: dict) -> tuple[list[str], dict]:
+    """Hold the record to the tasks this milestone enumerates, in both directions.
+
+    `check` holds the record to the guide: a row names a page and a page has a row. This holds
+    the record to the enumeration, so a task cannot leave the guide by leaving the record at
+    the same time, an enumerated task cannot be silently deferred, and a row cannot appear for
+    a task nobody asked for.
+    """
+    problems: list[str] = []
+
+    rows = document.get("rows") if isinstance(document, dict) else None
+    topics: list[str] = []
+    for row in rows if isinstance(rows, list) else []:
+        topic = row.get("topic") if isinstance(row, dict) else None
+        if isinstance(topic, str) and topic.strip():
+            topics.append(topic)
+
+    deferred = document.get("deferred") if isinstance(document, dict) else None
+    deferred_topics: list[str] = []
+    for entry in deferred if isinstance(deferred, list) else []:
+        topic = entry.get("topic") if isinstance(entry, dict) else None
+        if isinstance(topic, str) and topic.strip():
+            deferred_topics.append(topic)
+
+    recorded = set(topics)
+    deferred_set = set(deferred_topics)
+    enumerated = set(ENUMERATED_TASKS)
+
+    for topic in ENUMERATED_TASKS:
+        if topic not in recorded:
+            problems.append(f"the milestone enumerates {topic!r} and the record has no row for it")
+        if topic in deferred_set:
+            problems.append(f"the milestone enumerates {topic!r} and the record defers it")
+
+    for topic in DEFERRED_TOPICS:
+        if topic not in deferred_set:
+            problems.append(
+                f"{topic!r} is deferred by this milestone and the record does not record it as "
+                "deferred: what is deferred is written down, not left to be interpreted"
+            )
+        if topic in recorded:
+            problems.append(f"row {topic}: {topic!r} is recorded as deferred, so it has no row")
+
+    for topic in topics:
+        if topic in enumerated or topic == INDEX_TOPIC:
+            continue
+        problems.append(
+            f"row {topic}: this milestone enumerates no such task, so the row records a task "
+            "nobody asked for"
+        )
+
+    summary = {
+        "enumerated": len(ENUMERATED_TASKS),
+        "rows": len(topics),
+        "deferred": len(deferred_topics),
+    }
+    return problems, summary
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", default=".")
     args = parser.parse_args(argv)
 
-    problems, summary = check(Path(args.root).resolve())
+    root = Path(args.root).resolve()
+    problems, summary = check(root)
+    reasoned, enumerated = check_enumeration(load_record(root))
+    problems += reasoned
     if problems:
         print("guide-coverage: FAIL")
         for problem in problems:
@@ -148,8 +250,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         f"guide-coverage: PASS ({summary['rows']} recorded task(s), {summary['pages']} guide "
-        f"page(s), {summary['deferred']} deferred topic(s) recorded with their reason; every row "
-        "names a page in the corpus and every page has a row)"
+        f"page(s), {summary['deferred']} deferred topic(s) recorded with their reason; every one "
+        f"of the {enumerated['enumerated']} task(s) this milestone enumerates has a row, every "
+        "row names a page in the corpus and every page has a row)"
     )
     return 0
 

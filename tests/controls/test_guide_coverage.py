@@ -7,6 +7,7 @@ each negative case works on a copy in a temporary directory so the repository is
 
 from __future__ import annotations
 
+import copy
 import shutil
 import tempfile
 import textwrap
@@ -193,6 +194,79 @@ class TestGuideCoverage(unittest.TestCase):
         with self.assertRaises(SystemExit) as caught:
             coverage.check(self.root)
         self.assertIn("the coverage record is missing", str(caught.exception))
+
+
+class TestTheEnumerationIsCovered(unittest.TestCase):
+    """The tasks this milestone enumerates, held to the record and to the guide.
+
+    The bidirectional check holds the record to the guide; neither of them holds the record to
+    the enumeration. A topic that left the guide together with its row would pass that check
+    as a smaller guide, so the enumerated tasks are named in the checker and read against the
+    record, and each row they answer still has to name a page that exists.
+    """
+
+    def record(self) -> dict:
+        return copy.deepcopy(coverage.load_record(REPO_ROOT))
+
+    def test_the_repository_record_covers_every_enumerated_task(self) -> None:
+        problems, summary = coverage.check_enumeration(coverage.load_record(REPO_ROOT))
+        self.assertEqual([], problems)
+        self.assertEqual(summary["enumerated"], len(coverage.ENUMERATED_TASKS))
+        self.assertGreaterEqual(summary["enumerated"], 17)
+
+    def test_every_enumerated_task_names_a_page_that_exists(self) -> None:
+        record = coverage.load_record(REPO_ROOT)
+        rows = {row["topic"]: row["page"] for row in record["rows"]}
+        for topic in coverage.ENUMERATED_TASKS:
+            self.assertIn(topic, rows)
+            self.assertTrue((REPO_ROOT / rows[topic]).is_file(), rows[topic])
+
+    def test_the_deferred_topic_is_recorded_as_deferred_and_has_no_row(self) -> None:
+        record = coverage.load_record(REPO_ROOT)
+        deferred = {entry["topic"] for entry in record["deferred"]}
+        self.assertEqual(set(coverage.DEFERRED_TOPICS), deferred)
+        rows = {row["topic"] for row in record["rows"]}
+        self.assertEqual(set(), rows & deferred)
+
+    # --- the negative cases ---------------------------------------------------------------
+
+    def test_negative_an_enumerated_task_with_no_row_fails(self) -> None:
+        record = self.record()
+        record["rows"] = [row for row in record["rows"] if row["topic"] != "revocation"]
+        problems, _ = coverage.check_enumeration(record)
+        self.assertTrue(any("revocation" in p and "no row" in p for p in problems), problems)
+
+    def test_negative_a_row_the_enumeration_does_not_name_fails(self) -> None:
+        record = self.record()
+        record["rows"].append(
+            {"topic": "something-nobody-enumerated", "page": "guide/discovery.md", "covers": "A topic this milestone does not enumerate"}
+        )
+        problems, _ = coverage.check_enumeration(record)
+        self.assertTrue(
+            any("something-nobody-enumerated" in p for p in problems), problems
+        )
+
+    def test_negative_a_deferred_topic_with_no_deferred_entry_fails(self) -> None:
+        record = self.record()
+        record["deferred"] = []
+        problems, _ = coverage.check_enumeration(record)
+        self.assertTrue(any("Conspiring" in p for p in problems), problems)
+
+    def test_negative_a_deferred_topic_that_has_a_row_fails(self) -> None:
+        record = self.record()
+        record["rows"].append(
+            {"topic": "Conspiring", "page": "guide/discovery.md", "covers": "A task the operator deferred"}
+        )
+        problems, _ = coverage.check_enumeration(record)
+        self.assertTrue(any("Conspiring" in p for p in problems), problems)
+
+    def test_the_fixture_record_fails_the_enumeration_check(self) -> None:
+        """A record with one invented task does not satisfy the enumeration."""
+        document = load_module("scripts/docs/yamlish.py").loads(
+            RECORD.replace("  - topic: \"sample-task\"", "  - topic: \"discovery\"")
+        )
+        problems, _ = coverage.check_enumeration(document)
+        self.assertTrue(any("no row" in p for p in problems), problems)
 
 
 if __name__ == "__main__":

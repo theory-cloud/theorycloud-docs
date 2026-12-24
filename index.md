@@ -116,7 +116,7 @@ description: "Theory Cloud is building infrastructure that helps people channel 
   <p class="claim" data-claim="home-account-path">
     <strong>Sign-up is not offered in this preview.</strong> There is no sign-up page here, and
     nothing on this site asks you to make an account. Whether Theory Cloud will offer accounts
-    at all is not confirmed.
+    at all is not confirmed. Who owns that decision: the people who run Theory Cloud.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
     <span class="badge" data-evidence="discovery">Read, not tested here</span>
   </p>
@@ -133,7 +133,8 @@ description: "Theory Cloud is building infrastructure that helps people channel 
     <strong>A statement of intent, not something you can use here.</strong> The intention is that
     you work with specialists inside the AI assistant you already use, and keep the reasoning
     your team needs for the next change. Which assistant hosts are supported is
-    <strong>unknown</strong>: no host is named here, and no support route is offered.
+    <strong>unknown</strong>: no host is named here, and no support route is offered. Who owns
+    that next step: the people who run Theory Cloud.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
     <span class="badge" data-evidence="discovery">Read, not tested here</span>
   </p>

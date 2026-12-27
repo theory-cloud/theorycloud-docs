@@ -1,0 +1,3 @@
+compare-freshness: tca-portal-routes: b312c5f77115 -> 03a9d75d627f — NO DOCUMENTED TASK COVERS IT
+  + /operator/namespaces/:slug
+compare-freshness: PASS (1 surface change(s) caught: tca-portal-routes)

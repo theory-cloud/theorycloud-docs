@@ -1,0 +1,77 @@
+{
+  "extraction": {
+    "ci_note": "Continuous integration verifies the committed manifests against the repository, commit and digests recorded here, and runs the comparison on committed fixtures. It never reads another repository and needs no credential for one.",
+    "clones_or_fetches": false,
+    "command": "python3 scripts/docs/extract_freshness.py --repo <a local read-only checkout of the source repository> --surface <surface> --sha <commit> --repository <owner/name> --out docs/freshness/manifests/<surface>.json",
+    "read_only": true,
+    "runs_in_ci": false
+  },
+  "limitations": [
+    "No application repository emits a freshness manifest in P1. Detection depends on this extraction running at release time against current pinned heads; an application-emitted manifest is a later change in those repositories.",
+    "The manifests are docs-side and record a surface, not a behaviour: a changed entry says what the applications expose, not what a reader can do with it. The behaviour check is the documentation review at promotion."
+  ],
+  "recorded": "2026-12-21",
+  "schema": "theorycloud_docs_freshness_sources.v1",
+  "sources": [
+    {
+      "entry_count": 22,
+      "entry_digest": "sha256:608bf19c7ec28d1786937bcba38e96cab18bfbb584cadf2b2bf0a2cfb85671b0",
+      "extractor": "typescript-faces",
+      "paths": [
+        "cmd/hosted-auth-web/src/faces"
+      ],
+      "repository": "theory-cloud/autheory",
+      "source_sha": "fe15aad409e07e7e93f627a3ea545f17a19eeee2",
+      "surface": "autheory-hosted-pages",
+      "what_it_records": "The faces of the hosted sign-in application a reader can be sent to."
+    },
+    {
+      "entry_count": 5,
+      "entry_digest": "sha256:049a273fc7fbb23b88ba5be56b77fda486b8087e7e56f054190d043251cc6a39",
+      "extractor": "markdown-headings",
+      "paths": [
+        "portal/bootstrap-instructions/source.md"
+      ],
+      "repository": "theory-cloud/theorycloud-ai",
+      "source_sha": "216da4ee663ff7034774d6ffb2e80865db55b7c1",
+      "surface": "tca-host-setup",
+      "what_it_records": "The host setup headings of the bootstrap instructions a reader pastes into a session."
+    },
+    {
+      "entry_count": 33,
+      "entry_digest": "sha256:b41ff55375593fab0b0029a01e84138dcd423fd62ff209a4a2a76b7965126d28",
+      "extractor": "portal-routes",
+      "paths": [
+        "control-plane/src/portal-routes.js"
+      ],
+      "repository": "theory-cloud/theorycloud-ai",
+      "source_sha": "216da4ee663ff7034774d6ffb2e80865db55b7c1",
+      "surface": "tca-portal-routes",
+      "what_it_records": "The portal's route paths, as declared in the route map."
+    },
+    {
+      "entry_count": 17,
+      "entry_digest": "sha256:dcfba144e9aad01bd65415f7d5fa897de72efa0881aa987ea9d3cdec20225928",
+      "extractor": "markdown-topics",
+      "paths": [
+        "control-plane/src/help-content"
+      ],
+      "repository": "theory-cloud/theory-mcp-server",
+      "source_sha": "7bd6bdb846c0f3cbb7a6b965df197fb6387c1abb",
+      "surface": "tms-help-content",
+      "what_it_records": "The help topic documents the control plane serves."
+    },
+    {
+      "entry_count": 14,
+      "entry_digest": "sha256:e598f15a9a9e9ca3a122b61a69200fa55fbaf4ef5d46bd377b9d009978489153",
+      "extractor": "go-tool-names",
+      "paths": [
+        "internal/mcp/tools"
+      ],
+      "repository": "theory-cloud/theory-mcp-server",
+      "source_sha": "7bd6bdb846c0f3cbb7a6b965df197fb6387c1abb",
+      "surface": "tms-mcp-tools",
+      "what_it_records": "The public MCP tool names the namespace and agent routes advertise."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://gov.pai.dev/schemas/pack.schema.json",
+  "schemaVersion": 1,
+  "packVersion": "1",
+  "domain": "custom",
+  "projectSlug": "theorycloud-docs",
+  "repository": "theory-cloud/theorycloud-docs",
+  "generatedAt": "2026-12-21T00:00:00Z",
+  "source": {
+    "branch": "staging",
+    "commitSha": "2a7718b01eba0ef97684870424ead49af06d991c"
+  },
+  "packDigest": null,
+  "artifacts": {
+    "planning": [
+      "gov-infra/README.md",
+      "gov-infra/AGENTS.md",
+      "gov-infra/planning/gov-rubric.md",
+      "gov-infra/planning/controls-matrix.md",
+      "gov-infra/planning/threat-model.md",
+      "gov-infra/planning/evidence-plan.md"
+    ],
+    "verifiers": ["gov-infra/verifiers/gov-verify-rubric.sh"],
+    "evidence": [
+      "gov-infra/evidence/gov-rubric-report.json",
+      "gov-infra/evidence/record/rubric/default.json"
+    ],
+    "tooling": [
+      "scripts/evidence/control_log.py",
+      "scripts/evidence/evidence_record.py"
+    ],
+    "ci": [".github/workflows/governance.yml"]
+  },
+  "notes": [
+    "packDigest is null on purpose: no tool in this repository computes or verifies a pack digest. A digest that nothing checks would be a claim without a suite, so the field states its own absence.",
+    "The governed claims are the controls in gov-infra/planning/controls-matrix.md; each control names the command that proves it and the report field that records the result.",
+    "The profile this pack serves is software_repo_gov_infra: gov-infra is CI-core, repo-local, and never retired."
+  ]
+}

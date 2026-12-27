@@ -1,0 +1,15 @@
+# Concepts: the vocabulary a reader has to hold to follow the guide.
+#
+# Scaffolding for the stage: the shape is fixed and the entries are empty, because a concept
+# is written when a page needs it, not before. This file is contract only — it is never
+# rendered as a page and never ingested into the corpus.
+#
+# One entry, when it exists:
+#   term: the word the page uses, in lower case
+#   definition: one sentence a reader can act on
+#   first_used_by: the task id of the page that needs it
+#   not: what the term is often confused with, if anything
+schema: theorycloud_docs_concepts.v1
+contract_version: 1
+updated: "2026-12-21"
+concepts: []

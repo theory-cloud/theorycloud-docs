@@ -1,0 +1,152 @@
+{
+  "description": "The faces of the hosted sign-in application a reader can be sent to.",
+  "entries": [
+    "oauth/authorize",
+    "oauth/consent",
+    "oauth/consent_delivery_target",
+    "oauth/consent_state",
+    "oauth/delegation_callback",
+    "oauth/device",
+    "oauth/error",
+    "oauth/forgot_password",
+    "oauth/mfa_state",
+    "oauth/session_expired",
+    "oauth/shared",
+    "oauth/stages/admission",
+    "oauth/stages/enrollment",
+    "oauth/stages/password_reset",
+    "oauth/stages/totp",
+    "oauth/stages/webauthn",
+    "placeholder",
+    "public/home",
+    "public/privacy",
+    "public/terms",
+    "signup/ceremony",
+    "signup/finalize"
+  ],
+  "entry_count": 22,
+  "entry_digest": "sha256:608bf19c7ec28d1786937bcba38e96cab18bfbb584cadf2b2bf0a2cfb85671b0",
+  "extracted_with": "scripts/docs/extract_freshness.py",
+  "extractor": "typescript-faces",
+  "file_count": 22,
+  "files": [
+    {
+      "bytes": 25609,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/authorize.ts",
+      "sha256": "5174bb5b9eddd1efa1d8a65d2ef4e4178af2abcde2c35f610102a65743c3de26"
+    },
+    {
+      "bytes": 12597,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/consent.ts",
+      "sha256": "914018c422d61a947c6a335c77f2eed456c0c894a69ea2da655c7b2dc216703c"
+    },
+    {
+      "bytes": 4784,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/consent_delivery_target.ts",
+      "sha256": "5273c091ffeea2b6af250c027b75c4733eeb95d576e0f376b7e9845e575dd496"
+    },
+    {
+      "bytes": 5555,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/consent_state.ts",
+      "sha256": "92e90e4c6e9d9123ad7a66a0c31febe0c6d0f6bf059dbef4e59828a05e144468"
+    },
+    {
+      "bytes": 11406,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/delegation_callback.ts",
+      "sha256": "6f7d8c612affa66d9eab37adfec6e6fbbaf6a12d718ed8d642335bc169133e59"
+    },
+    {
+      "bytes": 41610,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/device.ts",
+      "sha256": "2746201e7fd021a06029356cb1c9b681a2a71845b5f5a58b033a3c16789d1d9f"
+    },
+    {
+      "bytes": 4435,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/error.ts",
+      "sha256": "d60dab0d3c4f0a0fd05e0b556396db8e21815fa1ff9e5d166c0f6eb69079213b"
+    },
+    {
+      "bytes": 12067,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/forgot_password.ts",
+      "sha256": "8630d5a1961a12fecfe659a97c284b05f8f03071d8600a3e247eaca3aac856fc"
+    },
+    {
+      "bytes": 4890,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/mfa_state.ts",
+      "sha256": "b89502e6c8d1fe7fb2c033f42954fb15bbd71e6681bf4ccc5502405114c92b76"
+    },
+    {
+      "bytes": 3613,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/session_expired.ts",
+      "sha256": "2d167fac0b3d49da5e9fe5aa99929cadb9fb5d65813835c10fc87025bc16ce6c"
+    },
+    {
+      "bytes": 6888,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/shared.ts",
+      "sha256": "97a4120532738c7dc0f528b63f8fd34586f34028e73f75577b74ad1c454a9947"
+    },
+    {
+      "bytes": 45359,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/stages/admission.ts",
+      "sha256": "57dc508c88e18bdad3799845dcca8a3eb0956008b06b60b7eab714074f0baf4c"
+    },
+    {
+      "bytes": 13294,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/stages/enrollment.ts",
+      "sha256": "e915a0e4c9c67b57ea7e483dc075c68f08f430e0ae52ec808c7fdca1e53435ba"
+    },
+    {
+      "bytes": 10353,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/stages/password_reset.ts",
+      "sha256": "d1923d83a290dc2ac373e1dd9b6d87e69fd2da78b31f206398c05e43ae283d1c"
+    },
+    {
+      "bytes": 8897,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/stages/totp.ts",
+      "sha256": "ca1ecf94af03d4f94cb31cdb3584449a7716333ef09850fa645f0829c79a5416"
+    },
+    {
+      "bytes": 14475,
+      "path": "cmd/hosted-auth-web/src/faces/oauth/stages/webauthn.ts",
+      "sha256": "a0f6cc386c37d83b536693b27c532e78c7ad8a0d08c2671c2673a0d6fc4fd3a4"
+    },
+    {
+      "bytes": 2456,
+      "path": "cmd/hosted-auth-web/src/faces/placeholder.ts",
+      "sha256": "5aac8e776f1a25fe884a2da9b3ec541a6fdbe36015274da239595e1acf0596ae"
+    },
+    {
+      "bytes": 7084,
+      "path": "cmd/hosted-auth-web/src/faces/public/home.ts",
+      "sha256": "71552a721ce0b5d97d621850730173659c59c7fb35237ab8b1dad9c176ad8429"
+    },
+    {
+      "bytes": 6276,
+      "path": "cmd/hosted-auth-web/src/faces/public/privacy.ts",
+      "sha256": "5822079dad42a17f81ae62c851513737962a1b3e7c388a738bae857f8e6bd913"
+    },
+    {
+      "bytes": 5756,
+      "path": "cmd/hosted-auth-web/src/faces/public/terms.ts",
+      "sha256": "a89ddccdc6dc8d7a324846abd3bc634f9866af21c0bf049945f298e80575910b"
+    },
+    {
+      "bytes": 32307,
+      "path": "cmd/hosted-auth-web/src/faces/signup/ceremony.ts",
+      "sha256": "1b60b23d084075eb27c4ba1528f2f5b8c8b445d13c67127254b2324c6a345985"
+    },
+    {
+      "bytes": 17278,
+      "path": "cmd/hosted-auth-web/src/faces/signup/finalize.ts",
+      "sha256": "da80629b3dee411897bb5e1df62221a495725fce9957b3cc1dde4f015f7524b1"
+    }
+  ],
+  "files_digest": "sha256:f6d9c56d4c1eb566b3694606459fba563fa28c523ba62f0adc1591cb81f565b7",
+  "paths": [
+    "cmd/hosted-auth-web/src/faces"
+  ],
+  "repository": "theory-cloud/autheory",
+  "schema": "theorycloud_docs_freshness_manifest.v1",
+  "source_sha": "fe15aad409e07e7e93f627a3ea545f17a19eeee2",
+  "surface": "autheory-hosted-pages"
+}

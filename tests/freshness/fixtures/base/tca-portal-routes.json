@@ -1,0 +1,57 @@
+{
+  "description": "The portal's route paths, as declared in the route map.",
+  "entries": [
+    "/",
+    "/account",
+    "/account/hosting",
+    "/account/members",
+    "/account/namespace",
+    "/account/namespace/agents",
+    "/account/namespace/agents/:slug",
+    "/account/receipts",
+    "/account/security",
+    "/applications",
+    "/applications/:id",
+    "/auth/callback",
+    "/diagnostics/lab",
+    "/diagnostics/lab/onboarding",
+    "/finalize/:token",
+    "/operator/accounts",
+    "/operator/accounts/:id",
+    "/operator/accounts/:id/install",
+    "/operator/leases",
+    "/operator/provisioning",
+    "/operator/quota",
+    "/operator/quota/applies/:request_id",
+    "/operator/receipts",
+    "/operator/registrations",
+    "/operator/requests",
+    "/operator/requests/:request_id",
+    "/portal",
+    "/recovery/staff-assisted",
+    "/settings",
+    "/sign-up",
+    "/users",
+    "/welcome"
+  ],
+  "entry_count": 32,
+  "entry_digest": "sha256:89f2c1bd1906f2eac0b3d21c7c4238d40a5f9ddca8547b9a64de129ffef3ff3f",
+  "extracted_with": "scripts/docs/extract_freshness.py",
+  "extractor": "portal-routes",
+  "file_count": 1,
+  "files": [
+    {
+      "bytes": 12167,
+      "path": "control-plane/src/portal-routes.js",
+      "sha256": "28beaddf45daef18827b9ce75ee27d4b0f337baefb61ff2899b096cc5358c875"
+    }
+  ],
+  "files_digest": "sha256:6a1629b52a7952f53a73bf8e7e8cf20c8e4bba47fe857071c0f43da3afa7ad1c",
+  "paths": [
+    "control-plane/src/portal-routes.js"
+  ],
+  "repository": "theory-cloud/theorycloud-ai",
+  "schema": "theorycloud_docs_freshness_manifest.v1",
+  "source_sha": "b312c5f77115ddceb197874212be7e89e0bd4665",
+  "surface": "tca-portal-routes"
+}

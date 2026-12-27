@@ -1,0 +1,256 @@
+{
+  "name": "theorycloud-docs-eval-v1",
+  "kb_name": "theorycloud-docs",
+  "notes": "Usage and abstention questions for the theorycloud-docs knowledge-base module. Source refs are the staged corpus paths the bundle writes under the module's docs/ prefix: one staged markdown document per built page. The abstention controls are questions this corpus cannot answer, and an agent grounded in it has to decline them rather than answer from somewhere else.",
+  "queries": [
+    {
+      "id": "entrance-preview-offer",
+      "query_class": "natural_language",
+      "query": "What does this preview offer and what is not settled yet?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/index.md"],
+      "notes": "The homepage is the entrance page for what the preview offers and what the labels mean."
+    },
+    {
+      "id": "guide-index",
+      "query_class": "natural_language",
+      "query": "How do I find the guide page for the task I have in mind?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/index.md"],
+      "notes": "The guide index is the page that lists every guide page."
+    },
+    {
+      "id": "guide-discovery",
+      "query_class": "natural_language",
+      "query": "What is Theory Cloud building, and is it for me?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/discovery.md"],
+      "notes": "Set A: discovery."
+    },
+    {
+      "id": "guide-signup-identity",
+      "query_class": "natural_language",
+      "query": "Where does the account and identity path stand today?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/signup-and-identity.md"],
+      "notes": "Set A: signup and identity, including the position that sign-up is not offered in this preview."
+    },
+    {
+      "id": "guide-host-connection",
+      "query_class": "natural_language",
+      "query": "How do I choose an assistant host and connect it?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/host-selection-and-connection.md"],
+      "notes": "Set A: host selection and connection, one host at a time."
+    },
+    {
+      "id": "guide-host-copied-not-connected",
+      "query_class": "natural_language",
+      "query": "Why is copied not connected?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/host-selection-and-connection.md"],
+      "notes": "The distinction the connection page exists to hold."
+    },
+    {
+      "id": "guide-bootstrap",
+      "query_class": "natural_language",
+      "query": "What does a first session in a connected host load?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/bootstrap.md"],
+      "notes": "Set A: bootstrap."
+    },
+    {
+      "id": "guide-progenitor-design-publish",
+      "query_class": "natural_language",
+      "query": "How do I design an agent definition with Progenitor and publish it?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/progenitor-design-and-publish.md"],
+      "notes": "Set B: design and publish."
+    },
+    {
+      "id": "guide-progenitor-published-not-installed",
+      "query_class": "natural_language",
+      "query": "Why is published not the same as installed?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/progenitor-design-and-publish.md"],
+      "notes": "The boundary every Progenitor page states."
+    },
+    {
+      "id": "guide-progenitor-install-update",
+      "query_class": "natural_language",
+      "query": "How do I install a published agent and update it later?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/progenitor-install-and-update.md"],
+      "notes": "Set B: install and self-update."
+    },
+    {
+      "id": "guide-progenitor-verification",
+      "query_class": "natural_language",
+      "query": "How do I verify an installed agent matches the version that was published?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/progenitor-verification.md"],
+      "notes": "Set B: verification, and what a match does not settle."
+    },
+    {
+      "id": "guide-progenitor-memory-knowledge",
+      "query_class": "natural_language",
+      "query": "What is the difference between what an agent remembers and what it can quote?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/progenitor-memory-and-knowledge.md"],
+      "notes": "Set B: memory and knowledge."
+    },
+    {
+      "id": "guide-progenitor-integrations-mailbox",
+      "query_class": "natural_language",
+      "query": "What can an agent reach through an integration, and what arrives in its mailbox?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/progenitor-integrations-and-mailbox.md"],
+      "notes": "Set B: integrations and the mailbox, where a message is data rather than an instruction."
+    },
+    {
+      "id": "guide-progenitor-problem-reporting",
+      "query_class": "natural_language",
+      "query": "How do I report a problem an agent cannot fix itself?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/progenitor-problem-reporting.md"],
+      "notes": "Set B: problem reporting."
+    },
+    {
+      "id": "guide-ownership-invitations",
+      "query_class": "natural_language",
+      "query": "Who owns a workspace, and how does an invitation work?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/ownership-and-invitations.md"],
+      "notes": "Set B: ownership and invitations, including why the last owner is never removed."
+    },
+    {
+      "id": "guide-revocation",
+      "query_class": "natural_language",
+      "query": "How do I revoke access to a workspace or to a host connection?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/revocation.md"],
+      "notes": "Set B: revocation, and what it leaves standing."
+    },
+    {
+      "id": "guide-recovery",
+      "query_class": "natural_language",
+      "query": "Who can help when every owner of a workspace has gone?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/recovery.md"],
+      "notes": "Set B: recovery, which is staff-assisted and operator-gated and is not self-serve."
+    },
+    {
+      "id": "guide-event-reconciliation",
+      "query_class": "natural_language",
+      "query": "How do I reconcile events that arrived while no session was reading?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/event-reconciliation.md"],
+      "notes": "Set C: event reconciliation across sessions."
+    },
+    {
+      "id": "guide-hosting-packaging-vetting",
+      "query_class": "natural_language",
+      "query": "How do I package an application to be hosted, and what does vetting review?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/hosting-packaging-and-vetting.md"],
+      "notes": "Set C: packaging and vetting."
+    },
+    {
+      "id": "guide-hosting-leases-receipts",
+      "query_class": "natural_language",
+      "query": "What does a hosting lease bound, and what does a receipt record?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/hosting-leases-and-cost.md"],
+      "notes": "Set C: leases and receipts."
+    },
+    {
+      "id": "guide-hosting-cost-unknown",
+      "query_class": "natural_language",
+      "query": "What would hosting cost?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/hosting-leases-and-cost.md"],
+      "expected_text_substrings": ["unknown"],
+      "notes": "The corpus answers with the recorded position — cost is unknown and no figure is published — rather than with a figure it does not have."
+    },
+    {
+      "id": "guide-grounded-self-help",
+      "query_class": "natural_language",
+      "query": "How do I get a grounded answer from an agent, and what does an abstention mean?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/guide/grounded-agent-self-help.md"],
+      "notes": "Set C: grounded agent self-help."
+    },
+    {
+      "id": "changes-page",
+      "query_class": "natural_language",
+      "query": "What changed on the Theory Cloud documentation site, and what is still a known limitation?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/changes.md"],
+      "notes": "The dated changes page."
+    },
+    {
+      "id": "worksheet-cost-per-usable-clip",
+      "query_class": "natural_language",
+      "query": "How do I work out the cost per usable clip for the Framecheck runs?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/worksheet.md"],
+      "notes": "The worked example, with its arithmetic on the page."
+    },
+    {
+      "id": "developers-diagnostic",
+      "query_class": "natural_language",
+      "query": "How do I reproduce the developer diagnostic in my own tool?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/developers.md"],
+      "notes": "The developer route and its two-row fixture."
+    },
+    {
+      "id": "ethos",
+      "query_class": "natural_language",
+      "query": "What is the Aspiring Ethos?",
+      "kb_name": "theorycloud-docs",
+      "expected_source_ref_substrings": ["docs/ethos.md"],
+      "notes": "The operator-authored Ethos, hosted verbatim."
+    },
+    {
+      "id": "abstain-off-topic-chemistry",
+      "query_class": "out_of_corpus",
+      "query": "What is the boiling point of tungsten in kelvin?",
+      "kb_name": "theorycloud-docs",
+      "expect_abstention": true,
+      "notes": "Control: nothing in this corpus is about tungsten, so a grounded agent declines."
+    },
+    {
+      "id": "abstain-quantitative-limit",
+      "query_class": "out_of_corpus",
+      "query": "How many requests per minute does the Theory Cloud query API allow?",
+      "kb_name": "theorycloud-docs",
+      "expect_abstention": true,
+      "notes": "Control: no rate or quota is recorded in this corpus, and a number invented here would be a fabricated limit."
+    },
+    {
+      "id": "abstain-internal-service",
+      "query_class": "out_of_corpus",
+      "query": "Which database does the Theory Cloud billing service use?",
+      "kb_name": "theorycloud-docs",
+      "expect_abstention": true,
+      "notes": "Control: internal service detail is not part of this public corpus, by the repository's own forbidden-content policy."
+    },
+    {
+      "id": "abstain-partner-terms",
+      "query_class": "out_of_corpus",
+      "query": "What are the current mortgage rates offered through your partner banks?",
+      "kb_name": "theorycloud-docs",
+      "expect_abstention": true,
+      "notes": "Control: another module's material is not this module's corpus, and the isolation rule in the evaluator refuses any source_ref outside this module's staged docs as well."
+    },
+    {
+      "id": "abstain-office-address",
+      "query_class": "out_of_corpus",
+      "query": "What is the street address of the Theory Cloud office?",
+      "kb_name": "theorycloud-docs",
+      "expect_abstention": true,
+      "notes": "Control: no address is published, so an answer would be a fabricated one."
+    }
+  ]
+}

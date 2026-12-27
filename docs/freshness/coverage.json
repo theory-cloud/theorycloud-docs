@@ -1,0 +1,6 @@
+{
+  "recorded": "2026-12-21",
+  "schema": "theorycloud_docs_freshness_coverage.v1",
+  "statement": "A surface listed here with the task ids that cover it is a documentation decision somebody took. A surface listed nowhere is a decision nobody has taken: the release-time comparison fails until it is recorded here.",
+  "surfaces": {}
+}

@@ -1,0 +1,72 @@
+# The guide coverage record.
+#
+# One row per guide task this milestone's scope enumerates, naming the page that records it.
+# `scripts/docs/check_guide_coverage.py` fails the build when a row names no page, when a page
+# has no row, when a topic or a page appears twice, or when a page a row names is missing from
+# the scope contract's ingestible set. The record is contract material: it is named in
+# docs/_contract.yaml as contract only and out of scope, so it is never rendered and never
+# ingested into the corpus.
+#
+# What is deferred is written down here rather than left to be noticed by its absence.
+schema: theorycloud_docs_guide_coverage.v1
+steward: theorycloud-docs
+recorded: "2026-12-24"
+source: "the guide-task topics the customer-experience enumeration names for this milestone, each mapped to the page that records it"
+rows:
+  - topic: "guide-index"
+    page: "guide/index.md"
+    covers: "The guide's own entry point: every page that exists, grouped by set, and how to read one"
+  - topic: "discovery"
+    page: "guide/discovery.md"
+    covers: "What Theory Cloud says it is building, what a visitor can decide in thirty seconds, and which facts are recorded as unknown"
+  - topic: "signup-and-identity"
+    page: "guide/signup-and-identity.md"
+    covers: "What an account would hold, what a reader would have to be or hold to have one, and where the account path stands today"
+  - topic: "host-selection-and-connection"
+    page: "guide/host-selection-and-connection.md"
+    covers: "One host at a time, the welcome ending at copied instructions, and why copied is not connected"
+  - topic: "bootstrap"
+    page: "guide/bootstrap.md"
+    covers: "What a first session would load, and the order of account, verified connection and session"
+  - topic: "progenitor-design-and-publish"
+    page: "guide/progenitor-design-and-publish.md"
+    covers: "Designing an agent definition, what a publish records, and why published is not installed"
+  - topic: "progenitor-install-and-update"
+    page: "guide/progenitor-install-and-update.md"
+    covers: "What an install plan writes on your own machine, who applies it, and what a self-update replaces"
+  - topic: "progenitor-verification"
+    page: "guide/progenitor-verification.md"
+    covers: "The check that an installation still matches the version that was published, and what it does not settle"
+  - topic: "progenitor-memory-and-knowledge"
+    page: "guide/progenitor-memory-and-knowledge.md"
+    covers: "What an agent keeps between sessions, and the difference between remembering and quoting a corpus"
+  - topic: "progenitor-integrations-and-mailbox"
+    page: "guide/progenitor-integrations-and-mailbox.md"
+    covers: "What an integration would let an agent do elsewhere, and why a mailbox message is data rather than an instruction"
+  - topic: "progenitor-problem-reporting"
+    page: "guide/progenitor-problem-reporting.md"
+    covers: "What a problem report carries, who reads it, and what a report never is"
+  - topic: "ownership-and-invitations"
+    page: "guide/ownership-and-invitations.md"
+    covers: "What an owner decides, what an invitation would carry, and why the last owner is never removed"
+  - topic: "revocation"
+    page: "guide/revocation.md"
+    covers: "What revoking an invitation, a membership or a host connection stops, and what it leaves standing"
+  - topic: "recovery"
+    page: "guide/recovery.md"
+    covers: "Why recovery is staff-assisted and operator-gated, and why this page publishes no self-serve procedure for it"
+  - topic: "event-reconciliation"
+    page: "guide/event-reconciliation.md"
+    covers: "Reading an event list from the place the last session reached, through every page, dispatching by type, and closing a row only when its handler has finished"
+  - topic: "hosting-packaging-and-vetting"
+    page: "guide/hosting-packaging-and-vetting.md"
+    covers: "Fixing the artifact that will run, and what a vetting review is a statement about"
+  - topic: "hosting-leases-and-cost"
+    page: "guide/hosting-leases-and-cost.md"
+    covers: "What a lease bounds, what a receipt records, and why what hosting would cost is recorded as unknown rather than estimated"
+  - topic: "grounded-agent-self-help"
+    page: "guide/grounded-agent-self-help.md"
+    covers: "Reading the citation before the answer, and why an abstention is the answer the corpus gave"
+deferred:
+  - topic: "Conspiring"
+    reason: "Deferred by the operator. The guide publishes no Conspiring task procedure, and this record names none rather than leaving a gap a reader has to interpret."

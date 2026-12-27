@@ -1,0 +1,185 @@
+# Publish the documentation corpus to the shared knowledge base: the lab stage from premain and
+# the live stage from main.
+#
+# The wiring is two jobs, one per stage, and each job names its stage and its ref both:
+#
+#   - `publish-lab` runs from premain only, and the job refuses any other ref;
+#   - `publish-live` runs from a push to main only — `github.event_name == 'push'` as well as
+#     `github.ref == 'refs/heads/main'` — so a manual dispatch, a pull request or a push to any
+#     other branch cannot reach the live stage even if somebody starts this workflow by hand;
+#   - the role a job assumes, the region, the module, the endpoint, the source prefix it syncs
+#     the staged bundle to, and the publish command itself are named by repository variables,
+#     never written into this file, because an account identifier, a bucket name or a role
+#     address is one of the classes of material that must not reach a public artifact;
+#   - the order is fixed and visible: build the site, stage the bundle, check that every built
+#     page has a staged unit, check the stage's registration with a dry run, assume the stage's
+#     role through OIDC only if that check reported ready, then let scripts/docs/kt_publish.py
+#     sync the bundle to the source prefix and only then ask the knowledge base to ingest it.
+#
+# Neither job publishes anything by itself, and neither job falls back to the other stage. A job
+# whose registration is not in place stops at the dry-run step and reports the blocker it is
+# waiting on: the live role and the live repository variables are the operator's, set at the P6
+# live gate, and until they exist the live job syncs nothing and publishes nothing.
+#
+# The read-only token is all this workflow asks for at the top level; the OpenID token a job
+# needs to assume its role is granted on that job alone.
+name: KnowledgeTheory publish (lab from premain, live from main)
+
+on:
+  push:
+    branches:
+      - premain
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One group per ref, and no cancellation inside it: a publish that has begun syncing and ingesting
+# is never cancelled mid-run by a newer push, and the lab and the live publish never cancel each
+# other because they are different refs.
+concurrency:
+  group: knowledge-theory-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-lab:
+    name: KT lab publish (premain only)
+    if: github.ref == 'refs/heads/premain'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      KT_LAB_PUBLISH_ROLE_ARN: ${{ vars.KT_LAB_PUBLISH_ROLE_ARN }}
+      KT_LAB_REGION: ${{ vars.KT_LAB_REGION }}
+      KT_LAB_MODULE: ${{ vars.KT_LAB_MODULE }}
+      KT_LAB_ENDPOINT: ${{ vars.KT_LAB_ENDPOINT }}
+      KT_LAB_PUBLISH_COMMAND: ${{ vars.KT_LAB_PUBLISH_COMMAND }}
+      KT_LAB_SOURCE_S3_PREFIX: ${{ vars.KT_LAB_SOURCE_S3_PREFIX }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Set up Ruby and Bundler
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.3.12"
+          bundler: "2.5.22"
+
+      - name: Build the site
+        run: |
+          bundle install --quiet
+          bundle exec jekyll build --trace
+
+      - name: Stage the knowledge-base bundle
+        run: python3 scripts/docs/build_kt_bundle.py --site _site --out dist/kt-bundle
+
+      - name: Check every built page has a staged corpus unit
+        run: python3 scripts/docs/check_kt_coverage.py --site _site --bundle dist/kt-bundle
+
+      - name: Check the lab registration is in place
+        id: registration
+        run: |
+          set +e
+          python3 scripts/docs/kt_publish.py --stage lab --dry-run --site _site
+          code=$?
+          set -e
+          if [ "$code" -eq 3 ]; then
+            echo "::notice title=Lab publish blocked::The lab role and the knowledge-base module are not registered yet. The workflow stops here and publishes nothing. Owner of the next real action: Factory, executing the operator's registration authorization through the governed path."
+          elif [ "$code" -ne 0 ]; then
+            exit "$code"
+          fi
+
+      - name: Assume the lab role through OIDC
+        if: steps.registration.outputs.ready == 'true'
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.KT_LAB_PUBLISH_ROLE_ARN }}
+          role-session-name: theorycloud-docs-lab-publish
+          aws-region: ${{ vars.KT_LAB_REGION }}
+
+      - name: Sync the bundle to the source prefix, then publish to the lab module
+        if: steps.registration.outputs.ready == 'true'
+        run: python3 scripts/docs/kt_publish.py --stage lab --site _site --bundle dist/kt-bundle
+
+  publish-live:
+    name: KT live publish (main only)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      KT_LIVE_PUBLISH_ROLE_ARN: ${{ vars.KT_LIVE_PUBLISH_ROLE_ARN }}
+      KT_LIVE_REGION: ${{ vars.KT_LIVE_REGION }}
+      KT_LIVE_MODULE: ${{ vars.KT_LIVE_MODULE }}
+      KT_LIVE_ENDPOINT: ${{ vars.KT_LIVE_ENDPOINT }}
+      KT_LIVE_PUBLISH_COMMAND: ${{ vars.KT_LIVE_PUBLISH_COMMAND }}
+      KT_LIVE_SOURCE_S3_PREFIX: ${{ vars.KT_LIVE_SOURCE_S3_PREFIX }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Set up Ruby and Bundler
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.3.12"
+          bundler: "2.5.22"
+
+      - name: Build the site
+        run: |
+          bundle install --quiet
+          bundle exec jekyll build --trace
+
+      - name: Stage the knowledge-base bundle
+        run: python3 scripts/docs/build_kt_bundle.py --site _site --out dist/kt-bundle
+
+      - name: Check every built page has a staged corpus unit
+        run: python3 scripts/docs/check_kt_coverage.py --site _site --bundle dist/kt-bundle
+
+      # The live gate, read before anything touches the live source prefix: the script reports
+      # whether every live variable is in place and whether the prefix is the registered live one,
+      # and runs no command at all. Exit 3 is the operator's registration not being in place yet:
+      # the job stops there, assumes no role and syncs nothing. Every other non-zero code is a
+      # defect and fails the job.
+      - name: Check the live registration is in place
+        id: registration
+        run: |
+          set +e
+          python3 scripts/docs/kt_publish.py --stage live --dry-run --site _site
+          code=$?
+          set -e
+          if [ "$code" -eq 3 ]; then
+            echo "::notice title=Live publish blocked::A live repository variable is not set, so the live role and the live module are not registered on this repository yet. The workflow stops here: no role is assumed, nothing is synced and nothing is published. Owner of the next real action: the operator, at the P6 live gate."
+          elif [ "$code" -ne 0 ]; then
+            exit "$code"
+          fi
+
+      - name: Assume the live role through OIDC
+        if: steps.registration.outputs.ready == 'true'
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.KT_LIVE_PUBLISH_ROLE_ARN }}
+          role-session-name: theorycloud-docs-live-publish
+          aws-region: ${{ vars.KT_LIVE_REGION }}
+
+      - name: Sync the bundle to the source prefix, then publish to the live module
+        if: steps.registration.outputs.ready == 'true'
+        run: python3 scripts/docs/kt_publish.py --stage live --site _site --bundle dist/kt-bundle

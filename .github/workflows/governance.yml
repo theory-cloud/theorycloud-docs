@@ -1,0 +1,93 @@
+# The governance pack's CI hook.
+#
+# Two steps, in this order:
+#
+#   1. verify that the committed evidence record still binds this tree — CI computes the digest
+#      of the candidate tree and compares it with the record, and checks the relation the record
+#      states between its tree digest and the commit it was collected on (`collectionBase`);
+#      a stale record fails and names the command that produces a matching one. The history is
+#      fetched in full for that check: a shallow clone does not contain the commit the record
+#      names, and a check that cannot find the base would have to be taken on trust;
+#   2. run the repository rubric itself on this exact head, so the report a reviewer reads is
+#      the one that ran on the candidate tree rather than one somebody reported.
+#
+# A `partial` rubric (exit 3) is accepted and recorded: on a runner without the pinned Ruby a
+# control is `blocked` with the probe that failed, and that is a recorded state, not a pass.
+# A `red` rubric (exit 1) fails the job.
+name: Governance rubric
+
+on:
+  pull_request:
+    branches:
+      - staging
+      - premain
+      - main
+  push:
+    branches:
+      - staging
+      - premain
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gov-rubric-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gov-rubric:
+    name: Gov rubric
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The evidence record names the commit its tree digest was collected against, and the
+          # verifier checks that commit against git. A shallow clone does not carry it.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Set up Ruby and Bundler
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.3.12"
+          bundler: "2.5.22"
+
+      - name: Verify the committed evidence record binds this tree
+        run: python3 scripts/evidence/evidence_record.py verify --gate rubric --profile default
+
+      - name: Install the site's gems
+        run: bundle install --quiet
+
+      - name: Run the repository rubric
+        id: rubric
+        run: |
+          set +e
+          bash gov-infra/verifiers/gov-verify-rubric.sh
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -eq 3 ]; then
+            echo "::notice title=Rubric partial::At least one control was blocked on this host; the report records which, with the probe that failed."
+            exit 0
+          fi
+          exit "$code"
+
+      - name: Upload the rubric report and its control logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gov-rubric-report
+          path: |
+            gov-infra/evidence/gov-rubric-report.json
+            gov-infra/evidence/record/local
+          retention-days: 14
+          if-no-files-found: error

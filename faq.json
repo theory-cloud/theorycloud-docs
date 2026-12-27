@@ -1,0 +1,7 @@
+{
+  "contractVersion": 1,
+  "note": "An empty list means no ingestible document answers a question in its own Questions section yet.",
+  "questions": [],
+  "schema": "theorycloud_docs_machine_readable.v1",
+  "source": "the Questions section of each ingestible document"
+}

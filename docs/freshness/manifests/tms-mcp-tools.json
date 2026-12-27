@@ -1,0 +1,32 @@
+{
+  "description": "The public MCP tool names the namespace and agent routes advertise.",
+  "entries": [
+    "describe_interface",
+    "email_mark_read",
+    "email_mark_unread",
+    "events_ack",
+    "events_get",
+    "events_list",
+    "events_resolve",
+    "get_unit",
+    "problem_report_get",
+    "problem_report_list",
+    "problem_report_status",
+    "problem_report_update_status",
+    "report_problem",
+    "self_install_plan"
+  ],
+  "entry_count": 14,
+  "entry_digest": "sha256:e598f15a9a9e9ca3a122b61a69200fa55fbaf4ef5d46bd377b9d009978489153",
+  "extracted_with": "scripts/docs/extract_freshness.py",
+  "extractor": "go-tool-names",
+  "file_count": 516,
+  "files_digest": "sha256:1cebad05511e946faa0cdca209d72cf271571ef4dba498789dd77455bb1e84a9",
+  "paths": [
+    "internal/mcp/tools"
+  ],
+  "repository": "theory-cloud/theory-mcp-server",
+  "schema": "theorycloud_docs_freshness_manifest.v1",
+  "source_sha": "7bd6bdb846c0f3cbb7a6b965df197fb6387c1abb",
+  "surface": "tms-mcp-tools"
+}

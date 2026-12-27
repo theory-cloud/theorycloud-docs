@@ -32,10 +32,10 @@ evidence class. The guide's task pages land in a later stage.
 ## Posture
 
 GitHub Pages is enabled from `main` by the operator and deploys only from a push to `main`
-with `PAGES_DEPLOY_ENABLED` set. Until the operator runs the separate custom-domain cutover
-gate, the published site serves only on its default GitHub Pages project URL and the apex
-domain still serves its prior site. Before that deploy runs, a preview is a local build or
-a CI artifact.
+with `PAGES_DEPLOY_ENABLED` set. The published site serves on the custom domain
+`www.theorycloud.ai`, with `theorycloud.ai` redirecting to it. Knowledge-base publication
+is gated separately by the live publisher variables and also runs only from a push to
+`main`. A local preview is still a local build or a CI artifact.
 
 ## Contributing
 

@@ -309,14 +309,17 @@ class Publisher(unittest.TestCase):
         self.assertEqual([], recorder.calls)
         self.assertEqual([], publisher.calls)
 
-    def test_the_live_stage_is_refused_before_anything_runs(self) -> None:
+    def test_the_live_stage_reads_no_lab_variable_and_runs_nothing(self) -> None:
+        """Lab variables left in the environment are not a live registration."""
         recorder = Recorder()
         publisher = PublishRecorder(stdout=healthy_output())
         with mock.patch.dict(os.environ, self.environment(), clear=True), mock.patch.object(
             kt_publish, "run", recorder
         ), mock.patch.object(kt_publish, "run_publish", publisher):
-            code = kt_publish.main(["--stage", "live", "--site", str(self.site)])
-        self.assertEqual(2, code)
+            with _capture() as printed:
+                code = kt_publish.main(["--stage", "live", "--site", str(self.site)])
+        self.assertEqual(3, code, printed.stdout + printed.stderr)
+        self.assertIn("KT_LIVE_PUBLISH_ROLE_ARN", printed.stdout)
         self.assertEqual([], recorder.calls)
         self.assertEqual([], publisher.calls)
 
@@ -632,6 +635,15 @@ class SourcesBucketDigest(unittest.TestCase):
             "1225e0a0d4604de77a0dfa3ecc62d9302c6f69f5a7553dbad89f610e0dcc77b5", digest
         )
         self.assertTrue(all(character in "0123456789abcdef" for character in digest), digest)
+
+    def test_the_module_pins_a_separate_sha256_digest_of_the_live_bucket(self) -> None:
+        digest = kt_publish.EXPECTED_LIVE_SOURCES_BUCKET_SHA256
+        self.assertEqual(64, len(digest))
+        self.assertEqual(
+            "db565f3d4c05e07a88e846890ef80788065566fba0e21e0b136936f1f4e341fd", digest
+        )
+        self.assertTrue(all(character in "0123456789abcdef" for character in digest), digest)
+        self.assertNotEqual(kt_publish.EXPECTED_SOURCES_BUCKET_SHA256, digest)
 
     def test_negative_another_bucket_is_refused_even_with_the_registered_key_prefix(self) -> None:
         reason = self.validate("s3://anything/theorycloud-docs/docs/")

@@ -45,7 +45,7 @@ controls=(
   "LNK-01|built|python3 scripts/docs/check_links.py _site|Every internal link and root path in the built site resolves"
   "CON-01|python|python3 scripts/docs/check_contract_scope.py|Every tracked path has exactly one class in the scope contract"
   "CON-02|python|python3 scripts/docs/sync_exclusions.py --check|The three exclusion lists carry the same entries"
-  "CON-03|python|python3 scripts/docs/check_workflow_posture.py|No Pages deploy path outside main, and no live publish path in P1"
+  "CON-03|python|python3 scripts/docs/check_workflow_posture.py|No Pages deploy path outside main, and one guarded publish job per stage with no live token outside it"
   "SEC-01|python|python3 scripts/docs/scan_forbidden.py --tree --corpus|No deny class in the public tree or the ingestible corpus"
   "SEC-02|built|python3 scripts/docs/scan_forbidden.py --built|No deny class in the built site"
   "GEN-01|python|python3 scripts/docs/generate.py --check|The committed machine-readable outputs match their sources"

@@ -50,14 +50,18 @@ Non-deploying until P6.
 
 - GitHub Pages stays disabled on this repository. A preview is a local build or a CI artifact,
   never a public Pages site.
-- No live publish of any kind, including to a knowledge service. The knowledge-service
-  publication wiring here is lab-stage only, and the role it assumes is named by a repository
-  variable the operator owns — never written into a file in this repository.
+- No live publish here: the live publish stays the operator's at the P6 live gate. The
+  knowledge-service publication wiring has one job per stage — the lab stage from `premain` on
+  the `KT_LAB_*` variables, the live stage from a push to `main` on the `KT_LIVE_*` variables —
+  and until the operator sets the live variables the live job stops at its dry run, assumes no
+  role and syncs nothing. No pull request, no `staging` push and no manual dispatch reaches
+  either stage. The role a job assumes is named by a repository variable the operator owns —
+  never written into a file in this repository.
 
 ## Forbidden surfaces
 
 - enabling GitHub Pages, or serving a preview build publicly;
-- any live publish;
+- any live publish you trigger yourself; the live stage is the operator's at the P6 live gate;
 - identity-provider, role or account changes;
 - writing another repository or any record outside this checkout;
 - capability claims beyond the operator's dated claim inventory;
@@ -98,7 +102,7 @@ comes before the link check.
 | `bundle exec jekyll build --trace` | the site builds |
 | `python3 scripts/docs/check_contract_scope.py` | every tracked path has exactly one contract class |
 | `python3 scripts/docs/sync_exclusions.py --check` | the exclusion lists are mechanically in sync |
-| `python3 scripts/docs/check_workflow_posture.py` | what the reader judges: the only Pages deploy job is guarded to main; no workflow names the page-enabling action in its literal spelling without `enablement: false`, sets `enablement: true`, references the alternate Pages branch or creates a Pages site through the API; no live publish path in P1 |
+| `python3 scripts/docs/check_workflow_posture.py` | what the reader judges: the only Pages deploy job is guarded to main; no workflow names the page-enabling action in its literal spelling without `enablement: false`, sets `enablement: true`, references the alternate Pages branch or creates a Pages site through the API; the knowledge-service publisher runs one stage per job — the `lab` stage guarded to `premain` on `KT_LAB_*` variables, the `live` stage guarded to a push to `main` on `KT_LIVE_*` variables — with no publish on a pull request, no live token outside the live job, no cancellation in progress, and every action in a publish job pinned to a commit SHA |
 | `python3 scripts/docs/check_links.py _site` | internal links and root paths resolve |
 | `python3 scripts/docs/lint_task_pages.py .` | guide pages meet the task-page contract |
 | `python3 scripts/docs/lint_claims.py` | every capability statement a reader can find sits in a labelled claim region, dated and evidenced, recorded in `docs/claims.yaml`, and no statement outside one — and each region's own text is read against the pattern set for the four restricted shapes, so a shape the text matches that the claim does not declare fails the build, as does an `unavailable` claim whose text asserts one; a `<pre>` block is page voice and is scanned unless it is the one marked quotation, the Ethos canonical text |

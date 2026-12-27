@@ -21,9 +21,24 @@ files, so both are checked as claims about files:
      ``enablement: true``, that no workflow references the alternate Pages branch, and that no
      workflow creates or updates a Pages site through the API. The claim is about the files as
      read, not about every spelling a workflow could use.
-  2. No live publication path exists in P1. The knowledge-service publisher runs from
-     ``premain`` only and asks for the ``lab`` stage only; the live role and the main-branch
-     publish wiring are a later item, not a comment somebody forgot to write.
+  2. The knowledge-service publication posture: one job per stage, each stage in its own job,
+     its own ref and its own variables, and neither stage reachable from the other. The ``lab``
+     job runs from ``premain`` only and reads ``KT_LAB_*``; the ``live`` job runs from a push to
+     ``main`` only — the job-level guard carries both ``github.event_name == 'push'`` and
+     ``github.ref == 'refs/heads/main'`` — and reads ``KT_LIVE_*``. A publishing workflow has no
+     ``pull_request`` trigger, so no pull request can reach a publish; it declares a concurrency
+     group that names the ref with ``cancel-in-progress: false``, so no publish that has begun
+     syncing and ingesting is cancelled mid-run and the two stages never cancel each other; the
+     workflow-level token is read-only and the OpenID token is granted on the publishing job
+     alone; every live variable is supplied from a repository variable; and every ``uses:``
+     reference inside a publish job is a full commit SHA. A live token outside the live job —
+     in the workflow preamble or in the lab job — is refused, which is the same claim the P1
+     rule made, now with the live job held to its own guard rather than refused outright.
+
+     The live stage here is a gate and a wiring, not a publish: until the operator sets the live
+     repository variables at the P6 live gate the live job stops at its dry run, assumes no role
+     and syncs nothing. What this file judges is the structure of the workflow, never whether a
+     live run happened.
 
 The check reads the workflow text rather than a parsed document, because the pipeline runs on
 the Python standard library only. That is a limitation of the reader, not of the claim: every
@@ -49,13 +64,67 @@ UPLOAD_PAGES_ARTIFACT = "upload-pages-artifact"
 CONFIGURE_PAGES = "configure-pages"
 GH_PAGES_BRANCH = "gh-pages"
 
-# The publisher's stage flag and the variables that would name a live role.
+# The publisher's stage flag and the variables that would name a live role. Inside a live job
+# these are what the job is for; anywhere else — the workflow preamble, or the lab job — they are
+# a second, unguarded route to the live stage.
 LIVE_TOKENS = (
     re.compile(r"--stage\s+live\b"),
+    re.compile(r"--stage=live\b"),
     re.compile(r"\bstage:\s*live\b"),
     re.compile(r"\bKT_LIVE"),
     re.compile(r"\bKT_PUBLISH_LIVE"),
 )
+
+# The lab stage's own tokens, refused inside a live job for the same reason in reverse.
+LAB_TOKENS = (
+    re.compile(r"--stage\s+lab\b"),
+    re.compile(r"--stage=lab\b"),
+    re.compile(r"\bKT_LAB"),
+    re.compile(r"\bKT_PUBLISH_LAB"),
+)
+
+STAGE_FLAG = re.compile(r"--stage[=\s]+(?P<stage>[A-Za-z0-9_-]+)")
+
+# The ref each stage's job must be guarded to. The live guard is not a ref alone: it is a push
+# to main and nothing else, so a manual dispatch or any other event cannot reach it.
+STAGE_REF = {"lab": "refs/heads/premain", "live": "refs/heads/main"}
+OTHER_STAGE_REF = {"lab": "refs/heads/main", "live": "refs/heads/premain"}
+PUSH_EVENT = re.compile(r"github\.event_name\s*==\s*'push'")
+
+# Every variable a stage reads, and the environment it must be supplied from: the repository
+# variables, never a literal in the file.
+STAGE_VARIABLES = {
+    "lab": (
+        "KT_LAB_PUBLISH_ROLE_ARN",
+        "KT_LAB_REGION",
+        "KT_LAB_MODULE",
+        "KT_LAB_ENDPOINT",
+        "KT_LAB_PUBLISH_COMMAND",
+        "KT_LAB_SOURCE_S3_PREFIX",
+    ),
+    "live": (
+        "KT_LIVE_PUBLISH_ROLE_ARN",
+        "KT_LIVE_REGION",
+        "KT_LIVE_MODULE",
+        "KT_LIVE_ENDPOINT",
+        "KT_LIVE_PUBLISH_COMMAND",
+        "KT_LIVE_SOURCE_S3_PREFIX",
+    ),
+}
+STAGE_LABEL = {"lab": "KT_LAB", "live": "KT_LIVE"}
+
+# A publish job's gate: the step that reads the stage's registration reports `ready` as a step
+# output, and the two steps that act on it — assuming the role and running the publisher for
+# real — run only when that output is 'true'. A sync that cannot be reached on a dry run that
+# reported ready=false is the property this reads.
+READY_OUTPUT = re.compile(r"steps\.[A-Za-z0-9_-]+\.outputs\.ready\s*==\s*'true'")
+STEP_ID = re.compile(r"^\s*id:\s*(?P<id>[A-Za-z0-9_-]+)\s*$", re.M)
+CANCEL_TRUE = re.compile(r"cancel-in-progress:\s*true\b")
+CANCEL_FALSE = re.compile(r"cancel-in-progress:\s*false\b")
+CONCURRENCY_GROUP = re.compile(r"^\s*group:\s*(?P<group>.+?)\s*$", re.M)
+USES_LINE = re.compile(r"^\s*(?:-\s+)?uses:\s*(?P<reference>[^#\s]+)", re.M)
+PINNED = re.compile(r"^[0-9a-f]{40}$")
+PULL_REQUEST_EVENTS = ("pull_request", "pull_request_target")
 
 PAGES_API_CREATE = (
     re.compile(r"gh\s+api[^\n]*\bpages\b[^\n]*(-X|--method)\s*(POST|PUT|PATCH)", re.I),
@@ -312,31 +381,209 @@ def violations(root: Path) -> list[str]:
 
 
 def _publish_violations(name: str, text: str, blocks: dict[str, str]) -> list[str]:
-    """The publication posture: lab stage only, premain only, no live role."""
+    """The publication posture: one stage per job, each guarded to its own ref."""
     found: list[str] = []
-    publishes = any("kt_publish" in block for block in blocks.values())
-    if not publishes:
+    publishing_jobs = {
+        job: block
+        for job, block in blocks.items()
+        if job != "<workflow>" and "kt_publish" in block
+    }
+    if not publishing_jobs:
         return found
 
-    for pattern in LIVE_TOKENS:
-        if pattern.search(text):
-            found.append(f"{name}: names a live publication stage or role ({pattern.pattern})")
+    preamble = blocks.get("<workflow>", "")
 
+    # A publish never runs on a pull request: the workflow that publishes does not trigger on one.
     branches = trigger_branches(text)
+    for event in PULL_REQUEST_EVENTS:
+        if event in branches:
+            found.append(
+                f"{name}: publishes, and triggers on '{event}'; a pull request cannot reach a "
+                "publish"
+            )
+
+    # The concurrency group and its policy: per ref, so the two stages never share a group, and
+    # never cancelled in progress, because a publish that has begun syncing and ingesting is not
+    # something a newer push may abort halfway.
+    if CONCURRENCY_GROUP.search(text) is None:
+        found.append(f"{name}: publishes without a concurrency group naming the ref")
+    else:
+        group = CONCURRENCY_GROUP.search(text).group("group")
+        if "github.ref" not in group:
+            found.append(
+                f"{name}: publishes under concurrency group {group!r}, which does not name "
+                "github.ref, so two refs could share one group"
+            )
+    if CANCEL_FALSE.search(text) is None:
+        found.append(
+            f"{name}: publishes without 'cancel-in-progress: false'; a publish is never "
+            "cancelled mid-run"
+        )
+    if CANCEL_TRUE.search(text) is not None:
+        found.append(
+            f"{name}: publishes with 'cancel-in-progress: true'; a publish is never cancelled "
+            "mid-run"
+        )
+
+    # The workflow-level token is read-only. The OpenID token a job needs to assume its role is
+    # granted on the publishing job, never for the whole workflow.
+    for line in preamble.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("id-token:"):
+            found.append(
+                f"{name}: grants id-token at the workflow level; the OpenID token belongs to "
+                "the publishing job alone"
+            )
+
+    # Push triggers: premain and main are the two refs a publish is wired to, and each of them is
+    # named only by the job whose ref it is.
     push_branches = branches.get("push", [])
     for branch in push_branches:
-        if branch != "premain":
-            found.append(f"{name}: publishes on a push to '{branch}'; P1 publishes from premain only")
+        if branch not in ("premain", "main"):
+            found.append(
+                f"{name}: publishes on a push to '{branch}'; a publish runs from a push to "
+                "premain (lab) or main (live) only"
+            )
 
-    if "refs/heads/main" in text:
-        found.append(f"{name}: references refs/heads/main; a main-branch push cannot publish in P1")
+    live_job_tokens_outside = [
+        pattern.pattern for pattern in LIVE_TOKENS if pattern.search(preamble)
+    ]
+    guarded_refs: set[str] = set()
 
-    for job, block in blocks.items():
-        if job == "<workflow>":
+    for job, block in publishing_jobs.items():
+        stage = _stage_of(name, job, block, found)
+        if stage is None:
             continue
-        if "kt_publish" in block and "--stage lab" not in text:
-            found.append(f"{name}: job '{job}' publishes without asking for the lab stage only")
+        guard = job_if(block)
+        ref = STAGE_REF[stage]
+        if ref in guard:
+            guarded_refs.add(ref)
+        if ref not in guard:
+            found.append(
+                f"{name}: job '{job}' publishes the {stage} stage without a "
+                f"{ref} guard (job if: {guard!r})"
+            )
+        if OTHER_STAGE_REF[stage] in guard or OTHER_STAGE_REF[stage] in block:
+            found.append(
+                f"{name}: job '{job}' publishes the {stage} stage and references "
+                f"{OTHER_STAGE_REF[stage]}, which belongs to the other stage"
+            )
+        if stage == "live" and not PUSH_EVENT.search(guard):
+            found.append(
+                f"{name}: job '{job}' publishes the live stage without "
+                "\"github.event_name == 'push'\" in its guard (job if: "
+                f"{guard!r}), so an event other than a push could reach it"
+            )
+        if stage == "live" and "id-token: write" not in block:
+            found.append(
+                f"{name}: job '{job}' publishes the live stage without 'id-token: write' on "
+                "the job, so the role it assumes through OIDC is not granted to it alone"
+            )
+        if stage == "live" and "role-session-name:" not in block:
+            found.append(
+                f"{name}: job '{job}' publishes the live stage without a role-session-name"
+            )
+
+        # The other stage's tokens have no business in this job.
+        other = "lab" if stage == "live" else "live"
+        other_patterns = LAB_TOKENS if stage == "live" else LIVE_TOKENS
+        for pattern in other_patterns:
+            if pattern.search(block):
+                found.append(
+                    f"{name}: job '{job}' publishes the {stage} stage and names a {other} "
+                    f"stage token ({pattern.pattern})"
+                )
+        # Every variable of the stage comes from the repository variables.
+        for variable in STAGE_VARIABLES[stage]:
+            expected = f"{variable}: ${{{{ vars.{variable} }}}}"
+            if expected not in block:
+                found.append(
+                    f"{name}: job '{job}' publishes the {stage} stage without "
+                    f"'{expected}', so that variable is not supplied from the repository "
+                    "variables"
+                )
+
+        # The gate: the dry run reports `ready`, and the steps that act on the stage run only
+        # when it reported ready. A publish step that is not gated could sync with a registration
+        # that is not in place.
+        if READY_OUTPUT.search(block) is None:
+            found.append(
+                f"{name}: job '{job}' publishes the {stage} stage without gating its role and "
+                "publish steps on a 'steps.<id>.outputs.ready == 'true'' output"
+            )
+        for step in step_blocks(block):
+            if "kt_publish" not in step:
+                continue
+            if "--dry-run" in step:
+                if STEP_ID.search(step) is None:
+                    found.append(
+                        f"{name}: job '{job}' runs the {stage} publisher's dry run without a "
+                        "step id, so nothing can read what it reports"
+                    )
+                continue
+            if READY_OUTPUT.search(step) is None:
+                found.append(
+                    f"{name}: job '{job}' runs the {stage} publisher for real without gating "
+                    "that step on the ready output of its dry run"
+                )
+
+        # Every action reference inside a publish job is a full commit SHA: a publish job is the
+        # last place a moving tag may point.
+        for match in USES_LINE.finditer(block):
+            reference = match.group("reference")
+            if reference.startswith(("./", "docker://")):
+                continue
+            _, at, ref = reference.partition("@")
+            if at and PINNED.match(ref):
+                continue
+            found.append(
+                f"{name}: job '{job}' references '{reference}', which is not pinned to a "
+                "40-character commit SHA"
+            )
+
+    # A push trigger with no job guarded to its ref would be a publish trigger nobody decided on:
+    # the workflow would start on that push and do nothing, which is a wiring defect rather than a
+    # safety hole, and it is exactly what deleting a stage's job leaves behind.
+    for branch in push_branches:
+        if branch in ("premain", "main") and f"refs/heads/{branch}" not in guarded_refs:
+            found.append(
+                f"{name}: triggers on a push to '{branch}' and no publishing job is guarded to "
+                f"refs/heads/{branch}"
+            )
+
+    if live_job_tokens_outside:
+        found.append(
+            f"{name}: names a live publication stage or role outside its live job "
+            f"({sorted(set(live_job_tokens_outside))})"
+        )
+    if "refs/heads/main" in preamble:
+        found.append(
+            f"{name}: references refs/heads/main outside a job guarded to it; only the live "
+            "publish job names that ref"
+        )
     return found
+
+
+def _stage_of(name: str, job: str, block: str, found: list[str]) -> str | None:
+    """The stage a publishing job asks for, recorded in ``found`` when it asks for none or two."""
+    stages = {match.group("stage") for match in STAGE_FLAG.finditer(block)}
+    if not stages:
+        found.append(f"{name}: job '{job}' calls the publisher without naming a stage")
+        return None
+    if len(stages) > 1:
+        found.append(
+            f"{name}: job '{job}' calls the publisher asking for more than one stage "
+            f"({sorted(stages)}); one job publishes one stage"
+        )
+        return None
+    stage = stages.pop()
+    if stage not in STAGE_REF:
+        found.append(
+            f"{name}: job '{job}' calls the publisher with --stage {stage}; the publisher has "
+            "the lab stage and the live stage and no other"
+        )
+        return None
+    return stage
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -355,7 +602,9 @@ def main(argv: list[str] | None = None) -> int:
         f"workflow-posture: PASS ({count} workflow files: the only Pages deploy job is guarded to "
         "main; no workflow names the page-enabling action without an explicit enablement: false, "
         "sets enablement: true, references the alternate Pages branch, or creates a Pages site "
-        "through the API; P1 lab-only)"
+        "through the API; the publisher runs one stage per job — lab from premain on KT_LAB "
+        "variables, live from a push to main on KT_LIVE variables — with no pull request "
+        "trigger, no cancellation in progress and pinned actions)"
     )
     return 0
 

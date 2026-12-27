@@ -278,9 +278,9 @@ Sample scores are fictional. Nothing was uploaded, generated or measured.</texta
   <h3>When would a tool help?</h3>
   <p>If you compare runs every week, a small calculator could check each new pair and flag a
   missing score. Creating one is a later decision, and it is not offered here: this page links to
-  no product and asks you for nothing.</p>
+  no product and asks you for nothing. Who owns that decision: the people who run Theory Cloud.</p>
 
   <p class="muted">Review workspace access is an optional step, described under
   <a href="/developers/#next">workspace access on the developer page</a> and not offered by this
-  page.</p>
+  page. Who owns that decision: the people who run Theory Cloud.</p>
 </section>

@@ -1,1 +1,0 @@
-workflow-posture: PASS (4 workflow files: the only Pages deploy job is guarded to main; no workflow names the page-enabling action without an explicit enablement: false, sets enablement: true, references the alternate Pages branch, or creates a Pages site through the API; P1 lab-only)

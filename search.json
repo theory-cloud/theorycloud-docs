@@ -244,14 +244,14 @@
       "title": "guide/signup-and-identity.md"
     },
     {
-      "digest": "sha256:0bc15bad787520ba9f7e4e2ceadc8608acb7c1d5e219f25c6db8523815ec6477",
+      "digest": "sha256:fc4f9a215785766fee01d93ffe16ea0b59beccc7d5e001f04fc8d06690e197f5",
       "headings": [],
       "path": "index.md",
       "summary": "--- layout: default title: \"Build more than software\" description: \"Theory Cloud is building infrastructure that helps people channel intelligence, exercise judgment and sustain what they create. See how that thinking works in one worked example, and what this early preview offers today.\" ---",
       "title": "index.md"
     },
     {
-      "digest": "sha256:22558f067d90e364483367e09e0eedbf773541b037c120b6b93d0374799e0c42",
+      "digest": "sha256:7f61ebfe94eee1d39a2ff2f12dc470e069a96226e64f3c0e34ab7df648e05149",
       "headings": [],
       "path": "worksheet.md",
       "summary": "--- layout: default title: \"Framecheck worksheet\" description: \"Compare two invented video runs by cost per usable clip, with the arithmetic written out and a plain-text take-away you can keep.\" ---",

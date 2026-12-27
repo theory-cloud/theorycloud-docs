@@ -2826,7 +2826,7 @@ description: "Theory Cloud is building infrastructure that helps people channel 
   <p class="claim" data-claim="home-account-path">
     <strong>Sign-up is not offered in this preview.</strong> There is no sign-up page here, and
     nothing on this site asks you to make an account. Whether Theory Cloud will offer accounts
-    at all is not confirmed.
+    at all is not confirmed. Who owns that decision: the people who run Theory Cloud.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
     <span class="badge" data-evidence="discovery">Read, not tested here</span>
   </p>
@@ -2843,7 +2843,8 @@ description: "Theory Cloud is building infrastructure that helps people channel 
     <strong>A statement of intent, not something you can use here.</strong> The intention is that
     you work with specialists inside the AI assistant you already use, and keep the reasoning
     your team needs for the next change. Which assistant hosts are supported is
-    <strong>unknown</strong>: no host is named here, and no support route is offered.
+    <strong>unknown</strong>: no host is named here, and no support route is offered. Who owns
+    that next step: the people who run Theory Cloud.
     <span class="badge" data-label="unavailable" data-label-date="2026-12-21">Unavailable · 2026-12-21</span>
     <span class="badge" data-evidence="discovery">Read, not tested here</span>
   </p>
@@ -3203,9 +3204,9 @@ Sample scores are fictional. Nothing was uploaded, generated or measured.</texta
   <h3>When would a tool help?</h3>
   <p>If you compare runs every week, a small calculator could check each new pair and flag a
   missing score. Creating one is a later decision, and it is not offered here: this page links to
-  no product and asks you for nothing.</p>
+  no product and asks you for nothing. Who owns that decision: the people who run Theory Cloud.</p>
 
   <p class="muted">Review workspace access is an optional step, described under
   <a href="/developers/#next">workspace access on the developer page</a> and not offered by this
-  page.</p>
+  page. Who owns that decision: the people who run Theory Cloud.</p>
 </section>

@@ -121,6 +121,12 @@ task_page_contract: "docs/task-page-contract.md"
 # published definition, git-ignored, never tracked and never published. On a producing host
 # they exist on disk, so excluding them by name is what keeps a local build from carrying one
 # into the built site — `GEMINI.md` is not a dot path, so the builder copies it otherwise.
+#
+# The `Makefile` is the local harness a lane brings this repository up with: `make
+# local-docs-up LANE=<lane>` serves the built site on loopback and `make local-docs-down
+# LANE=<lane>` stops it. It is contract material — never a page, never a corpus unit, never
+# something the build serves — so it is out of scope here and excluded from the built site,
+# the same way `scripts` and `tests` are. Nothing about what this site says is in it.
 out_of_scope:
   - ".agents"
   - ".claude"
@@ -136,6 +142,7 @@ out_of_scope:
   - "Gemfile"
   - "Gemfile.lock"
   - "LICENSE"
+  - "Makefile"
   - "_config.yml"
   - "docs/_concepts.yaml"
   - "docs/_contract.yaml"

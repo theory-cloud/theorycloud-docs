@@ -1,14 +1,15 @@
-"""The publication posture: premain only, lab stage only, and no live publish path in P1.
+"""The publication posture: one stage per job, each guarded to its own ref.
 
-The controls here are the two halves of the same claim. The workflow may not offer a route to
-publication from any ref but premain, and the publisher itself refuses the live stage even when
-a caller asks for it, so a main-branch push cannot publish live through this repository.
+The controls here are the two halves of the same claim. The workflow offers a route to the lab
+stage from premain and to the live stage from a push to main, and no route from any other ref or
+from a pull request; the publisher refuses a stage it does not have and refuses a source prefix
+that is not the registered one for the stage asked for, so a mis-set variable cannot move a
+publish between stages.
 """
 
 from __future__ import annotations
 
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -24,7 +25,7 @@ KT_PUBLISH = REPO_ROOT / "scripts" / "docs" / "kt_publish.py"
 CLEAN_ENV = {
     key: value
     for key, value in os.environ.items()
-    if not key.startswith("KT_LAB_")
+    if not key.startswith(("KT_LAB_", "KT_LIVE_"))
 }
 
 
@@ -40,15 +41,18 @@ def run_publisher(*arguments: str) -> subprocess.CompletedProcess:
 
 
 class TestPublishPosture(unittest.TestCase):
-    def test_publish_workflow_triggers_premain_only(self) -> None:
+    def test_publish_workflow_triggers_the_two_publish_refs_and_no_pull_request(self) -> None:
         triggers = posture.trigger_branches(PUBLISH_WORKFLOW.read_text(encoding="utf-8"))
-        self.assertEqual(["premain"], triggers.get("push", []))
+        self.assertEqual(["premain", "main"], triggers.get("push", []))
         self.assertNotIn("pull_request", triggers)
 
-    def test_publish_workflow_asks_for_the_lab_stage_only(self) -> None:
+    def test_each_publish_job_asks_for_its_own_stage_only(self) -> None:
         text = PUBLISH_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("--stage lab", text)
-        self.assertNotIn("--stage live", text)
+        blocks = posture.job_blocks(text)
+        self.assertIn("--stage lab", blocks["publish-lab"])
+        self.assertNotIn("--stage live", blocks["publish-lab"])
+        self.assertIn("--stage live", blocks["publish-live"])
+        self.assertNotIn("--stage lab", blocks["publish-live"])
 
     def test_no_role_address_is_written_into_a_workflow(self) -> None:
         for path in posture.workflow_files(REPO_ROOT):
@@ -65,25 +69,28 @@ class TestPublishPosture(unittest.TestCase):
 
     # --- the negative cases ---------------------------------------------------------------
 
-    def test_negative_main_branch_trigger_fails_the_check(self) -> None:
+    def test_negative_a_push_to_another_branch_fails_the_check(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = copy_workflows(Path(tmp))
             workflow = root / ".github" / "workflows" / "knowledge-theory-publish.yml"
             replace_once(workflow, "  push:\n    branches:\n      - premain",
-                         "  push:\n    branches:\n      - premain\n      - main")
+                         "  push:\n    branches:\n      - premain\n      - staging")
             found = posture.violations(root)
-            self.assertTrue(any("main" in item for item in found), found)
+            self.assertTrue(any("staging" in item for item in found), found)
 
-    def test_negative_live_stage_fails_the_check(self) -> None:
+    def test_negative_a_lab_job_asking_for_the_live_stage_fails_the_check(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = copy_workflows(Path(tmp))
             workflow = root / ".github" / "workflows" / "knowledge-theory-publish.yml"
-            text = workflow.read_text(encoding="utf-8").replace("--stage lab", "--stage live")
-            workflow.write_text(text, encoding="utf-8")
+            replace_once(
+                workflow,
+                "python3 scripts/docs/kt_publish.py --stage lab --dry-run --site _site",
+                "python3 scripts/docs/kt_publish.py --stage live --dry-run --site _site",
+            )
             found = posture.violations(root)
             self.assertTrue(any("live" in item for item in found), found)
 
-    def test_negative_a_live_variable_fails_the_check(self) -> None:
+    def test_negative_a_live_variable_in_the_lab_job_fails_the_check(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = copy_workflows(Path(tmp))
             workflow = root / ".github" / "workflows" / "knowledge-theory-publish.yml"
@@ -93,11 +100,10 @@ class TestPublishPosture(unittest.TestCase):
 
     # --- the publisher's own refusal ------------------------------------------------------
 
-    def test_publisher_refuses_the_live_stage(self) -> None:
-        completed = run_publisher("--stage", "live")
+    def test_publisher_refuses_a_stage_it_does_not_have(self) -> None:
+        completed = run_publisher("--stage", "bogus")
         self.assertEqual(2, completed.returncode, completed.stdout + completed.stderr)
-        self.assertIn("REFUSED", completed.stderr)
-        self.assertIn("lab stage only", completed.stderr)
+        self.assertIn("--stage", completed.stderr)
 
     def test_publisher_reports_the_lab_registration_as_a_named_blocker(self) -> None:
         with tempfile.TemporaryDirectory() as site:
@@ -106,6 +112,15 @@ class TestPublishPosture(unittest.TestCase):
         self.assertIn("BLOCKED", completed.stdout)
         self.assertIn("KT_LAB_PUBLISH_ROLE_ARN", completed.stdout)
         self.assertIn("Nothing was published", completed.stdout)
+
+    def test_publisher_reports_the_live_registration_as_a_named_blocker(self) -> None:
+        with tempfile.TemporaryDirectory() as site:
+            completed = run_publisher("--stage", "live", "--site", site, "--dry-run")
+        self.assertEqual(3, completed.returncode, completed.stdout + completed.stderr)
+        self.assertIn("BLOCKED", completed.stdout)
+        self.assertIn("KT_LIVE_PUBLISH_ROLE_ARN", completed.stdout)
+        self.assertNotIn("KT_LAB_", completed.stdout)
+        self.assertIn("no live publish is claimed", completed.stdout)
 
     def test_publisher_reports_a_missing_site_as_a_defect_not_a_blocker(self) -> None:
         env = dict(CLEAN_ENV)
@@ -141,11 +156,18 @@ class TestPublishPosture(unittest.TestCase):
         self.assertLess(staged, checked)
         self.assertLess(checked, published)
 
-    def test_publish_workflow_names_no_live_token(self) -> None:
+    def test_publish_workflow_names_a_live_token_only_inside_the_live_job(self) -> None:
         text = PUBLISH_WORKFLOW.read_text(encoding="utf-8")
+        blocks = posture.job_blocks(text)
+        preamble = blocks["<workflow>"]
         for pattern in posture.LIVE_TOKENS:
-            self.assertIsNone(pattern.search(text), pattern.pattern)
-        self.assertIsNone(re.search(r"refs/heads/main", text))
+            self.assertIsNone(pattern.search(preamble), pattern.pattern)
+            self.assertIsNone(pattern.search(blocks["publish-lab"]), pattern.pattern)
+        for pattern in posture.LAB_TOKENS:
+            self.assertIsNone(pattern.search(blocks["publish-live"]), pattern.pattern)
+        self.assertNotIn("refs/heads/main", preamble)
+        self.assertNotIn("refs/heads/main", blocks["publish-lab"])
+        self.assertIn("refs/heads/main", posture.job_if(blocks["publish-live"]))
 
 
 if __name__ == "__main__":

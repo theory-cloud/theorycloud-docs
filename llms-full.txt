@@ -38,8 +38,11 @@ evidence class. The guide's task pages land in a later stage.
 
 ## Posture
 
-The site is built but not served. GitHub Pages is disabled on this repository, no preview is
-published, and nothing here is deployed. A preview is a local build or a CI artifact.
+GitHub Pages is enabled from `main` by the operator and deploys only from a push to `main`
+with `PAGES_DEPLOY_ENABLED` set. Until the operator runs the separate custom-domain cutover
+gate, the published site serves only on its default GitHub Pages project URL and the apex
+domain still serves its prior site. Before that deploy runs, a preview is a local build or
+a CI artifact.
 
 ## Contributing
 

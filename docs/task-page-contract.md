@@ -68,8 +68,8 @@ so and routes the question to the operator instead of answering it.
 ## One valid forward action per step
 
 A step carries exactly one `action`. If a control cannot act — because the role is not
-registered, the site is not served, the feature has not shipped — the step does not render the
-control. The page states the status in words and names the owner of the next real action.
+registered, the capability is not live, the feature has not shipped — the step does not render
+the control. The page states the status in words and names the owner of the next real action.
 
 ## What the linter enforces
 

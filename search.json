@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "documents": [
     {
-      "digest": "sha256:6ff52fcdaaecdb941629cc14392e7c43d646e0da1a9ae16d4b367266c1a108d1",
+      "digest": "sha256:07320faa16cd4fd4593689e9e7122c838a5f6a8687046c0443541128655f5ef2",
       "headings": [
         "What is in the repository",
         "Posture",
@@ -13,7 +13,7 @@
       "title": "Theory Cloud documentation"
     },
     {
-      "digest": "sha256:b5bfcd3e52e9a2b2c8624fbb64a8b2a517c1320642579880a8301af803d24e97",
+      "digest": "sha256:7d417948eebc0d668ebd8ce412577ec56b2377c16b75a4b26cccce3d0cbd3079",
       "headings": [],
       "path": "changes.md",
       "summary": "--- layout: default title: \"What changed, and what is still a known limitation\" description: \"Dated changes to what this site publishes, each with the label it carries, and the limitations that stay known after them.\" ---",
@@ -70,7 +70,7 @@
       "title": "Freshness manifests"
     },
     {
-      "digest": "sha256:daff8e2881e87208c473afaa0c5f71b1b6b3e0819abb39d4f3db2297ca3b1e9c",
+      "digest": "sha256:8bb6f1f0bb102fe3b4566f15021e15b49905359d68cc1dc9189bb5829914a759",
       "headings": [
         "The template",
         "The fields",
@@ -167,10 +167,10 @@
       "title": "guide/hosting-packaging-and-vetting.md"
     },
     {
-      "digest": "sha256:a6d4c1a82181191e95400f1531367d37c24292387877c947842bea65ceb43811",
+      "digest": "sha256:ae36321f9d0ed5d744a38d0a871c1514bd8f4d163ac8fb6863780c4bed7f1c8e",
       "headings": [],
       "path": "guide/index.md",
-      "summary": "--- layout: guide title: \"Find the guide page for the task you have in mind\" description: \"Every guide page Theory Cloud publishes, what each one covers, and which of them record a task a reader can take today.\" eyebrow: \"Guide · Every page\" task_id: \"index\" audience: \"A reader who has a task in mind and needs the one guide page that answers it\" eligibility: \"none: every page in the guide is a page a reader can open without an account\" prerequisites: \"A browser, or anything that renders a static page. No account and no host\" effects: \"Nothing changes for the reader or for anyone else: choosing a page writes nothing\" cost: \"unknown: no price is recorded on this site, and the operator owns that record\" time: \"under a minute to choose a page; the page you pick states its own time\" steps: - action: \"Start with what Theory Cloud says it is building, and what this preview does not offer\" link: \"/guide/discovery/\" - action: \"Then read where an account stands today, and who owns the answer\" link: \"/guide/signup-and-identity/\" - action: \"Read what connecting one assistant host would do, and why copied is not connected\" link: \"/guide/host-selection-and-connection/\" - action: \"Finish with the session that comes after the connection, and the order it depends on\" link: \"/guide/bootstrap/\" - action: \"Then read how an agent definition is designed and published, and why published is not installed\" link: \"/guide/progenitor-design-and-publish/\" - action: \"Finish with what a grounded agent answers, and why a decline is one of its answers\" link: \"/guide/grounded-agent-self-help/\" host_variants: - \"No host-specific step: choosing a page asks no host for anything\" - \"The pages name no assistant host: which hosts are attested is recorded in the operator's dated claim inventory, which is not accepted yet\" observable_result: \"The reader has one guide page open, and knows from its first paragraph what the page does and does not offer\" does_not_prove: - \"That any task recorded in the guide can be done today: most record a task this preview does not offer, and each page says so in words\" - \"That a reader who has read the guide has an account, a connection or a hosted application\" safe_retry: \"Repeatable and free: every page here is static, so a reader can come back as often as they need\" undo: \"Nothing to undo: no step on this page changes anything for anybody\" return: \"The homepage: /\" help_route: \"No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it\" owner: \"theorycloud-docs\" versions: \"Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json\" evidence_class: \"local\" last_verified: \"2026-12-24\" review_date: \"2027-01-23\" ---",
+      "summary": "--- layout: guide title: \"Find the guide page for the task you have in mind\" description: \"Every guide page Theory Cloud publishes, what each one covers, and which of them record a task a reader can take today.\" eyebrow: \"Guide · Every page\" task_id: \"index\" audience: \"A reader who has a task in mind and needs the one guide page that answers it\" eligibility: \"none: every page in the guide is a page a reader can open without an account\" prerequisites: \"A browser, or anything that renders a static page. No account and no host\" effects: \"Nothing changes for the reader or for anyone else: choosing a page writes nothing\" cost: \"unknown: no price is recorded on this site, and the operator owns that record\" time: \"under a minute to choose a page; the page you pick states its own time\" steps: - action: \"Start with what Theory Cloud says it is building, and what this preview does not offer\" link: \"/guide/discovery/\" - action: \"Then read where an account stands today, and who owns the answer\" link: \"/guide/signup-and-identity/\" - action: \"Read what connecting one assistant host would do, and why copied is not connected\" link: \"/guide/host-selection-and-connection/\" - action: \"Finish with the session that comes after the connection, and the order it depends on\" link: \"/guide/bootstrap/\" - action: \"Then read how an agent definition is designed and published, and why published is not installed\" link: \"/guide/progenitor-design-and-publish/\" - action: \"Finish with what a grounded agent answers, and why a decline is one of its answers\" link: \"/guide/grounded-agent-self-help/\" host_variants: - \"No host-specific step: choosing a page asks no host for anything\" - \"The pages name no assistant host: which hosts are attested is recorded in the operator's dated claim inventory, which is not accepted yet\" observable_result: \"The reader has one guide page open, and knows from its first paragraph what the page does and does not offer\" does_not_prove: - \"That any task recorded in the guide can be done today: most record a task this preview does not offer, and each page says so in words\" - \"That a reader who has read the guide has an account, a connection or a hosted application\" safe_retry: \"Repeatable and free: every page here is static, so a reader can come back as often as they need\" undo: \"Nothing to undo: no step on this page changes anything for anybody\" return: \"The homepage: /\" help_route: \"No help route is published yet: the operator of Theory Cloud owns the route to help, and this preview names no address for it\" owner: \"theorycloud-docs\" versions: \"Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json\" evidence_class: \"local\" last_verified: \"2026-12-28\" review_date: \"2027-01-27\" ---",
       "title": "guide/index.md"
     },
     {
@@ -244,7 +244,7 @@
       "title": "guide/signup-and-identity.md"
     },
     {
-      "digest": "sha256:fc4f9a215785766fee01d93ffe16ea0b59beccc7d5e001f04fc8d06690e197f5",
+      "digest": "sha256:ac3e5d084a3265c11867dd52d3f6c8e2557150ff1d382f6a9b1393e25e2cb203",
       "headings": [],
       "path": "index.md",
       "summary": "--- layout: default title: \"Build more than software\" description: \"Theory Cloud is building infrastructure that helps people channel intelligence, exercise judgment and sustain what they create. See how that thinking works in one worked example, and what this early preview offers today.\" ---",

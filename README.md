@@ -31,8 +31,11 @@ evidence class. The guide's task pages land in a later stage.
 
 ## Posture
 
-The site is built but not served. GitHub Pages is disabled on this repository, no preview is
-published, and nothing here is deployed. A preview is a local build or a CI artifact.
+GitHub Pages is enabled from `main` by the operator and deploys only from a push to `main`
+with `PAGES_DEPLOY_ENABLED` set. The published site serves on the custom domain
+`www.theorycloud.ai`, with `theorycloud.ai` redirecting to it. Knowledge-base publication
+is gated separately by the live publisher variables and also runs only from a push to
+`main`. A local preview is still a local build or a CI artifact.
 
 ## Contributing
 

@@ -37,8 +37,8 @@ help_route: "No help route is published yet: the operator of Theory Cloud owns t
 owner: "theorycloud-docs"
 versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
 evidence_class: "local"
-last_verified: "2026-12-24"
-review_date: "2027-01-23"
+last_verified: "2026-12-28"
+review_date: "2027-01-27"
 ---
 
 <p class="lede">Guide pages written for one task each. Most of them record a task
@@ -46,12 +46,15 @@ that this preview does not offer: the page says so in words, and names who owns 
 instead of describing a control that cannot act.</p>
 
 <p class="claim" data-claim="guide-index-status">
-  This guide is part of a preview build: static pages that no public address serves, with
-  nothing of ours running behind them. Reading it needs no account, holds no form, and asks
-  nothing of you — no page here is a place to sign in, upload anything or describe your work.
-  Where a page records a task this preview does not offer, that page says so at the top and
-  names the owner of the next real action.
-  <span class="badge" data-label="lab-only" data-label-date="2026-12-24">Lab only · 2026-12-24</span>
+  This guide is published: static pages served on the public site at
+  <strong>www.theorycloud.ai</strong>, with nothing of ours running behind them. It is also a
+  preview build — what the pages describe is what Theory Cloud is building, not something a
+  reader can do here today — so a page that records a task this preview does not offer says so
+  in words at the top and names the owner of the next real action. Reading the guide needs no
+  account, holds no form, and asks nothing of you — no page here is a place to sign in, upload
+  anything or describe your work — and publishing a page does not make the task it records
+  live.
+  <span class="badge" data-label="lab-only" data-label-date="2026-12-28">Lab only · 2026-12-28</span>
   <span class="badge" data-evidence="local">Checked locally</span>
 </p>
 

@@ -1,8 +1,8 @@
 # Local-only serve of this repository's built site, in a lane.
 #
 # The site here is a preview build. These targets start it on the loopback interface
-# and stop it again; nothing here deploys, publishes or opens a public address, and
-# GitHub Pages stays disabled on this repository.
+# and stop it again; nothing here deploys, publishes or opens a public address. The
+# published site is the operator's Pages deploy from `main`, and never these targets.
 #
 #     make local-docs-up     LANE=<lane>    start this lane's server (idempotent)
 #     make local-docs-down   LANE=<lane>    stop exactly this lane's server

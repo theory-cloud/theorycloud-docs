@@ -163,11 +163,14 @@ description: "Theory Cloud is building infrastructure that helps people channel 
   </p>
 
   <p class="claim" data-claim="home-trust-limits">
-    This is a preview: a local build, checked before you see it, that no public address serves
-    yet. These are static pages — nothing of ours runs behind them, and the page itself
-    sends nothing anywhere. The pages load no analytics, no third-party script and no font from
-    another site.
-    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    This is a preview build, and it is published: you are reading it on the public site at
+    <strong>www.theorycloud.ai</strong>. So the guidance here is readable by anyone today, while
+    what it describes stays a preview — where a task is not offered, the
+    <strong>unavailable</strong> label says so and names who owns the next step, and publishing
+    the page does not make that task live. These are static pages — nothing of ours runs behind
+    them, and the page itself sends nothing anywhere. The pages load no analytics, no
+    third-party script and no font from another site.
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-28">Lab only · 2026-12-28</span>
     <span class="badge" data-evidence="local">Checked locally</span>
   </p>
 
@@ -190,7 +193,8 @@ description: "Theory Cloud is building infrastructure that helps people channel 
     <dd>It works, inside a limit the label's page states.</dd>
     <dt>Lab only</dt>
     <dd>It exists, and only inside our own environment — a preview build like this one, or a
-    lab run. No customer can reach it today.</dd>
+    lab run. No customer can reach it today: reading about it on a published page is not the
+    same as being able to use it.</dd>
     <dt>Unavailable</dt>
     <dd>Either not offered in this preview or not confirmed yet. The sentence beside the label
     says which, and names who owns the next step.</dd>

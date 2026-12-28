@@ -60,6 +60,6 @@ a stricter rule is a simpler one to keep.
 ## The evidence class
 
 A pass here is **local** evidence: the check ran over a build of this repository. It is not
-**lab** evidence (nothing ran in the lab environment) and not **live** evidence (no page of
-this repository is published — the preview is a local build or a CI artifact until the
-operator opens that gate).
+**lab** evidence (nothing ran in the lab environment) and not **live** evidence (it read markup
+in a build here: a published page is not a customer having reached the thing the page
+describes, and the operator owns that gate).

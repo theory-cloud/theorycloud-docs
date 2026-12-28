@@ -16,7 +16,8 @@ Build the preview locally, from the repository root, through the toolchain wrapp
     <factory-root>/scripts/tc-toolchain exec theorycloud-docs -- bundle exec jekyll build --trace
 
 Serve the built site over a local static server — it is a static site and nothing needs a
-backend. The addresses below are the local preview's own paths; nothing here is published.
+backend. The addresses below are the local preview's own paths: a journey is run against this
+local build, not against the published site.
 
 | Page | Preview path |
 | --- | --- |
@@ -161,7 +162,8 @@ statement is prose, with its owner named.
 
 - They say nothing about a real customer's task success; the phase gate's acceptance criteria
   do.
-- They are run against a preview build. Nothing here is published to a public address, and a
-  result recorded against a preview is not a live result.
+- They are run against a local build of a preview. That the pages are published does not make a
+  result recorded here a live result: a live result needs a person to have reached the thing
+  the page describes.
 - A screen reader reads what the markup says. A page whose markup is right and whose wording
   misleads still fails a reader, and no checklist catches that.

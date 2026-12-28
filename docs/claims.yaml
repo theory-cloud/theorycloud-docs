@@ -96,7 +96,7 @@ claims:
     page: index.md
     label: lab-only
     evidence: local
-    dated: "2026-12-21"
+    dated: "2026-12-28"
     shapes: []
   - id: worksheet-boundary
     page: worksheet.md
@@ -162,7 +162,7 @@ claims:
     page: guide/index.md
     label: lab-only
     evidence: local
-    dated: "2026-12-24"
+    dated: "2026-12-28"
     shapes: []
   - id: guide-index-limits
     page: guide/index.md
@@ -384,7 +384,13 @@ claims:
     page: changes.md
     label: lab-only
     evidence: local
-    dated: "2026-12-24"
+    dated: "2026-12-28"
+    shapes: []
+  - id: changes-published-2026-12-28
+    page: changes.md
+    label: lab-only
+    evidence: discovery
+    dated: "2026-12-28"
     shapes: []
   - id: changes-guide-2026-12-24
     page: changes.md

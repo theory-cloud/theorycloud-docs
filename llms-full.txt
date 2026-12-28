@@ -38,8 +38,11 @@ evidence class. The guide's task pages land in a later stage.
 
 ## Posture
 
-The site is built but not served. GitHub Pages is disabled on this repository, no preview is
-published, and nothing here is deployed. A preview is a local build or a CI artifact.
+GitHub Pages is enabled from `main` by the operator and deploys only from a push to `main`
+with `PAGES_DEPLOY_ENABLED` set. The published site serves on the custom domain
+`www.theorycloud.ai`, with `theorycloud.ai` redirecting to it. Knowledge-base publication
+is gated separately by the live publisher variables and also runs only from a push to
+`main`. A local preview is still a local build or a CI artifact.
 
 ## Contributing
 
@@ -68,10 +71,29 @@ description: "Dated changes to what this site publishes, each with the label it 
     This page records changes to what this site publishes, newest first, with the date the change
     took effect and the label the changed statement carries. It announces no release, no launch
     and no date for either: where the product stands is stated on the page that documents the
-    task, in the words a reader can hold it to. This page is part of the preview build, served at
-    no public address.
-    <span class="badge" data-label="lab-only" data-label-date="2026-12-24">Lab only · 2026-12-24</span>
+    task, in the words a reader can hold it to. This page is published, on the public site at
+    <strong>www.theorycloud.ai</strong>, as part of a preview build — and publishing a page does
+    not make what the page describes live.
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-28">Lab only · 2026-12-28</span>
     <span class="badge" data-evidence="local">Checked locally</span>
+  </p>
+
+  <h2 id="entry-2026-12-28-published">2026-12-28 · The site is published, and every page now says so</h2>
+
+  <p class="claim" data-claim="changes-published-2026-12-28">
+    Every page here used to say that the site was not served at any public address: the shared
+    footer said so, and so did the homepage's limits, the guide's opening paragraph and this
+    page. That stopped being true when the people who run Theory Cloud published the site, so
+    the pages now say what is true instead — these are static pages, served at
+    <strong>www.theorycloud.ai</strong>, with the apex <code>theorycloud.ai</code> redirecting
+    to it and nothing of ours running behind them. Being published is reading being possible and
+    nothing more: there is still no account to make, no host to connect, no upload and no hosted
+    application; a capability labelled <strong>unavailable</strong> stays unavailable however
+    public the page that says so is; and what hosting would cost is still <strong>unknown</strong>.
+    The publication itself rests on a read of the public host rather than on a build here, and
+    this correction moves no capability.
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-28">Lab only · 2026-12-28</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
   </p>
 
   <h2 id="entry-2026-12-24-guide">2026-12-24 · The guide is written: eighteen task pages</h2>
@@ -730,8 +752,8 @@ so and routes the question to the operator instead of answering it.
 ## One valid forward action per step
 
 A step carries exactly one `action`. If a control cannot act — because the role is not
-registered, the site is not served, the feature has not shipped — the step does not render the
-control. The page states the status in words and names the owner of the next real action.
+registered, the capability is not live, the feature has not shipped — the step does not render
+the control. The page states the status in words and names the owner of the next real action.
 
 ## What the linter enforces
 
@@ -1695,8 +1717,8 @@ help_route: "No help route is published yet: the operator of Theory Cloud owns t
 owner: "theorycloud-docs"
 versions: "Preview build 2026-12-24; the pinned heads behind the site are recorded in docs/freshness/sources.json"
 evidence_class: "local"
-last_verified: "2026-12-24"
-review_date: "2027-01-23"
+last_verified: "2026-12-28"
+review_date: "2027-01-27"
 ---
 
 <p class="lede">Guide pages written for one task each. Most of them record a task
@@ -1704,12 +1726,15 @@ that this preview does not offer: the page says so in words, and names who owns 
 instead of describing a control that cannot act.</p>
 
 <p class="claim" data-claim="guide-index-status">
-  This guide is part of a preview build: static pages that no public address serves, with
-  nothing of ours running behind them. Reading it needs no account, holds no form, and asks
-  nothing of you — no page here is a place to sign in, upload anything or describe your work.
-  Where a page records a task this preview does not offer, that page says so at the top and
-  names the owner of the next real action.
-  <span class="badge" data-label="lab-only" data-label-date="2026-12-24">Lab only · 2026-12-24</span>
+  This guide is published: static pages served on the public site at
+  <strong>www.theorycloud.ai</strong>, with nothing of ours running behind them. It is also a
+  preview build — what the pages describe is what Theory Cloud is building, not something a
+  reader can do here today — so a page that records a task this preview does not offer says so
+  in words at the top and names the owner of the next real action. Reading the guide needs no
+  account, holds no form, and asks nothing of you — no page here is a place to sign in, upload
+  anything or describe your work — and publishing a page does not make the task it records
+  live.
+  <span class="badge" data-label="lab-only" data-label-date="2026-12-28">Lab only · 2026-12-28</span>
   <span class="badge" data-evidence="local">Checked locally</span>
 </p>
 
@@ -2873,11 +2898,14 @@ description: "Theory Cloud is building infrastructure that helps people channel 
   </p>
 
   <p class="claim" data-claim="home-trust-limits">
-    This is a preview: a local build, checked before you see it, that no public address serves
-    yet. These are static pages — nothing of ours runs behind them, and the page itself
-    sends nothing anywhere. The pages load no analytics, no third-party script and no font from
-    another site.
-    <span class="badge" data-label="lab-only" data-label-date="2026-12-21">Lab only · 2026-12-21</span>
+    This is a preview build, and it is published: you are reading it on the public site at
+    <strong>www.theorycloud.ai</strong>. So the guidance here is readable by anyone today, while
+    what it describes stays a preview — where a task is not offered, the
+    <strong>unavailable</strong> label says so and names who owns the next step, and publishing
+    the page does not make that task live. These are static pages — nothing of ours runs behind
+    them, and the page itself sends nothing anywhere. The pages load no analytics, no
+    third-party script and no font from another site.
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-28">Lab only · 2026-12-28</span>
     <span class="badge" data-evidence="local">Checked locally</span>
   </p>
 
@@ -2900,7 +2928,8 @@ description: "Theory Cloud is building infrastructure that helps people channel 
     <dd>It works, inside a limit the label's page states.</dd>
     <dt>Lab only</dt>
     <dd>It exists, and only inside our own environment — a preview build like this one, or a
-    lab run. No customer can reach it today.</dd>
+    lab run. No customer can reach it today: reading about it on a published page is not the
+    same as being able to use it.</dd>
     <dt>Unavailable</dt>
     <dd>Either not offered in this preview or not confirmed yet. The sentence beside the label
     says which, and names who owns the next step.</dd>

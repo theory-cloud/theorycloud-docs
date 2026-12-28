@@ -16,10 +16,29 @@ description: "Dated changes to what this site publishes, each with the label it 
     This page records changes to what this site publishes, newest first, with the date the change
     took effect and the label the changed statement carries. It announces no release, no launch
     and no date for either: where the product stands is stated on the page that documents the
-    task, in the words a reader can hold it to. This page is part of the preview build, served at
-    no public address.
-    <span class="badge" data-label="lab-only" data-label-date="2026-12-24">Lab only · 2026-12-24</span>
+    task, in the words a reader can hold it to. This page is published, on the public site at
+    <strong>www.theorycloud.ai</strong>, as part of a preview build — and publishing a page does
+    not make what the page describes live.
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-28">Lab only · 2026-12-28</span>
     <span class="badge" data-evidence="local">Checked locally</span>
+  </p>
+
+  <h2 id="entry-2026-12-28-published">2026-12-28 · The site is published, and every page now says so</h2>
+
+  <p class="claim" data-claim="changes-published-2026-12-28">
+    Every page here used to say that the site was not served at any public address: the shared
+    footer said so, and so did the homepage's limits, the guide's opening paragraph and this
+    page. That stopped being true when the people who run Theory Cloud published the site, so
+    the pages now say what is true instead — these are static pages, served at
+    <strong>www.theorycloud.ai</strong>, with the apex <code>theorycloud.ai</code> redirecting
+    to it and nothing of ours running behind them. Being published is reading being possible and
+    nothing more: there is still no account to make, no host to connect, no upload and no hosted
+    application; a capability labelled <strong>unavailable</strong> stays unavailable however
+    public the page that says so is; and what hosting would cost is still <strong>unknown</strong>.
+    The publication itself rests on a read of the public host rather than on a build here, and
+    this correction moves no capability.
+    <span class="badge" data-label="lab-only" data-label-date="2026-12-28">Lab only · 2026-12-28</span>
+    <span class="badge" data-evidence="discovery">Read, not tested here</span>
   </p>
 
   <h2 id="entry-2026-12-24-guide">2026-12-24 · The guide is written: eighteen task pages</h2>
